@@ -183,6 +183,7 @@ React and TypeScript with these libraries:
 | Pages and links | React Router |
 | Loading, saving and refreshing data | TanStack Query |
 | Tables | TanStack Table |
+| Forms | React Hook Form |
 | Charts | Recharts |
 | Drag and drop, with keyboard support | `@hello-pangea/dnd` |
 | Dialogs and menus | Radix UI |
@@ -219,7 +220,8 @@ From the brand skill. The dashboard and pipeline follow the chosen mockup below.
 
 | Use | Fill | Text on it | Shade for small text on white |
 |---|---|---|---|
-| Main buttons, New | Sea Green `#06D6A0` | Midnight | `#04745A` |
+| Main buttons | Midnight `#073B4C` | White | `#073B4C` |
+| New | Sea Green `#06D6A0` | Midnight | `#04745A` |
 | Qualified | Marigold `#FFC145` | Midnight | `#8A5A00` |
 | Proposal | Coral `#F78C6B` | Midnight | `#A8432A` |
 | Negotiation, links, information | Cerulean `#118AB2` | White, large and bold only | `#0D6F90` |

@@ -5,7 +5,15 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 ## Where to find things
 
 - `docs/intent.md`: what we're building
+- `docs/spec.md`: its requirements (R1 to R41) and design. `docs/plan.md`: how it was built, and why
 - `docs/TECH_STACK.md`: the stack
-- `docs/STATUS.md`: what's done so far
+- `docs/STATUS.md`: what's done so far, and how to run, reset and back up the app
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Commands
+
+- `npm run dev`: start the app
+- `npm test`: every test. One kind at a time: `npm run test:types`, `test:frontend`, `test:backend`, `test:e2e`
+- `npm run test:speed`: the speed check with 500 of each record. Run it with nothing else busy
+- `npm run seed`: erase everything and put the sample data back

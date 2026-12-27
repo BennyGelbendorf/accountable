@@ -1,0 +1,30 @@
+import { expect, test } from "./app";
+import { card } from "./tools";
+
+test("opens on the dashboard with sample data on every screen", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("$422,600");
+  await expect(page.getByRole("region", { name: "Revenue won" }).locator("svg").first()).toBeVisible();
+  const loaded = await page.evaluate(async () => {
+    const names = ['"Instrument Sans Variable"', '"Instrument Serif"', '"JetBrains Mono Variable"'];
+    const faces = await Promise.all(names.map((name) => document.fonts.load(`16px ${name}`, "Accountable $1")));
+    return faces.map((found) => found.length > 0 && found.every((face) => face.status === "loaded"));
+  });
+  expect(loaded).toEqual([true, true, true]);
+
+  for (const [section, sample] of [["Organizations", "Alder Street Clinic"], ["Contacts", "Aaron Cole"], ["Deals", "Annual service plan"]] as const) {
+    await page.getByRole("navigation").getByRole("link", { name: section }).click();
+    await expect(page.getByRole("heading", { level: 1, name: section })).toBeVisible();
+    await expect(page.getByRole("link", { name: sample, exact: true })).toBeVisible();
+  }
+  await page.getByRole("navigation").getByRole("link", { name: "Pipeline" }).click();
+  await expect(card(page, "Multi-site rollout")).toBeVisible();
+});
+
+test("an unknown address has a way back", async ({ page }) => {
+  await page.goto("/nowhere");
+  await expect(page.getByRole("heading", { name: "We can't find that page" })).toBeVisible();
+  await page.getByRole("link", { name: "Go to the dashboard" }).click();
+  await expect(page).toHaveURL("/");
+});

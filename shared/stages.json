@@ -1,0 +1,8 @@
+[
+  { "name": "New", "probability": 10, "open": true },
+  { "name": "Qualified", "probability": 25, "open": true },
+  { "name": "Proposal", "probability": 50, "open": true },
+  { "name": "Negotiation", "probability": 75, "open": true },
+  { "name": "Won", "probability": 100, "open": false },
+  { "name": "Lost", "probability": 0, "open": false }
+]

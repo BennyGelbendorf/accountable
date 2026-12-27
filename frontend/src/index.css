@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource/instrument-serif";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", sans-serif;
+  --font-serif: "Instrument Serif", serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+
+  --color-green: #06d6a0;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-raspberry: #ef476f;
+  --color-ink: #073b4c;
+  --color-soft: #4a6b78;
+  --color-page: #f0f4f5;
+  --color-field: #e3eaec;
+
+  /* Darker shades, for small text on white or as a fill under small white text */
+  --color-green-dark: #04745a;
+  --color-marigold-dark: #8a5a00;
+  --color-coral-dark: #a8432a;
+  --color-link: #0d6f90;
+  --color-alert: #c2264c;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-[15px] leading-[1.45] text-ink;
+    min-width: 1180px;
+  }
+  h1, h2, h3 {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.6; }
+  :focus-visible { outline: 3px solid var(--color-cerulean); outline-offset: 2px; }
+  /* Cerulean is hard to see on the green navigation */
+  .on-green :focus-visible { outline-color: var(--color-ink); }
+}
+
+/* Money, percentages, dates and counts */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

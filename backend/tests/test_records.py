@@ -1,0 +1,125 @@
+import pytest
+
+
+def test_names_are_trimmed_and_blank_ones_refused(api):
+    for kind in ("organizations", "contacts", "deals"):
+        record = api.post(f"/{kind}", {"name": "  Acme  "})
+        assert record["name"] == "Acme"
+        for body in ({"name": "   "}, {"name": None}, {}):
+            assert api.error_for("POST", f"/{kind}", body) == {"name": "This is needed"}
+        for body in ({"name": ""}, {"name": None}):
+            assert api.error_for("PATCH", f"/{kind}/{record['id']}", body) == {"name": "This is needed"}
+
+
+def test_other_required_fields(api):
+    contact = api.contact()
+    assert contact["status"] == "Lead"
+    for bad in (None, "Boss"):
+        assert "status" in api.error_for("PATCH", f"/contacts/{contact['id']}", {"status": bad})
+    deal = api.deal()
+    assert (deal["stage"], deal["probability"]) == ("New", 10)
+    for field in ("stage", "probability"):
+        assert field in api.error_for("PATCH", f"/deals/{deal['id']}", {field: None})
+    assert set(api.error_for("POST", "/activities", {"contact_id": contact["id"]})) == {"type", "description"}
+
+
+@pytest.mark.parametrize("email", ["nope", "a@b", "a b@c.com", "a@b..com", "@b.com"])
+def test_bad_emails_are_refused(api, email):
+    assert "email" in api.error_for("POST", "/contacts", {"name": "Ann", "email": email})
+
+
+@pytest.mark.parametrize("website", ["javascript:alert(1)", "JavaScript://x.com/%0aalert(1)", "ftp://x.com", "mailto:a@b.com", "data:text/html,x", "nope", "two words.com", "http://", "https://a.com:99999"])
+def test_bad_websites_are_refused(api, website):
+    assert "website" in api.error_for("POST", "/organizations", {"name": "Acme", "website": website})
+
+
+@pytest.mark.parametrize(
+    ("typed", "saved"),
+    [("example.com", "https://example.com"), ("http://example.com/a?b=1", "http://example.com/a?b=1"), (" HTTPS://x.co.uk ", "HTTPS://x.co.uk"), ("example.com:8080", "https://example.com:8080"), ("  ", None)],
+)
+def test_good_websites(api, typed, saved):
+    assert api.organization(website=typed)["website"] == saved
+
+
+def test_optional_text_can_be_emptied(api):
+    contact = api.contact(email="ann@example.com", phone=" 123 ")
+    assert (contact["email"], contact["phone"]) == ("ann@example.com", "123")
+    assert api.patch(f"/contacts/{contact['id']}", {"email": ""})["email"] is None
+
+
+def test_numbers_out_of_range_are_refused(api):
+    assert api.error_for("POST", "/deals", {"name": "D", "value_cents": -1}) == {"value_cents": "Enter 0 or more"}
+    assert api.error_for("POST", "/deals", {"name": "D", "probability": 101}) == {"probability": "Enter 100 or less"}
+    assert api.error_for("POST", "/deals", {"name": "D", "probability": -1}) == {"probability": "Enter 0 or more"}
+
+
+def test_money_is_exact_to_the_cent(api):
+    organization = api.organization()
+    for cents in (10, 20, 999_999_999_99):
+        api.deal(value_cents=cents, organization_id=organization["id"])
+    assert api.get(f"/organizations/{organization['id']}")["open_value_cents"] == 999_999_999_99 + 30
+
+
+def test_main_contact_fills_an_empty_organization_only(api):
+    acme, other = api.organization("Acme"), api.organization("Other")
+    ann = api.contact("Ann", organization_id=acme["id"])
+    assert api.deal(contact_id=ann["id"])["organization_name"] == "Acme"
+    assert api.deal(contact_id=ann["id"], organization_id=other["id"])["organization_name"] == "Other"
+    empty, chosen = api.deal(), api.deal(organization_id=other["id"])
+    assert api.patch(f"/deals/{empty['id']}", {"contact_id": ann["id"]})["organization_name"] == "Acme"
+    assert api.patch(f"/deals/{chosen['id']}", {"contact_id": ann["id"]})["organization_name"] == "Other"
+    # The two aren't forced to match, so it can be emptied again.
+    assert api.patch(f"/deals/{empty['id']}", {"organization_id": None})["organization_name"] is None
+
+
+def test_an_activity_needs_exactly_one_contact_or_deal(api):
+    ann, deal = api.contact(), api.deal()
+    body = {"type": "call", "description": "Hi"}
+    assert "deal_id" in api.error_for("POST", "/activities", body)
+    assert "deal_id" in api.error_for("POST", "/activities", {**body, "contact_id": ann["id"], "deal_id": deal["id"]})
+    assert api.post("/activities", {**body, "deal_id": deal["id"]})["deal_name"] == "Deal"
+    assert "type" in api.error_for("POST", "/activities", {**body, "type": "stage_change", "deal_id": deal["id"]})
+
+
+def test_done_goes_with_a_follow_up_date(api):
+    ann = api.contact()
+    activity = api.activity(contact_id=ann["id"], follow_up_date="2026-01-05")
+    path = f"/activities/{activity['id']}"
+    assert activity["done"] is False
+    assert api.patch(path, {"done": True})["done"] is True
+    assert api.patch(path, {"done": False})["done"] is False
+    api.patch(path, {"done": True})
+    cleared = api.patch(path, {"follow_up_date": None})
+    assert (cleared["done"], cleared["follow_up_date"]) == (False, None)
+    assert "done" in api.error_for("PATCH", path, {"done": True})
+    assert "done" in api.error_for("POST", "/activities", {"type": "note", "description": "x", "contact_id": ann["id"], "done": True})
+
+
+def test_missing_records_give_404(api):
+    for path in ("/organizations/9", "/contacts/9", "/deals/9", "/contacts/9/timeline", "/deals/9/timeline", "/deals/9/delete-impact"):
+        assert "no longer exists" in api.get(path, 404)["message"]
+    for path in ("/organizations/9", "/contacts/9", "/deals/9", "/activities/9"):
+        api.patch(path, {}, 404)
+        api.delete(path, 404)
+
+
+def test_links_to_missing_records_name_the_field(api):
+    assert api.error_for("POST", "/contacts", {"name": "A", "organization_id": 9}) == {"organization_id": "This organization no longer exists"}
+    assert api.error_for("POST", "/deals", {"name": "A", "contact_id": 9}) == {"contact_id": "This contact no longer exists"}
+
+
+def test_unknown_fields_are_refused(api):
+    assert "is_sample" in api.error_for("POST", "/contacts", {"name": "A", "is_sample": True})
+
+
+def test_the_organizations_list_counts_open_deals_only(api):
+    acme, quiet = api.organization("Acme"), api.organization("Quiet")
+    api.contact("Ann", organization_id=acme["id"])
+    api.contact("Bob", organization_id=acme["id"])
+    for stage, cents in (("New", 100), ("Proposal", 250), ("New", None), ("Won", 1000), ("Lost", 2000)):
+        api.deal(stage=stage, value_cents=cents, organization_id=acme["id"])
+    listed = {row["name"]: (row["contact_count"], row["open_deal_count"], row["open_value_cents"]) for row in api.get("/organizations")}
+    assert listed == {"Acme": (2, 3, 350), "Quiet": (0, 0, 0)}
+    page = api.get(f"/organizations/{acme['id']}")
+    assert ([c["name"] for c in page["contacts"]], len(page["deals"])) == (["Ann", "Bob"], 5)
+    assert api.get(f"/organizations/{quiet['id']}")["deals"] == []
