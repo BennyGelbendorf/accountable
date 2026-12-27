@@ -201,7 +201,15 @@ A fixed navigation on the left lists the five sections. Adding and editing use a
 
 ### Look and feel
 
-From the brand skill. The layout of the dashboard and pipeline will be settled by mockups; what follows applies to all of them.
+From the brand skill. The dashboard and pipeline follow the chosen mockup below.
+
+**Chosen mockup:** the project owner picked mockup 3, "Color", on 2026-12-27: `docs/mockups/3-color.html`, with `3-color-dashboard.png` and `3-color-pipeline.png`. The owner asked for one change, now in the mockup: the sales funnel is drawn as a real funnel.
+
+- **Navigation:** a rounded Sea Green panel on the left, with the current section in Midnight.
+- **Dashboard, top to bottom:** the open pipeline as the largest figure, with the other three headline figures beside it; a band of the four open stages, each as wide as its value, with its deals and expected revenue underneath; revenue won and deals won; follow-ups and recent activity; the sales funnel.
+- **Sales funnel:** centered, from New at the top to Won at the bottom. Each stage is as wide at the top as the value that reached it, and narrows to the width of the next. The name and value are written inside, or beside the shape when it is too narrow to hold them.
+- **Pipeline:** six equal columns. Each has a solid heading in the stage color with its name, value and an Add button, then its count and expected revenue on a light tint. Cards are white, with the value first.
+- **Stages with no value:** a stage in the band keeps enough width to show its name and value, even at $0.
 
 **Type:** Instrument Sans for headings and body. JetBrains Mono for money, percentages, dates and counts. Instrument Serif for one accent line on the dashboard and in empty states.
 

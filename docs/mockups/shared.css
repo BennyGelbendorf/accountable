@@ -1,0 +1,21 @@
+/* Brand basics that are the same in all three mockups. Layout is in each HTML file. */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif&family=JetBrains+Mono:wght@400..700&display=swap");
+:root { --green:#06D6A0; --marigold:#FFC145; --coral:#F78C6B; --cerulean:#118AB2; --raspberry:#EF476F;
+  --ink:#073B4C; --soft:#4A6B78; --page:#F0F4F5; --link:#0D6F90; --alert:#C2264C; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+body { font:15px/1.45 "Instrument Sans",sans-serif; color:var(--ink); background:var(--page); min-width:1280px; }
+a { color:inherit; text-decoration:none; }
+ul { list-style:none; padding:0; }
+button { font:inherit; font-weight:600; color:var(--ink); border:0; cursor:pointer; background:none; }
+h1,h2,h3 { font-weight:650; letter-spacing:-.01em; line-height:1.2; }
+.n, svg text { font-family:"JetBrains Mono",monospace; font-variant-numeric:tabular-nums; }
+svg text { font-size:12px; fill:var(--soft); }
+svg text.mark { font-size:13px; font-weight:600; fill:var(--ink); }
+.serif { font-family:"Instrument Serif",serif; }
+.soft { color:var(--soft); }
+.alert { color:var(--alert); font-weight:600; }
+.late { font-size:12px; font-weight:650; color:#fff; background:var(--alert); border-radius:5px; padding:1px 6px; }
+.primary { background:var(--green); border-radius:9px; padding:10px 16px; }
+:focus-visible { outline:3px solid var(--cerulean); outline-offset:2px; }
+#tip { position:fixed; z-index:9; background:var(--ink); color:#fff; font-size:13px; padding:7px 10px; border-radius:8px; pointer-events:none; }

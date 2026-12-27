@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup 1: Overview</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { display:grid; grid-template-columns:204px 1fr; }
+  aside { position:sticky; top:0; height:100vh; padding:28px 14px 20px; display:flex; flex-direction:column; gap:2px; }
+  .brand { font-size:21px; font-weight:700; letter-spacing:-.02em; padding:0 12px 24px; }
+  .nav { display:flex; gap:11px; align-items:center; padding:9px 12px; border-radius:9px; color:var(--soft); font-weight:550; }
+  .nav[aria-current] { background:#fff; color:var(--ink); font-weight:650; }
+  .nav[aria-current] svg { color:#04745A; }
+  .clear { margin-top:auto; text-align:left; padding:9px 12px; color:var(--link); font-size:14px; }
+  main { padding:26px 28px 32px 14px; min-width:0; }
+  header { display:flex; align-items:baseline; gap:16px; margin-bottom:18px; }
+  header .primary { margin-left:auto; }
+  h1 { font-size:27px; }
+  header .serif { font-size:21px; color:var(--soft); }
+  h2 { font-size:17px; margin-bottom:14px; }
+  .panel { background:#fff; border-radius:16px; padding:20px 22px; min-width:0; }
+  .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; }
+  .w12 { grid-column:span 12 } .w7 { grid-column:span 7 } .w5 { grid-column:span 5 }
+  .figures { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+  .figures b { display:block; font-size:29px; font-weight:600; letter-spacing:-.04em; margin:3px 0 1px; }
+  .figures small { font-size:14px; color:var(--soft); }
+  .rows > div { display:grid; grid-template-columns:96px 1fr 82px; align-items:center; gap:12px; height:40px; }
+  .rows .n { text-align:right; font-size:14px; }
+  .track { position:relative; height:16px; }
+  .track i { position:absolute; inset:0 auto 0 0; border-radius:0 4px 4px 0; }
+  .two > div { grid-template-columns:96px 1fr 82px 82px; }
+  .two .head { height:20px; font-size:13px; color:var(--soft); text-align:right; }
+  .list li { display:grid; gap:12px; align-items:center; padding:8px 0; }
+  .list b { font-weight:600; display:block; }
+  .list small { font-size:13.5px; color:var(--soft); }
+  .list small a { color:var(--link); }
+  .follow li { grid-template-columns:1fr auto 92px; }
+  .follow .n { font-size:13px; }
+  .done { background:var(--page); border-radius:8px; padding:6px 10px; font-size:13.5px; }
+  .recent li { grid-template-columns:1fr 56px; align-items:start; padding:6px 0; }
+  .recent .n { font-size:13px; color:var(--soft); text-align:right; }
+  .more { color:var(--link); padding:10px 0 0; }
+
+  [data-page=pipeline] { height:100vh; display:flex; flex-direction:column; padding-bottom:0; }
+  .totals { display:flex; gap:28px; color:var(--soft); }
+  .totals b { color:var(--ink); font-size:18px; font-weight:600; letter-spacing:-.03em; margin-left:6px; }
+  .board { flex:1; min-height:0; display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+  .col { min-width:0; display:flex; flex-direction:column; min-height:0; }
+  .col header { display:block; margin:0; padding:4px 4px 12px; }
+  .col h2 { font-size:16px; display:flex; align-items:center; gap:7px; margin-bottom:6px; }
+  .col h2 i { width:12px; height:12px; border-radius:4px; }
+  .col h2 .n { font-weight:500; font-size:14px; color:var(--soft); }
+  .col h2 button { margin-left:auto; width:26px; height:26px; border-radius:7px; background:#fff; font-size:18px; line-height:1; }
+  .col dl { display:grid; grid-template-columns:auto 1fr; font-size:13px; color:var(--soft); }
+  .col dd { margin:0; text-align:right; color:var(--ink); }
+  .cards { overflow:auto; flex:1; display:flex; flex-direction:column; gap:9px; padding-bottom:24px; scrollbar-width:none; }
+  .card { background:#fff; border-radius:11px; padding:12px 13px; display:block; }
+  .card h3 { font-size:14.5px; }
+  .card p { font-size:13px; color:var(--soft); margin:1px 0 9px; }
+  .card div { display:flex; justify-content:space-between; align-items:center; font-size:13px; }
+  .card div + div { margin-top:3px; color:var(--soft); }
+  .card strong { font-size:14.5px; font-weight:600; }
+</style>
+</head>
+<body>
+<aside><div class="brand">Accountable</div><nav id="nav"></nav><button class="clear">Clear sample data</button></aside>
+
+<main data-page="dashboard">
+  <header><h1>Dashboard</h1><span class="serif" id="line"></span></header>
+  <div class="grid">
+    <section class="panel w12 figures" id="figures"></section>
+    <section class="panel w7"><h2>Revenue won</h2><div id="revenue"></div></section>
+    <section class="panel w5"><h2>Deals won</h2><div id="won"></div></section>
+    <section class="panel w7"><h2>Open pipeline</h2><div class="rows two" id="stages"></div></section>
+    <section class="panel w5"><h2>Sales funnel, last 12 months</h2><div class="rows" id="funnel"></div></section>
+    <section class="panel w7 list follow"><h2>Follow-ups</h2><ul id="follow"></ul><button class="more" id="more"></button></section>
+    <section class="panel w5 list recent"><h2>Recent activity</h2><ul id="recent"></ul></section>
+  </div>
+</main>
+
+<main data-page="pipeline">
+  <header><h1>Pipeline</h1><div class="totals" id="totals"></div><button class="primary">Add deal</button></header>
+  <div class="board" id="board"></div>
+</main>
+
+<script src="shared.js"></script>
+<script>
+  const put = (id, html) => (document.getElementById(id).innerHTML = html);
+  put("nav", nav());
+  put("line", `${plural(openDeals.length, "open deal")}, ${T.late} of them late`);
+  put("figures", [
+    ["Open pipeline", usd(T.open), plural(openDeals.length, "deal")],
+    ["Expected revenue", usd(T.expected), "Value times probability"],
+    ["Won this month", usd(T.wonNow), `${usd(T.wonNow - T.wonBefore)} more than last month`],
+    ["Overdue follow-ups", T.overdue, "Oldest is " + dueText(FOLLOWUPS[0]), "alert"],
+  ].map(([a, b, c, k = ""]) => `<div>${a}<b class="n ${k}">${b}</b><small>${c}</small></div>`).join(""));
+  const top1 = Math.max(...T.stages.slice(0, 4).map((s) => s.value));
+  put("stages", `<div class="head"><span></span><span style="text-align:left">Solid part is expected revenue</span><span>Value</span><span>Expected</span></div>` + T.stages.slice(0, 4).map((s) => `<div data-tip="${s.name}: ${usd(s.value)} in ${plural(s.count, "deal")}, ${usd(s.expected)} expected"><span>${s.name}</span>
+    <span class="track"><i style="width:${(s.value / top1) * 100}%;background:${s.fill}55"></i><i style="width:${(s.expected / top1) * 100}%;background:${s.fill}"></i></span>
+    <span class="n">${usd(s.value)}</span><span class="n">${usd(s.expected)}</span></div>`).join(""));
+  put("funnel", T.funnel.map((s) => `<div data-tip="${usd(s.reached)} reached ${s.name}"><span>${s.name}</span>
+    <span class="track"><i style="width:${(s.reached / T.funnel[0].reached) * 100}%;background:${s.fill}"></i></span><span class="n">${usd(s.reached)}</span></div>`).join(""));
+  put("follow", FOLLOWUPS.slice(0, 8).map((f) => `<li><span><b>${f.what}</b><small><a href="#">${f.deal}</a>, ${f.who}</small></span>
+    <span class="n ${f.state === "overdue" ? "alert" : ""}">${dueText(f)}</span><button class="done">Mark done</button></li>`).join(""));
+  put("more", `Show all ${FOLLOWUPS.length}`);
+  put("recent", ACTIVITY.map((a) => `<li><span><b>${a.text}</b><small>${a.type} on <a href="#">${a.deal}</a></small></span><span class="n">${day(a.date)}</span></li>`).join(""));
+  put("totals", `<span>Open value<b class="n">${usd(T.open)}</b></span><span>Expected revenue<b class="n">${usd(T.expected)}</b></span>`);
+  put("board", T.stages.map((s) => `<section class="col"><header><h2><i style="background:${s.fill}"></i>${s.name} <span class="n">${s.count}</span><button aria-label="Add deal to ${s.name}">+</button></h2>
+    <dl><dt>Value</dt><dd class="n">${usd(s.value)}</dd><dt>Expected</dt><dd class="n">${usd(s.expected)}</dd></dl></header>
+    <div class="cards">${s.deals.map((d) => `<a class="card" href="#pipeline"><h3>${d.name}</h3><p>${d.org}</p><div><strong class="n">${value(d)}</strong>${d.late ? '<span class="late">Late</span>' : ""}</div>
+      <div class="n"><span class="${d.late ? "alert" : ""}">${day(d.date)}</span><span>${d.p}%</span></div></a>`).join("")}</div></section>`).join(""));
+  start(() => { lineChart(document.getElementById("revenue"), 230); barChart(document.getElementById("won"), 230); });
+</script>
+</body>
+</html>
