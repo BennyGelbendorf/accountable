@@ -34,6 +34,9 @@ The sample data's dates are set on the day it is created, so after a few weeks m
 The commands are in `AGENTS.md`. The backend doesn't reload by itself: restart `npm run dev` after changing it.
 
 - The first `npm run check` downloads gitleaks from GitHub into `.cache/`, and checks its checksum. After that it works offline.
+- `npm install` sets up the lefthook pre-commit hook, which takes about 8 seconds. `git commit --no-verify` skips it once.
+- Claude Code's hook at the end of each turn takes up to a minute. It sends a failure back to Claude once, and writes the full output to `.cache/check-on-stop.log`. Other coding agents don't run it.
+- Claude Code's hook for `.env` blocks its editing tools, and the usual shell commands that would change the file. It can't see a change made inside a script.
 - The tests use their own databases and ports, so they can run while the app is open. The end-to-end tests need Google Chrome.
 - `E2E_SLOT=1` (or 2, 3) gives an end-to-end run its own ports and files, so several can run at once, each with some of the test files.
 - `E2E_TRACE=1` records a trace of each end-to-end test that fails.

@@ -22,3 +22,8 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm test`: type checks, then every unit and end-to-end test. Unit tests must cover at least 80% of the code. One kind at a time: `npm run test:types`, `test:frontend`, `test:backend`, `test:e2e`
 - `npm run test:speed`: only the speed check with 500 of each record. It is also part of `npm test`, and a busy computer can fail it unfairly
 - `npm run seed`: erase everything and put the sample data back
+
+## Hooks
+
+- Each commit formats the staged files, then runs the linting, types and secrets checks (`lefthook.yml`)
+- In Claude Code, `npm run check:quick` runs when you finish a turn, and edits to `.env` are blocked (`.claude/settings.json` and `scripts/hooks/`)

@@ -1,0 +1,34 @@
+# Runs before each commit. The tests are left out to keep it quick: `npm run check` has them.
+# Skip it once with `git commit --no-verify`.
+glob_matcher: doublestar # so that ** also matches files directly in a folder
+
+pre-commit:
+  piped: true # stop if the formatting fails
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: ["frontend/**", "e2e/**", "scripts/**", "eslint.config.js"]
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff-format
+            glob: "backend/**/*.py"
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+    # These look at the whole project, because a change can break a file that isn't staged.
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            run: npm run check:static:eslint
+          - name: ruff
+            run: npm run check:static:ruff
+          - name: tsc
+            run: npm run test:types
+          - name: ty
+            run: npm run check:static:ty
+          - name: gitleaks
+            run: npm run check:static:gitleaks -- --staged

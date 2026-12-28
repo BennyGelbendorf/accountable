@@ -1,4 +1,5 @@
 // Looks for secrets in the git history and in the files of this folder, with gitleaks.
+// With --staged, looks only at what is about to be committed.
 // Downloads gitleaks the first time, and checks that it is the release we expect.
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -55,8 +56,9 @@ function scan(...args) {
 }
 
 if (!existsSync(program)) await download();
-const results = await Promise.all([
-  scan("git", "."),
-  scan("dir", ".", "--config", join(root, "scripts", "gitleaks-files.toml")),
-]);
+const results = await Promise.all(
+  process.argv.includes("--staged")
+    ? [scan("git", "--staged", ".")]
+    : [scan("git", "."), scan("dir", ".", "--config", join(root, "scripts", "gitleaks-files.toml"))],
+);
 process.exitCode = results.every(Boolean) ? 0 : 1;
