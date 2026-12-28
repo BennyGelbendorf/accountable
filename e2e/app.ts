@@ -2,17 +2,45 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { test as base, expect } from "@playwright/test";
-import { BACKEND_PORT, ORIGIN, PYTHON, SAMPLE_DB, WORK, root } from "./settings";
+import { BACKEND_PORT, ORIGIN, PYTHON, SAMPLE_DB, SUPABASE, WORK, root, settingsFor } from "./settings";
+import { JANE, PASSWORD } from "./stand-in";
 
 export { expect };
 
-const API = `http://127.0.0.1:${BACKEND_PORT}/api`;
+export const API = `http://127.0.0.1:${BACKEND_PORT}/api`;
 
 const answers = () =>
   fetch(`${API}/health`).then(
     (response) => response.ok,
     () => false,
   );
+
+type Session = { access_token: string };
+const sessions = new Map<string, Promise<Session>>();
+
+/** Signs in with the stand-in, once for each person. */
+export function sessionOf(email: string) {
+  const signIn = async () => {
+    const answer = await fetch(`${SUPABASE}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      body: JSON.stringify({ email, password: PASSWORD }),
+    });
+    return (await answer.json()) as Session;
+  };
+  if (!sessions.has(email)) sessions.set(email, signIn());
+  return sessions.get(email)!;
+}
+
+/** What the browser keeps for someone who has signed in, so that a test can start there. */
+export const signedIn = async (email: string) => ({
+  cookies: [],
+  origins: [
+    {
+      origin: ORIGIN,
+      localStorage: [{ name: "accountable-session", value: JSON.stringify(await sessionOf(email)) }],
+    },
+  ],
+});
 
 /** The backend for one test, with a database of its own. */
 export class Backend {
@@ -39,7 +67,7 @@ export class Backend {
       ],
       {
         cwd: root,
-        env: { ...process.env, ACCOUNTABLE_DB: this.database },
+        env: settingsFor(this.database),
         stdio: ["ignore", "inherit", "inherit"],
       },
     );
@@ -67,11 +95,14 @@ export class Backend {
     await this.start();
   }
 
-  /** Talks to the backend directly, to set up a test or check what was saved. */
+  /** Talks to the backend directly, as Jane, to set up a test or check what was saved. */
   async api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
     const response = await fetch(API + path, {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${(await sessionOf(JANE)).access_token}`,
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${await response.text()}`);
@@ -81,6 +112,8 @@ export class Backend {
 
 type Fixtures = {
   backend: Backend;
+  /** Who is signed in when a test starts, or null for nobody. */
+  person: string | null;
   /** Set to a list of patterns when a test causes errors on purpose. */
   allowedErrors: RegExp[];
 };
@@ -97,6 +130,8 @@ export const test = base.extend<Fixtures>({
     },
     { auto: true },
   ],
+  person: [JANE, { option: true }],
+  storageState: async ({ person }, use) => use(person ? await signedIn(person) : { cookies: [], origins: [] }),
   // Every page a test opens fails the test on a console error or a request to the internet.
   context: async ({ context, allowedErrors }, use) => {
     const problems: string[] = [];
@@ -105,7 +140,7 @@ export const test = base.extend<Fixtures>({
     });
     context.on("weberror", (error) => problems.push(`Page error: ${error.error()}`));
     context.on("request", (request) => {
-      if (/^(https?|wss?):/.test(request.url()) && new URL(request.url()).host !== new URL(ORIGIN).host)
+      if (/^(https?|wss?):/.test(request.url()) && ![ORIGIN, SUPABASE].includes(new URL(request.url()).origin))
         problems.push(`Outside request: ${request.url()}`);
     });
     await use(context);

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { PYTHON, SAMPLE_DB, WORK, root } from "./settings";
+import { PYTHON, SAMPLE_DB, WORK, root, settingsFor } from "./settings";
 
 // Fills one database with the sample data. Every test starts from a copy of it.
 export default function setup() {
@@ -10,7 +10,7 @@ export default function setup() {
   execFileSync("uv", ["sync", "--quiet"], { cwd: root, stdio: "inherit" });
   execFileSync(PYTHON, ["-m", "backend.seed"], {
     cwd: root,
-    env: { ...process.env, ACCOUNTABLE_DB: SAMPLE_DB },
+    env: settingsFor(SAMPLE_DB),
     stdio: ["ignore", "ignore", "inherit"],
   });
 }

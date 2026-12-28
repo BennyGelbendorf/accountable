@@ -36,7 +36,7 @@ test("clearing the sample data is offered only while some remains", async () => 
   expect(await screen.findByRole("button", { name: "Clear sample data" })).toBeInTheDocument();
 });
 
-test("the confirmation gives the numbers, and warns about the owner's own notes", async () => {
+test("the confirmation gives the numbers, and warns about the notes people added", async () => {
   fakeBackend({ "GET /sample-data": { ...counts, own_activities_lost: 2 } });
   show(navigation);
   await userEvent.click(await screen.findByRole("button", { name: "Clear sample data" }));
@@ -44,6 +44,7 @@ test("the confirmation gives the numbers, and warns about the owner's own notes"
     "the 25 organizations, 1 contact and 150 activities that came with Accountable",
   );
   expect(screen.getByRole("alertdialog")).toHaveTextContent(
-    "2 activities you logged on sample records will be deleted too.",
+    "2 activities people logged on sample records will be deleted too.",
   );
+  expect(screen.getByRole("alertdialog")).toHaveTextContent("It clears them for the whole team.");
 });

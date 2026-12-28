@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>Accountable</title>
-    <!-- Before anything is drawn, so that dark mode never opens with a white page. ThemeSwitch.tsx saves the choice. -->
+    <!-- Before anything is drawn, so that dark mode never opens with a white page. theme.ts saves the choice. -->
     <script>
       try {
-        if (localStorage.getItem("accountable-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const theme = localStorage.getItem("accountable-theme");
+        if (theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches))
+          document.documentElement.dataset.theme = "dark";
       } catch {
         // The browser refuses to store anything, so there is no choice to follow
       }

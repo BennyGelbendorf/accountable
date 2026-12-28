@@ -10,8 +10,11 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "node scripts/dev.mjs",
-    "seed": "uv run python -m backend.seed",
+    "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
+    "dev:test": "node scripts/dev.mjs --test",
+    "build": "node --env-file-if-exists=.env scripts/build.mjs",
+    "start": "node --env-file-if-exists=.env scripts/start.mjs",
+    "seed": "node --env-file-if-exists=.env scripts/seed.mjs",
     "check": "concurrently --max-processes 1 --raw \"npm:check:static\" \"npm:test\"",
     "check:quick": "concurrently --max-processes 1 --raw \"npm:check:static\" \"npm:test:quick\"",
     "check:static": "concurrently --group \"npm:check:static:*\"",

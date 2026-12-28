@@ -7,6 +7,8 @@ import { createQueryClient } from "./api/queries";
 import type { Activity, Contact, Dashboard, Deal, Organization } from "./api/types";
 import { MessageProvider } from "./shared/messages";
 
+export const added = { created_at: "2026-03-03T12:00:00Z", added_by: "Jane Smith", last_changed_by: null };
+
 type Answer = { status?: number; body: unknown };
 export type Sent = { method: string; path: string; body: unknown };
 
@@ -46,6 +48,7 @@ export const makeOrganization = (values: Partial<Organization> = {}): Organizati
   contact_count: 0,
   open_deal_count: 0,
   open_value_cents: 0,
+  ...added,
   ...values,
 });
 
@@ -58,6 +61,7 @@ export const makeContact = (values: Partial<Contact> = {}): Contact => ({
   organization_id: null,
   organization_name: null,
   status: "Lead",
+  ...added,
   ...values,
 });
 
@@ -75,6 +79,7 @@ export const makeDeal = (values: Partial<Deal> = {}): Deal => ({
   expected_close_date: null,
   position: 0,
   is_late: false,
+  ...added,
   ...values,
 });
 
@@ -89,6 +94,7 @@ export const makeActivity = (values: Partial<Activity> = {}): Activity => ({
   deal_id: null,
   deal_name: null,
   contact_name: "Ann",
+  ...added,
   ...values,
 });
 

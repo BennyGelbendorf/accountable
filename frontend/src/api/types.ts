@@ -2,7 +2,10 @@ export type Stage = "New" | "Qualified" | "Proposal" | "Negotiation" | "Won" | "
 export type Status = "Lead" | "Qualified" | "Customer";
 export type LoggedType = "note" | "call" | "email";
 
-export type Organization = {
+/** Who added a record or activity, and who last changed it, if anyone has. Times are UTC. */
+export type Authorship = { created_at: string; added_by: string; last_changed_by: string | null };
+
+export type Organization = Authorship & {
   id: number;
   name: string;
   website: string | null;
@@ -13,7 +16,7 @@ export type Organization = {
   open_value_cents: number;
 };
 
-export type Contact = {
+export type Contact = Authorship & {
   id: number;
   name: string;
   email: string | null;
@@ -25,7 +28,7 @@ export type Contact = {
 };
 
 /** Dates are plain, such as "2026-12-27". */
-export type Deal = {
+export type Deal = Authorship & {
   id: number;
   name: string;
   organization_id: number | null;
@@ -44,7 +47,7 @@ export type Deal = {
 export type OrganizationPage = Organization & { contacts: Contact[]; deals: Deal[] };
 export type ContactPage = Contact & { deals: Deal[] };
 
-export type Activity = {
+export type Activity = Authorship & {
   id: number;
   type: LoggedType | "stage_change";
   description: string;
@@ -56,6 +59,8 @@ export type Activity = {
   deal_name: string | null;
   contact_name: string | null;
 };
+
+export type Me = { name: string; initials: string; email: string };
 
 export type DeleteImpact = {
   contacts_kept: number;
@@ -86,3 +91,7 @@ export type Dashboard = {
   follow_ups: Activity[];
   recent: Activity[];
 };
+
+/** A search result. A contact also has its organization, and a deal its organization and stage. */
+export type Found = { id: number; name: string; organization_name?: string | null; stage?: Stage };
+export type SearchResults = Record<"organizations" | "contacts" | "deals", { total: number; results: Found[] }>;

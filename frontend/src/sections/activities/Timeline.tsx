@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useTimeline } from "../../api/queries";
 import type { Activity } from "../../api/types";
 import { Button } from "../../shared/Button";
+import { addedBy } from "../../shared/AddedBy";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
 import { dateAndTime, shortDate } from "../../shared/format";
 import { Panel } from "../../shared/Panel";
@@ -111,6 +112,7 @@ const Entry = memo(function Entry({ entry, showDeal, onEdit, onDelete }: { entry
               </Link>
             </>
           )}
+          , {addedBy(entry)}
         </p>
         {follow_up_date && (
           <p className="mt-1.5 flex items-center gap-3 text-sm">

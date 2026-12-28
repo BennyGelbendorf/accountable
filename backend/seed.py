@@ -7,7 +7,7 @@ from backend.database import activities, contacts, deals, organizations
 
 
 def count_own_records(connection: Connection) -> int:
-    """Records the owner added. Entries the app wrote about a stage change don't count."""
+    """Records people have added. Entries the app wrote about a stage change don't count."""
     tables = (organizations, contacts, deals, activities)
     total = sum(connection.execute(select(func.count()).where(~table.c.is_sample)).scalar_one() for table in tables)
     written_by_app = select(func.count()).where(~activities.c.is_sample, activities.c.type == "stage_change")
@@ -16,11 +16,13 @@ def count_own_records(connection: Connection) -> int:
 
 def main() -> None:
     database.prepare()
-    print(f"This erases everything in {database.path()} and puts the sample data back.")
+    shared = database.is_shared()
+    where = f"{database.description()}, for everyone who uses it," if shared else database.description()
+    print(f"This erases every record in {where} and puts the sample data back.")
     with database.read() as connection:
         own = count_own_records(connection)
-    if own:
-        print(f"It holds {own} {'record' if own == 1 else 'records'} you added, which can't be brought back.")
+    if own or shared:
+        print(f"It holds {own} {'record' if own == 1 else 'records'} people have added, which can't be brought back.")
         try:
             answer = input('Type "yes" to erase everything: ')
         except EOFError:

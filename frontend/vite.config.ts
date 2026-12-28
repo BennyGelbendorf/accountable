@@ -8,6 +8,14 @@ const frontendPort = Number(process.env.ACCOUNTABLE_FRONTEND_PORT ?? "8009");
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Everything here can be read by anyone who opens the app, so only these two are named.
+  define: Object.fromEntries(
+    ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"].map((name) => [
+      `import.meta.env.${name}`,
+      JSON.stringify(process.env[name] ?? ""),
+    ]),
+  ),
+  build: { chunkSizeWarningLimit: 1500 }, // it is one file, which the browser then keeps
   cacheDir: process.env.ACCOUNTABLE_VITE_CACHE,
   server: {
     host: "127.0.0.1",

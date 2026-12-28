@@ -46,10 +46,10 @@ function Ask({ counts, onClose }: { counts: SampleData; onClose: () => void }) {
         onClose();
       }}
     >
-      <p>{`This removes the ${listOf(parts)} that came with Accountable, including any you have edited.`}</p>
-      <p>Records you added are kept, without links to the ones removed.</p>
+      <p>{`This removes the ${listOf(parts)} that came with Accountable, including any that people have edited. It clears them for the whole team.`}</p>
+      <p>Records people added are kept, without links to the ones removed.</p>
       {counts.own_activities_lost > 0 && (
-        <p className="font-semibold text-alert">{`${plural(counts.own_activities_lost, "activity")} you logged on sample records will be deleted too.`}</p>
+        <p className="font-semibold text-alert">{`${plural(counts.own_activities_lost, "activity")} people logged on sample records will be deleted too.`}</p>
       )}
       <p className="text-soft">This can't be undone.</p>
     </Confirmation>

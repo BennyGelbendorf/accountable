@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Activity } from "../../api/types";
+import { addedBy } from "../../shared/AddedBy";
 import { Button } from "../../shared/Button";
 import { Numbers } from "../../shared/Numbers";
 import { Panel } from "../../shared/Panel";
@@ -39,9 +40,12 @@ export function FollowUps({ followUps, className }: { followUps: Activity[]; cla
                 <b className="block truncate font-semibold" title={activity.description}>
                   {activity.description}
                 </b>
-                <small className="block truncate text-[13.5px] text-soft">
-                  <ActivityLink activity={activity} />
-                  {activity.deal_id && activity.contact_name && `, ${activity.contact_name}`}
+                <small className="flex text-[13.5px] text-soft">
+                  <span className="truncate">
+                    <ActivityLink activity={activity} />
+                    {activity.deal_id && activity.contact_name && `, ${activity.contact_name}`}
+                  </span>
+                  <span className="max-w-1/2 shrink-0 truncate whitespace-pre">, {addedBy(activity)}</span>
                 </small>
               </span>
               <Button

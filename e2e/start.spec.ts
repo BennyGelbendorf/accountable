@@ -1,5 +1,9 @@
-import { expect, test } from "./app";
-import { ORIGIN } from "./settings";
+import { execFileSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, sessionOf, test } from "./app";
+import { ORIGIN, SUPABASE, WORK, root, settingsFor } from "./settings";
+import { JANE } from "./stand-in";
 import { card } from "./tools";
 
 test("opens on the dashboard with sample data on every screen", async ({ page }) => {
@@ -36,6 +40,7 @@ test("an unknown address has a way back", async ({ page }) => {
 
 test("other websites on this computer can't use the API", async () => {
   const headers = {
+    Authorization: `Bearer ${(await sessionOf(JANE)).access_token}`,
     Origin: "http://localhost:3000",
     "Access-Control-Request-Method": "PATCH",
     "Access-Control-Request-Headers": "content-type",
@@ -43,6 +48,20 @@ test("other websites on this computer can't use the API", async () => {
   for (const method of ["GET", "OPTIONS"]) {
     const response = await fetch(`${ORIGIN}/api/contacts`, { method, headers });
     expect(response.headers.get("access-control-allow-origin")).toBeNull();
-    expect(response.ok).toBe(method === "GET");
+    expect(response.ok, method).toBe(method === "GET");
   }
+});
+
+test("nothing about the database reaches the built frontend", async () => {
+  const outDir = join(WORK, "dist");
+  execFileSync(process.execPath, ["scripts/build.mjs", "--outDir", outDir, "--emptyOutDir"], {
+    cwd: root,
+    env: { ...settingsFor(""), DATABASE_URL: "the-secret-address" },
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+  const files = readdirSync(outDir, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
+  const built = files.map((file) => readFileSync(join(file.parentPath, file.name), "latin1")).join("\n");
+  expect(built).toContain(SUPABASE); // so the settings are in there
+  expect(built).not.toContain("DATABASE_URL");
+  expect(built).not.toContain("the-secret-address");
 });

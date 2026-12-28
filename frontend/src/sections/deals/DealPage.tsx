@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useDeal } from "../../api/queries";
 import type { Deal } from "../../api/types";
+import { AddedBy } from "../../shared/AddedBy";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
 import { fullDate, money } from "../../shared/format";
 import { Details, RecordHeading, RecordLink } from "../../shared/page";
@@ -72,6 +73,7 @@ function Content({ deal }: { deal: Deal }) {
               ],
             ]}
           />
+          <AddedBy record={deal} />
         </Panel>
         <Timeline of="deals" id={id} />
       </div>

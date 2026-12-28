@@ -1,7 +1,7 @@
 """Deleting records, what the confirmations say about it, and clearing the sample data."""
 
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, select, update
+from sqlalchemy import ColumnElement, Connection, delete, func, select, update
 
 from backend import database, schemas
 from backend.activities import get_logged
@@ -31,17 +31,21 @@ def organization_impact(organization_id: int):
         }
 
 
-def _delete_organization(connection: Connection, organization_id: int) -> None:
+# These three delete every record that fits a condition, with the same few statements for one record or a hundred.
+
+
+def _delete_organizations(connection: Connection, which: ColumnElement[bool]) -> None:
+    ids = select(organizations.c.id).where(which)
     for table in (contacts, deals):
-        connection.execute(update(table).where(table.c.organization_id == organization_id).values(organization_id=None))
-    connection.execute(delete(organizations).where(organizations.c.id == organization_id))
+        connection.execute(update(table).where(table.c.organization_id.in_(ids)).values(organization_id=None))
+    connection.execute(delete(organizations).where(which))
 
 
 @router.delete("/organizations/{organization_id}", status_code=204)
 def delete_organization(organization_id: int) -> None:
     with database.write() as connection:
         get_or_404(connection, organizations, organization_id)
-        _delete_organization(connection, organization_id)
+        _delete_organizations(connection, organizations.c.id == organization_id)
 
 
 # Contacts: deals are kept, with no main contact. What was logged on the contact goes.
@@ -57,17 +61,18 @@ def contact_impact(contact_id: int):
         }
 
 
-def _delete_contact(connection: Connection, contact_id: int) -> None:
-    connection.execute(update(deals).where(deals.c.contact_id == contact_id).values(contact_id=None))
-    connection.execute(delete(activities).where(activities.c.contact_id == contact_id))
-    connection.execute(delete(contacts).where(contacts.c.id == contact_id))
+def _delete_contacts(connection: Connection, which: ColumnElement[bool]) -> None:
+    ids = select(contacts.c.id).where(which)
+    connection.execute(update(deals).where(deals.c.contact_id.in_(ids)).values(contact_id=None))
+    connection.execute(delete(activities).where(activities.c.contact_id.in_(ids)))
+    connection.execute(delete(contacts).where(which))
 
 
 @router.delete("/contacts/{contact_id}", status_code=204)
 def delete_contact(contact_id: int) -> None:
     with database.write() as connection:
         get_or_404(connection, contacts, contact_id)
-        _delete_contact(connection, contact_id)
+        _delete_contacts(connection, contacts.c.id == contact_id)
 
 
 # Deals: notes, calls and emails move to the main contact, or go if there is none. Stage changes go.
@@ -84,22 +89,26 @@ def deal_impact(deal_id: int):
         return {"activities_moved": logged, "moved_to": name}
 
 
-def _delete_deal(connection: Connection, deal: dict) -> None:
-    of_deal = activities.c.deal_id == deal["id"]
-    if deal["contact_id"] is not None:
-        connection.execute(
-            update(activities).where(of_deal, ~_is_stage_change).values(contact_id=deal["contact_id"], deal_id=None)
-        )
-    connection.execute(delete(activities).where(of_deal))
-    connection.execute(delete(deals).where(deals.c.id == deal["id"]))
+def _delete_deals(connection: Connection, which: ColumnElement[bool]) -> None:
+    stages = connection.scalars(select(deals.c.stage).where(which).distinct()).all()
+    with_contact = select(deals.c.id).where(which, deals.c.contact_id.is_not(None))
+    main_contact = select(deals.c.contact_id).where(deals.c.id == activities.c.deal_id).scalar_subquery()
+    connection.execute(
+        update(activities)
+        .where(activities.c.deal_id.in_(with_contact), ~_is_stage_change)
+        .values(contact_id=main_contact, deal_id=None)
+    )
+    connection.execute(delete(activities).where(activities.c.deal_id.in_(select(deals.c.id).where(which))))
+    connection.execute(delete(deals).where(which))
+    for stage in stages:
+        close_gaps(connection, stage)
 
 
 @router.delete("/deals/{deal_id}", status_code=204)
 def delete_deal(deal_id: int) -> None:
     with database.write() as connection:
-        deal = get_or_404(connection, deals, deal_id)
-        _delete_deal(connection, deal)
-        close_gaps(connection, deal["stage"])
+        get_or_404(connection, deals, deal_id)
+        _delete_deals(connection, deals.c.id == deal_id)
 
 
 @router.delete("/activities/{activity_id}", status_code=204)
@@ -144,15 +153,9 @@ def clear_sample_data():
     """Removes the sample records by the same rules as deleting each one. Answers with what was removed."""
     with database.write() as connection:
         removed = _count_sample_data(connection)
-        # Activities go first and contacts after deals, so the owner's own notes move where they can.
+        # Activities go first and contacts after deals, so the notes people added move where they can.
         connection.execute(delete(activities).where(activities.c.is_sample))
-        sample_deals = [dict(row) for row in connection.execute(select(deals).where(deals.c.is_sample)).mappings()]
-        for deal in sample_deals:
-            _delete_deal(connection, deal)
-        for stage in {deal["stage"] for deal in sample_deals}:
-            close_gaps(connection, stage)
-        for contact_id in connection.scalars(_sample_ids(contacts)).all():
-            _delete_contact(connection, contact_id)
-        for organization_id in connection.scalars(_sample_ids(organizations)).all():
-            _delete_organization(connection, organization_id)
+        _delete_deals(connection, deals.c.is_sample)
+        _delete_contacts(connection, contacts.c.is_sample)
+        _delete_organizations(connection, organizations.c.is_sample)
         return removed

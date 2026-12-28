@@ -84,6 +84,13 @@ test.each(Object.entries(modes))("text is easy to read in %s mode", (_, colors) 
   expect(contrast("#ffffff", colors.cerulean!), "large white text on cerulean").toBeGreaterThanOrEqual(3);
 });
 
+test.each(Object.entries(modes))("the menu and the search results are easy to read in %s mode", (_, colors) => {
+  for (const text of ["ink", "soft", "link"])
+    for (const fill of ["lifted", "page"])
+      // the page color marks the highlighted row
+      expect(contrast(colors[text!]!, colors[fill]!), `${text} on ${fill}`).toBeGreaterThanOrEqual(5);
+});
+
 test("body text is easy to read on the other dark surfaces", () => {
   const { ink, page } = modes.dark;
   expect(contrast(modes.dark.example!, page!), "example text in a field").toBeGreaterThanOrEqual(5);

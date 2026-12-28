@@ -1,14 +1,31 @@
-"""Every test gets a database of its own. Without ACCOUNTABLE_DB there is no database to fall back on."""
+"""Every test gets a SQLite database of its own, and keys of its own to sign people in with."""
 
+import json
+import os
+import shutil
+import time as clock_time
 from datetime import UTC, date, datetime, time
+from typing import Any
 
+import jwt
 import pytest
+from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
+from jwt.algorithms import ECAlgorithm
 from sqlalchemy import Engine, event
 
-from backend import clock, database
+from backend import clock, database, signing_in
 
-pytest.MonkeyPatch().setattr(database, "DEFAULT_PATH", None)  # tests can never open the owner's file
+SUPABASE = "https://project.supabase.test"
+JANE, OMAR = "jane.smith@example.com", "omar.reyes@example.com"
+
+for setting in ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"):
+    os.environ.pop(setting, None)  # the team's own settings are never used here
+
+
+@event.listens_for(Engine, "do_connect")
+def only_sqlite(dialect, _record, _args, _options):
+    assert dialect.name == "sqlite", "Tests can only open a SQLite database"
 
 
 @event.listens_for(Engine, "connect")
@@ -19,12 +36,71 @@ def dont_wait_for_the_disk(connection, _record):
     connection.autocommit = False
 
 
+@pytest.fixture(scope="session")
+def ready_made(tmp_path_factory):
+    """A new database with its tables, to copy for each test."""
+    file = tmp_path_factory.mktemp("ready") / "new.db"
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("DATABASE_URL", f"sqlite:///{file}")
+        database.prepare()
+        database._engine(database.url()).dispose()
+    return file
+
+
 @pytest.fixture(autouse=True)
-def database_file(tmp_path, monkeypatch):
+def database_file(tmp_path, monkeypatch, ready_made):
     file = tmp_path / "test.db"
-    monkeypatch.setenv("ACCOUNTABLE_DB", str(file))
+    shutil.copyfile(ready_made, file)
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{file}")
+    address = database.url()
     yield file
-    database._engine(file).dispose()
+    database._engine(address).dispose()
+
+
+class Keys:
+    """Signs tokens as Supabase would."""
+
+    def __init__(self, key_id: str):
+        self.id = key_id
+        self.private = ec.generate_private_key(ec.SECP256R1())
+
+    def public(self) -> dict:
+        return {**json.loads(ECAlgorithm.to_jwk(self.private.public_key())), "kid": self.id}
+
+    def token(self, email: str | None = JANE, **changes) -> str:
+        claims = {
+            "sub": f"id-of-{email}",
+            "email": email,
+            "aud": "authenticated",
+            "iss": f"{SUPABASE}/auth/v1",
+            "exp": clock_time.time() + 3600,
+            "is_anonymous": False,
+        }
+        claims = {name: value for name, value in {**claims, **changes}.items() if value is not None}
+        return jwt.encode(claims, self.private, algorithm="ES256", headers={"kid": self.id})
+
+
+@pytest.fixture(scope="session")
+def keys():
+    return Keys("first")
+
+
+@pytest.fixture(autouse=True)
+def supabase(monkeypatch, keys):
+    """Stands in for Supabase's public keys. Returns the times they were asked for, and what to answer."""
+    answers: dict[str, Any] = {"keys": [keys.public()], "asked": 0}
+
+    def fetch(url: str) -> dict:
+        assert url == SUPABASE
+        answers["asked"] += 1
+        if answers["keys"] is None:
+            raise OSError("no answer")
+        return {"keys": answers["keys"]}
+
+    monkeypatch.setenv("SUPABASE_URL", SUPABASE)
+    monkeypatch.setattr(signing_in, "fetch_keys", fetch)
+    signing_in.forget_keys()
+    return answers
 
 
 @pytest.fixture
@@ -38,13 +114,20 @@ def set_today(monkeypatch):
 
 
 class Api:
-    """The API as the app uses it. Methods answer with the JSON, after checking the status."""
+    """The API as the app uses it, signed in. Methods answer with the JSON, after checking the status."""
 
-    def __init__(self, client: TestClient):
+    def __init__(self, client: TestClient, keys: Keys, email: str = JANE):
         self.client = client
+        self.keys = keys
+        self.headers = {"Authorization": f"Bearer {keys.token(email)}"}
+
+    def signed_in_as(self, email: str) -> "Api":
+        return Api(self.client, self.keys, email)
 
     def __call__(self, method: str, path: str, body=None, status: int | None = None):
-        response = self.client.request(method, f"/api{path}", **({} if body is None else {"json": body}))
+        response = self.client.request(
+            method, f"/api{path}", headers=self.headers, **({} if body is None else {"json": body})
+        )
         assert response.status_code == status if status else response.is_success, response.text
         return response.json() if response.content else None
 
@@ -82,7 +165,7 @@ class Api:
 
 
 @pytest.fixture
-def start_app(database_file):
+def start_app(database_file, keys):
     """Starts the app on the test's database. Calling it again is a restart."""
     from backend.main import app
 
@@ -92,7 +175,7 @@ def start_app(database_file):
         client = TestClient(app, base_url="http://127.0.0.1")
         client.__enter__()
         clients.append(client)
-        return Api(client)
+        return Api(client, keys)
 
     yield start
     for client in clients:
@@ -102,7 +185,6 @@ def start_app(database_file):
 @pytest.fixture
 def api(start_app):
     """The app with an empty database."""
-    database.prepare()
     with database.write() as connection:
         database.set_meta(connection, "sample_data_loaded", "never")
     return start_app()

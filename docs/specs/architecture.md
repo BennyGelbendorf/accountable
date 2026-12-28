@@ -8,7 +8,7 @@ Part of the [spec](../spec.md).
 
 The browser signs in with Supabase directly, and gets a token. It sends the token to the backend with every request. Only the backend talks to the database.
 
-Before starting, a small Node script (`scripts/dev.mjs`) checks for Node.js 24.15 or later and uv, stops with a message if a port is in use, and installs the npm packages if they are missing or out of date. `uv run` does the same for Python. Node.js and uv must be installed first, and the app needs the internet, for Supabase. If a setting is missing or the database can't be reached, it stops with a message that says which. Ctrl+C stops both servers.
+Before starting, a small Node script (`scripts/dev.mjs`) checks for Node.js 24.15 or later and uv, stops with a message if a port is in use, and installs the npm packages if they are missing or out of date. `uv run` does the same for Python. Node.js and uv must be installed first, and the app needs the internet, for Supabase. If a setting is missing or the database can't be reached, it stops with a message that says which. `npm run dev:test` starts a test copy instead, described in [testing.md](testing.md). Ctrl+C stops both servers.
 
 The backend owns every rule about data (stages, dates, deleting, dashboard figures). The frontend shows results and works out only what must change instantly: search, sort, the board's totals, and what follows from a stage or main contact chosen in a form. `shared/stages.json` holds the stage names, order and usual probabilities for both.
 
@@ -54,7 +54,8 @@ The tables are in a schema of their own, `accountable`, and not in `public`. Sup
 - `expected_close_date` holds the date to restore on reopening. It is set when an open deal closes and cleared when it reopens. Moving between Won and Lost leaves it alone.
 - `lost_from_stage` is the last open stage of a closed deal, set for Won as well as Lost, so a deal that goes from Won to Lost still has it. The funnel uses it only for lost deals. It is cleared on reopening.
 - `position` orders cards within a stage. A move renumbers the affected columns in the same transaction.
-- `app_meta` records that sample data was loaded, so an emptied database is never refilled. It also holds the version of the tables. When the app starts it brings an older database up to date, in one transaction, and only one copy of the app does so at a time. It refuses to start on a newer one.
+- `app_meta` records that sample data was loaded, so an emptied database is never refilled.
+- The version of the tables is in `alembic_version`, a table that Alembic, which runs the migrations, keeps for itself. When the app starts it brings an older database up to date, in one transaction, and only one copy of the app does so at a time. It refuses to start on a newer one.
 - `occurred_at` and `created_at` are stored in UTC and shown in local time. Close and follow-up dates are plain dates.
 
 A contact's timeline is a query, not a copy, so it follows the deal if its main contact changes.

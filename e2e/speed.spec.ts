@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./app";
-import { PYTHON, root } from "./settings";
+import { PYTHON, root, settingsFor } from "./settings";
 import { card, rowNames } from "./tools";
 
 const LIMIT_MS = 1000;
@@ -22,7 +22,7 @@ with db.write() as c:
 
 test("every screen is ready within a second with 500 of each record @speed", async ({ page, backend }) => {
   await backend.stop();
-  execFileSync(PYTHON, ["-c", FILL], { cwd: root, env: { ...process.env, ACCOUNTABLE_DB: backend.database } });
+  execFileSync(PYTHON, ["-c", FILL], { cwd: root, env: settingsFor(backend.database) });
   await backend.start();
 
   const link = (name: string) => (on: Page) => on.getByRole("link", { name, exact: true }).first();
@@ -39,7 +39,7 @@ test("every screen is ready within a second with 500 of each record @speed", asy
     ["/contacts/1", heading("Contact 1"), newest],
     ["/deals/1", heading("Deal 1"), newest],
   ];
-  await page.goto("/nowhere"); // the app itself is loaded, as when the owner moves between sections
+  await page.goto("/nowhere"); // the app itself is loaded, as when someone moves between sections
   const taken: Record<string, number> = {};
   for (const [address, ready, then = ready] of screens) {
     const seen = async () => (await ready(page).isVisible()) && (await then(page).isVisible());

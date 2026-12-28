@@ -1,10 +1,10 @@
 """The figures, checked against 12 deals worked out by hand for May 20, 2026."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 
 from sqlalchemy import insert
 
-from backend import database
+from backend import clock, database
 from backend.database import deals
 
 TODAY = date(2026, 5, 20)
@@ -122,3 +122,24 @@ def test_an_empty_database(api):
     )
     assert (len(shown["pipeline"]), len(shown["months"]), len(shown["funnel"])) == (4, 12, 5)
     assert shown["follow_ups"] == shown["recent"] == []
+
+
+def test_today_is_the_date_where_the_person_is(api, monkeypatch):
+    """At this moment it is already June 1 in Auckland, and still May 31 in Los Angeles."""
+    monkeypatch.setattr(clock, "now", lambda: datetime(2026, 5, 31, 18, 0, tzinfo=UTC))
+    api.deal("Due", close_date="2026-05-31", value_cents=100)
+    api.deal("Won in May", stage="Won", close_date="2026-05-20", value_cents=500)
+    api.activity("Call", contact_id=api.contact()["id"], follow_up_date="2026-05-31")
+
+    def seen(zone):
+        api.headers["X-Time-Zone"] = zone
+        shown = api.get("/dashboard")
+        late = {deal["name"]: deal["is_late"] for deal in api.get("/deals")}["Due"]
+        return late, shown["overdue_count"], shown["months"][-1]["month"], shown["won_this_month_cents"]
+
+    assert seen("Pacific/Auckland") == (True, 1, "2026-06-01", 0)
+    assert seen("America/Los_Angeles") == (False, 0, "2026-05-01", 500)
+    for unknown in ("Nowhere/Special", "../../etc/passwd", "America", ""):
+        assert seen(unknown) == (False, 0, "2026-05-01", 500)
+    api.headers["X-Time-Zone"] = "Pacific/Auckland"
+    assert api.deal("Closed now", stage="Won")["close_date"] == "2026-06-01"

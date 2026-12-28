@@ -2,7 +2,7 @@
 
 from datetime import UTC, date, datetime, time, timedelta
 
-from sqlalchemy import Connection, delete, insert
+from sqlalchemy import Connection, Table, delete, func, insert, select
 
 from backend import clock, database, rules
 from backend.database import activities, app_meta, contacts, deals, organizations
@@ -261,6 +261,14 @@ def load(connection: Connection, today: date, now: datetime) -> None:
     database.set_meta(connection, _LOADED, today.isoformat())
     for table, rows in zip((organizations, contacts, deals, activities), build(today, now), strict=True):
         connection.execute(insert(table), [{**row, "is_sample": True, "created_at": now} for row in rows])
+        if database.is_shared():
+            _count_on_from_sample_ids(connection, table)
+
+
+def _count_on_from_sample_ids(connection: Connection, table: Table) -> None:
+    """The rows bring their own ids, which Postgres doesn't notice: it would give the first new record id 1 again."""
+    counter = func.pg_get_serial_sequence(table.name, "id")
+    connection.execute(select(func.setval(counter, func.max(table.c.id))))
 
 
 def build(today: date, now: datetime) -> tuple[list[dict], list[dict], list[dict], list[dict]]:

@@ -33,6 +33,14 @@ test("a deal's timeline doesn't repeat its own name", async () => {
   expect((await entry("Sent a quote")).queryByRole("link")).not.toBeInTheDocument();
 });
 
+test("every entry says who added it, and the app's own say who moved the deal", async () => {
+  const moved = makeActivity({ type: "stage_change", description: "Moved to Won", added_by: "Omar Reyes" });
+  open([call, moved, makeActivity({ description: "Came with it", added_by: "Sample data" })]);
+  expect((await entry("Asked about price")).getByText(/, added by Jane Smith$/)).toBeInTheDocument();
+  expect((await entry("Moved to Won")).getByText(/, added by Omar Reyes$/)).toBeInTheDocument();
+  expect((await entry("Came with it")).getByText(/, sample data$/)).toBeInTheDocument();
+});
+
 test("an entry the app wrote can't be changed", async () => {
   open([makeActivity({ type: "stage_change", description: "Moved from New to Won" })]);
   expect((await entry("Moved from New to Won")).queryByRole("button")).not.toBeInTheDocument();

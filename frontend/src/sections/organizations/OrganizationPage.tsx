@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useOrganization } from "../../api/queries";
 import type { OrganizationPage as Organization } from "../../api/types";
+import { AddedBy } from "../../shared/AddedBy";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
 import { plural, usd } from "../../shared/format";
 import { Numbers } from "../../shared/Numbers";
@@ -53,6 +54,7 @@ function Content({ organization }: { organization: Organization }) {
               ["Notes", notes],
             ]}
           />
+          <AddedBy record={organization} />
         </Panel>
         <div className="grid gap-3.5">
           <Panel title="Contacts">

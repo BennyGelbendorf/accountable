@@ -9,41 +9,50 @@ const LINKS = [
   { to: "/pipeline", name: "Pipeline", icon: "M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z" },
 ];
 
-/** The fixed panel on the left. `children` sits at the bottom of it. */
-export function Navigation({ children }: { children?: ReactNode }) {
+/** The fixed panel on the left, with the app's name. */
+export function GreenPanel({ children }: { children?: ReactNode }) {
   return (
     <aside className="on-green sticky top-0 h-screen py-3 pl-3">
       <div className="flex h-full flex-col rounded-[20px] bg-green text-midnight px-2.5 pt-[22px] pb-3.5">
         <div className="px-2.5 pb-[26px] text-[22px] font-bold tracking-[-0.03em]">Accountable</div>
-        <nav aria-label="Main">
-          {LINKS.map(({ to, name, icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/"}
-              className={({ isActive }) =>
-                `flex items-center gap-2.5 rounded-[10px] p-2.5 font-semibold ${isActive ? "bg-midnight text-white" : "hover:bg-midnight/10"}`
-              }
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path d={icon} />
-              </svg>
-              {name}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="mt-auto">{children}</div>
+        {children}
       </div>
     </aside>
+  );
+}
+
+/** The sections. `children` sits at the bottom of the panel. */
+export function Navigation({ children }: { children?: ReactNode }) {
+  return (
+    <GreenPanel>
+      <nav aria-label="Main">
+        {LINKS.map(({ to, name, icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === "/"}
+            className={({ isActive }) =>
+              `flex items-center gap-2.5 rounded-[10px] p-2.5 font-semibold ${isActive ? "bg-midnight text-white" : "hover:bg-midnight/10"}`
+            }
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d={icon} />
+            </svg>
+            {name}
+          </NavLink>
+        ))}
+      </nav>
+      <div className="mt-auto">{children}</div>
+    </GreenPanel>
   );
 }

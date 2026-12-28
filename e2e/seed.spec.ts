@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { expect, test, type Backend } from "./app";
 import type { Organization } from "../frontend/src/api/types";
-import { root } from "./settings";
+import { root, settingsFor } from "./settings";
 import { row } from "./tools";
 
 /** Runs the real command, answering its question if it asks one. */
@@ -11,7 +11,7 @@ function seed(backend: Backend, answer = "") {
     shell: true,
     input: `${answer}\n`,
     encoding: "utf8",
-    env: { ...process.env, ACCOUNTABLE_DB: backend.database },
+    env: settingsFor(backend.database),
   });
   expect(run.status, run.stderr).toBe(0);
   return run.stdout;
@@ -27,7 +27,7 @@ test("resetting brings the sample data back, and asks before erasing own records
   await expect(row(page, first.name)).toBeVisible();
 
   await backend.api("POST", "/organizations", { name: "Aardvark" });
-  expect(seed(backend, "no")).toContain("It holds 1 record you added");
+  expect(seed(backend, "no")).toContain("It holds 1 record people have added");
   await page.reload();
   await expect(row(page, "Aardvark")).toBeVisible();
   expect(seed(backend, "yes")).toContain("Done");

@@ -4,7 +4,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first. It is a short summary of the whole product as it stands, with an index of the area files in `docs/specs/`, which hold the requirements (R1 to R42) and the design. Then read only the area files that the current change touches.
+Read `docs/spec.md` first. It is a short summary of the whole product as it stands, with an index of the area files in `docs/specs/`, which hold the requirements (R1 to R49) and the design. Then read only the area files that the current change touches.
 
 Keep the spec up to date: when a change affects what an area file says, update that file in the same change, and `docs/spec.md` too if its summary or index is affected.
 
@@ -20,14 +20,16 @@ Before a change to the screens is merged, ask the person to use it by hand in Ch
 
 ## Commands
 
-- `npm run dev`: start the app
+- `npm run dev`: start the app. It uses the team's real records, on Supabase, and a change to the tables upgrades them for everyone. So try changes with `npm run dev:test` first
+- `npm run dev:test`: the same with made-up people, whose password it prints, and a new SQLite file each time
+- `npm run build`, then `npm start`: run the app as Render does. This uses the team's records too
 - `npm run check`: formatting, linting, types, a search for secrets, then `npm test`. It fails if any of them fails. Run it before calling a piece of work finished. Fix what it finds, and ask before changing or switching off a rule. It carries on after a failure, so go by its exit code and not by the last lines
 - To get the same result sooner, run its parts: `npm run check:quick`, then the end-to-end tests in three at the same time, then `npm run test:speed` on its own. For the three, set `E2E_SLOT` to 1, 2 and 3, and run `npm run test:e2e -- --shard=1/3 --grep-invert @speed`, with `2/3` and `3/3` for the others
 - `npm run check:quick`: the same without the end-to-end tests
 - `npm run format`: fix the formatting
 - `npm test`: type checks, then every unit and end-to-end test. Unit tests must cover at least 80% of the code. One kind at a time: `npm run test:types`, `test:frontend`, `test:backend`, `test:e2e`
 - `npm run test:speed`: only the speed check with 500 of each record. It is also part of `npm test`, and a busy computer can fail it unfairly
-- `npm run seed`: erase everything and put the sample data back
+- `npm run seed`: erase everyone's records and put the sample data back. There are no backups, so never run it, or answer its question, without being asked to
 
 ## Hooks
 
@@ -39,4 +41,4 @@ Before a change to the screens is merged, ask the person to use it by hand in Ch
 In Claude Code, in `.claude/agents/`. Neither changes any code
 
 - `reviewer`: reviews a branch with `docs/REVIEW.md`. A hook lets it run only commands that read
-- `ui-check`: checks the running app in the browser against the brand skill and the spec. Start the app first
+- `ui-check`: checks the running app in the browser against the brand skill and the spec. Start the app first, with `npm run dev:test`

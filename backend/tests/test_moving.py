@@ -2,6 +2,10 @@ import random
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
+from sqlalchemy import event, insert
+
+from backend import database
+from backend.tests.conftest import OMAR
 
 
 @pytest.fixture
@@ -55,10 +59,16 @@ def test_into_an_empty_column(board):
 def test_no_gaps_or_repeats_after_many_moves(board):
     chance = random.Random(1)
     stages = ["New", "Proposal", "Won", "Lost"]
-    for _ in range(60):
+    columns = {"New": list("abcd"), "Proposal": list("xy"), "Won": [], "Lost": []}
+    for _ in range(25):
         name, stage = chance.choice(list(board.ids)), chance.choice(stages)
-        others = [other for other in board.column(stage) if other != name]
-        board.move(name, stage, chance.choice([*others, None]))
+        for column in columns.values():
+            if name in column:
+                column.remove(name)
+        before = chance.choice([*columns[stage], None])
+        columns[stage].insert(columns[stage].index(before) if before else len(columns[stage]), name)
+        board.move(name, stage, before)
+    assert {stage: board.column(stage) for stage in stages} == columns
     assert sorted(name for stage in stages for name in board.column(stage)) == sorted(board.ids)
 
 
@@ -97,3 +107,32 @@ def test_moving_before_a_deal_that_isnt_there_changes_nothing(board):
 def test_deleting_leaves_no_gap(board):
     board.delete(f"/deals/{board.ids['b']}")
     assert board.column("New") == list("acd")
+
+
+def test_the_entry_and_the_deal_name_the_person_who_moved_it(board):
+    omar = board.signed_in_as(OMAR)
+    path = f"/deals/{board.ids['a']}"
+    omar.post(f"{path}/move", {"stage": "New", "before_deal_id": None})
+    assert board.get(path)["last_changed_by"] is None  # still in its column
+    moved = omar.post(f"{path}/move", {"stage": "Won", "before_deal_id": None})
+    assert (moved["added_by"], moved["last_changed_by"]) == ("Jane Smith", "Omar Reyes")
+    assert [entry["added_by"] for entry in board.get(f"{path}/timeline")] == ["Omar Reyes"]
+    assert board.get(f"/deals/{board.ids['b']}")["last_changed_by"] is None  # only made room
+
+
+@pytest.mark.parametrize("cards", [5, 50])
+def test_a_move_takes_as_few_statements_in_a_long_column(api, cards):
+    """Each statement crosses the internet to Supabase, so there can't be one for each card."""
+    with database.write() as connection:
+        rows = [
+            {"name": f"d{n}", "stage": stage, "probability": 10, "position": n}
+            for stage in ("New", "Proposal")
+            for n in range(cards)
+        ]
+        connection.execute(insert(database.deals), rows)
+    sent = []
+    engine = database._engine(database.url())
+    event.listen(engine, "before_cursor_execute", lambda *call: sent.append(call[2]))
+    api.post("/deals/1/move", {"stage": "Proposal", "before_deal_id": cards + 1})
+    assert len(sent) <= 14, sent
+    assert api.column("Proposal")[0] == "d0"

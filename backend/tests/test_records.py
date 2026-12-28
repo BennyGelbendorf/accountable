@@ -1,4 +1,8 @@
+from datetime import UTC, datetime, timedelta
+
 import pytest
+
+from backend.tests.conftest import OMAR
 
 
 def test_names_are_trimmed_and_blank_ones_refused(api):
@@ -206,3 +210,49 @@ def test_the_organizations_list_counts_open_deals_only(api):
     page = api.get(f"/organizations/{acme['id']}")
     assert ([c["name"] for c in page["contacts"]], len(page["deals"])) == (["Ann", "Bob"], 5)
     assert api.get(f"/organizations/{quiet['id']}")["deals"] == []
+
+
+def test_who_added_and_who_last_changed_a_record(api):
+    omar = api.signed_in_as(OMAR)
+    for kind in ("organizations", "contacts", "deals"):
+        record = api.post(f"/{kind}", {"name": "A"})
+        assert (record["added_by"], record["last_changed_by"]) == ("Jane Smith", None)
+        assert datetime.now(UTC) - datetime.fromisoformat(record["created_at"]) < timedelta(minutes=1)
+        path = f"/{kind}/{record['id']}"
+        assert omar.patch(path, {})["last_changed_by"] is None  # nothing was changed
+        omar.patch(path, {"name": "B"})
+        for shown in (api.get(path), api.get(f"/{kind}")[0]):
+            assert (shown["added_by"], shown["last_changed_by"]) == ("Jane Smith", "Omar Reyes")
+
+
+def test_marking_a_follow_up_done_is_a_change(api):
+    note = api.activity(contact_id=api.contact()["id"], follow_up_date="2026-01-05")
+    changed = api.signed_in_as(OMAR).patch(f"/activities/{note['id']}", {"done": True})
+    assert (changed["added_by"], changed["last_changed_by"]) == ("Jane Smith", "Omar Reyes")
+
+
+@pytest.mark.parametrize("field", ["created_by", "updated_by", "added_by", "last_changed_by"])
+def test_a_request_cant_name_a_person(api, field):
+    contact = api.contact()
+    assert field in api.error_for("POST", "/contacts", {"name": "A", field: OMAR})
+    assert field in api.error_for("PATCH", f"/contacts/{contact['id']}", {field: OMAR})
+
+
+def test_a_character_postgres_cant_save_is_refused(api):
+    message = "This has a character that can't be saved"
+    assert api.error_for("POST", "/organizations", {"name": "A\0", "notes": "B\0"}) == {
+        "name": message,
+        "notes": message,
+    }
+
+
+def test_lists_are_sorted_by_name_whatever_the_case(api):
+    for name in ("zebra", "Apple", "mango", "Élan"):
+        api.organization(name)
+        api.contact(name)
+    for kind in ("organizations", "contacts"):
+        assert [record["name"] for record in api.get(f"/{kind}")] == ["Apple", "mango", "zebra", "Élan"]
+
+
+def test_ids_beyond_what_postgres_can_look_up_are_missing_records(api):
+    assert "no longer exists" in api.get(f"/deals/{2**31}", 404)["message"]

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useContact } from "../../api/queries";
 import type { ContactPage as Contact } from "../../api/types";
+import { AddedBy } from "../../shared/AddedBy";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
 import { Details, RecordHeading, RecordLink } from "../../shared/page";
 import { Panel } from "../../shared/Panel";
@@ -71,6 +72,7 @@ function Content({ contact }: { contact: Contact }) {
                 ],
               ]}
             />
+            <AddedBy record={contact} />
           </Panel>
           <Panel title="Deals">
             <DealList

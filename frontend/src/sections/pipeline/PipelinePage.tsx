@@ -31,7 +31,7 @@ export function PipelinePage() {
 
   return (
     // As tall as the window, so each column scrolls by itself. The negative margin gives back some of the page's own space below.
-    <div className="-mb-[18px] flex h-[calc(100vh-38px)] flex-col">
+    <div className="-mb-[18px] flex h-[calc(100vh-90px)] flex-col">
       <div className="mb-4 flex min-h-[42px] items-end gap-9">
         <h1 className="text-[34px] tracking-[-0.03em]">Pipeline</h1>
         {open && !!query.data?.length && (

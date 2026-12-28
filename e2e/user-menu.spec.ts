@@ -20,7 +20,9 @@ const SCREENS = [
   "/nowhere",
 ];
 
-const theSwitch = (page: Page) => page.getByRole("switch", { name: "Dark mode" });
+const menuButton = (page: Page) => page.getByRole("button", { name: "Menu for Jane Smith" });
+const theme = (page: Page, name: string) => page.getByRole("menuitemradio", { name });
+const signInButton = (page: Page) => page.getByRole("button", { name: "Sign in" });
 const pageIs = (page: Page, color: string) => expect(page.locator("body")).toHaveCSS("background-color", color);
 
 async function open(page: Page, path: string) {
@@ -28,46 +30,88 @@ async function open(page: Page, path: string) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
 
+async function choose(page: Page, name: "Light" | "Dark" | "System") {
+  await menuButton(page).click();
+  await theme(page, name).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+}
+
+async function expectChosen(page: Page, name: string) {
+  await menuButton(page).click();
+  await expect(theme(page, name)).toBeChecked();
+  await page.keyboard.press("Escape");
+}
+
 async function openInDark(page: Page, path = "/") {
   await open(page, path);
-  await theSwitch(page).click();
+  await choose(page, "Dark");
   await pageIs(page, DARK_PAGE);
 }
 
 test("light is the default, even when the computer is set to dark", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await open(page, "/");
-  await expect(theSwitch(page)).not.toBeChecked();
+  await expectChosen(page, "Light");
   await pageIs(page, LIGHT_PAGE);
 });
 
-test("the switch works, and the choice is remembered", async ({ page, context, backend }) => {
+test("a choice of dark is remembered after a reload and a restart, and light after it", async ({
+  page,
+  context,
+  backend,
+}) => {
   await openInDark(page);
-  await expect(theSwitch(page)).toBeChecked();
+  await expectChosen(page, "Dark");
   await page.reload();
   await pageIs(page, DARK_PAGE);
-  await expect(theSwitch(page)).toBeChecked();
+  await expectChosen(page, "Dark");
 
   await backend.restart();
   const second = await context.newPage();
   await open(second, "/deals");
   await pageIs(second, DARK_PAGE);
-
-  await theSwitch(second).click();
+  await choose(second, "Light");
   await pageIs(second, LIGHT_PAGE);
   await second.reload();
-  await expect(theSwitch(second)).not.toBeChecked();
+  await expectChosen(second, "Light");
   await pageIs(second, LIGHT_PAGE);
 });
 
-test("the switch is on every page", async ({ page }) => {
+test("system follows the device while the app is open, and after a reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await open(page, "/");
+  await choose(page, "System");
+  await pageIs(page, LIGHT_PAGE);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await pageIs(page, DARK_PAGE);
+  await page.reload();
+  await pageIs(page, DARK_PAGE);
+  await expectChosen(page, "System");
+});
+
+test("the menu is on every page, with who is signed in", async ({ page }) => {
   for (const path of SCREENS) {
     await open(page, path);
-    await pageIs(page, LIGHT_PAGE);
-    await theSwitch(page).click();
-    await pageIs(page, DARK_PAGE);
-    await theSwitch(page).click();
+    await menuButton(page).click();
+    await expect(page.getByRole("menu")).toContainText("Jane Smithjane.smith@example.com");
+    await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
   }
+});
+
+test("signing out in one tab signs out the other, and keeps the theme", async ({ page, context }) => {
+  await openInDark(page, "/contacts");
+  const second = await context.newPage();
+  await open(second, "/deals");
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  for (const tab of [page, second]) {
+    await expect(signInButton(tab)).toBeVisible();
+    await expect(tab.getByRole("table")).toHaveCount(0);
+    await pageIs(tab, DARK_PAGE);
+    await expectReadable(tab, "the sign-in screen", 5);
+  }
+  await page.reload();
+  await expect(signInButton(page)).toBeVisible();
 });
 
 test("opens in dark mode without showing a white page first", async ({ page }) => {
@@ -202,9 +246,9 @@ const hardToRead = (page: Page) =>
     return { checked, problems: [...problems] };
   });
 
-async function expectReadable(page: Page, where: string) {
+async function expectReadable(page: Page, where: string, atLeast = 9) {
   const { checked, problems } = await hardToRead(page);
-  expect(checked, `${where}: texts checked`).toBeGreaterThan(8);
+  expect(checked, `${where}: texts checked`).toBeGreaterThanOrEqual(atLeast);
   expect(problems, where).toEqual([]);
 }
 
@@ -218,6 +262,14 @@ test.describe(() => {
       await expectReadable(page, path);
     }
     await open(page, "/deals");
+    await menuButton(page).click();
+    await expect(page.getByRole("menu")).toHaveCSS("background-color", "rgb(11, 52, 66)");
+    await expectReadable(page, "the menu");
+    await page.keyboard.press("Escape");
+    await page.getByRole("combobox").fill("a");
+    await expect(page.getByRole("option").first()).toBeVisible();
+    await expectReadable(page, "the search results");
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Add deal" }).click();
     await page.getByLabel("Value").fill("-1");
     await page.getByRole("dialog").getByRole("button", { name: "Add deal" }).click();
@@ -230,14 +282,17 @@ test.describe(() => {
   });
 });
 
-test("the switch works with the keyboard", async ({ page }) => {
+test("the menu works with the keyboard", async ({ page }) => {
   await open(page, "/");
-  await page.getByRole("navigation").getByRole("link", { name: "Pipeline" }).focus();
+  await page.getByRole("combobox").focus();
   await page.keyboard.press("Tab");
-  await expect(theSwitch(page)).toBeFocused();
-  await expect(theSwitch(page)).toHaveCSS("outline-style", "solid");
-  await expect(theSwitch(page)).toHaveCSS("outline-color", MIDNIGHT);
-  await page.keyboard.press("Space");
-  await expect(theSwitch(page)).toBeChecked();
+  await expect(menuButton(page)).toBeFocused();
+  await expect(menuButton(page)).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  await expect(theme(page, "Light")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(theme(page, "Dark")).toBeFocused();
+  await page.keyboard.press("Enter");
   await pageIs(page, DARK_PAGE);
+  await expect(menuButton(page)).toBeFocused();
 });

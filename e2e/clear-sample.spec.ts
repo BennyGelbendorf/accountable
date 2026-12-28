@@ -18,7 +18,7 @@ test("clear the sample data and keep the owner's own records", async ({ page, ba
   await expect(question).toContainText(
     "the 25 organizations, 60 contacts, 70 deals and 150 activities that came with Accountable",
   );
-  await expect(question).toContainText("1 activity you logged on sample records will be deleted too.");
+  await expect(question).toContainText("1 activity people logged on sample records will be deleted too.");
   await question.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("$423,100");
   await page.getByRole("button", { name: "Clear sample data" }).click();

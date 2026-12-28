@@ -72,9 +72,10 @@ def test_a_new_database_is_filled_once(start_app):
         "own_activities_lost": 0,
     }
     assert start_app().get("/sample-data")["total"] == 305
-    for contact in api.get("/contacts"):
-        api.delete(f"/contacts/{contact['id']}")
-    assert start_app().get("/contacts") == []
+    with database.write() as connection:
+        for table in (database.activities, database.deals, database.contacts, database.organizations):
+            connection.execute(table.delete())
+    assert start_app().get("/contacts") == []  # an emptied database isn't filled again
 
 
 def test_clearing_survives_a_restart(start_app):
@@ -133,8 +134,28 @@ def test_seed_asks_before_erasing_the_owners_records(start_app, run_seed):
     api.activity("Mine", contact_id=api.contact("Mine")["id"])
     for answer in ("", "y", "no"):
         out = run_seed(answer)
-        assert "2 records you added" in out
+        assert "2 records people have added" in out
         assert "Nothing was changed" in out
     assert len(api.get("/contacts")) == 61
     run_seed("yes")
     assert len(api.get("/contacts")) == 60
+
+
+def test_seed_always_asks_on_the_shared_database(start_app, run_seed, monkeypatch):
+    start_app()
+    monkeypatch.setattr(database, "prepare", lambda: None)
+    monkeypatch.setattr(database, "is_shared", lambda: True)
+    monkeypatch.setattr(database, "description", lambda: "the shared database at db.example")
+    out = run_seed("no")
+    assert "every record in the shared database at db.example, for everyone who uses it" in out
+    assert "0 records people have added" in out
+    assert "Nothing was changed" in out
+
+
+def test_sample_records_say_so(start_app):
+    api = start_app()
+    organization = api.get("/organizations")[0]
+    assert (organization["added_by"], organization["last_changed_by"]) == ("Sample data", None)
+    changed = api.patch(f"/organizations/{organization['id']}", {"notes": "Edited"})
+    assert (changed["added_by"], changed["last_changed_by"]) == ("Sample data", "Jane Smith")
+    assert {entry["added_by"] for entry in api.get("/dashboard")["recent"]} == {"Sample data"}

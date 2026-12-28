@@ -1,10 +1,13 @@
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import Connection, case, func, insert, select, update
+from sqlalchemy import Connection, case, func, select, update
 
 from backend import clock, database, rules, schemas
 from backend.activities import timeline
 from backend.database import activities, contacts, deals, organizations
+from backend.people import named, with_people
 from backend.records import add, check_link, get_or_404
+from backend.records import change as save_change
+from backend.signing_in import Person, SignedIn
 
 router = APIRouter(prefix="/api/deals", tags=["deals"])
 
@@ -22,8 +25,8 @@ def list_deals(connection: Connection, *where) -> list[dict]:
         .order_by(_stage_order, deals.c.position)
     )
     return [
-        {**row, "is_late": rules.is_late(row["stage"], row["close_date"], today)}
-        for row in connection.execute(query).mappings()
+        {**named(row), "is_late": rules.is_late(row["stage"], row["close_date"], today)}
+        for row in connection.execute(with_people(query, deals)).mappings()
     ]
 
 
@@ -42,9 +45,11 @@ def _column(connection: Connection, stage: str) -> list[int]:
 
 
 def _number(connection: Connection, deal_ids: list[int]) -> None:
-    for position, deal_id in enumerate(deal_ids):
+    """Gives the deals their places, in one statement: each one crosses the internet to Supabase."""
+    if deal_ids:
+        place = case({deal_id: position for position, deal_id in enumerate(deal_ids)}, value=deals.c.id)
         connection.execute(
-            update(deals).where(deals.c.id == deal_id, deals.c.position != position).values(position=position)
+            update(deals).where(deals.c.id.in_(deal_ids), deals.c.position != place).values(position=place)
         )
 
 
@@ -77,22 +82,21 @@ def _fill_organization(
         )
 
 
-def _save(connection: Connection, deal: dict, changes: dict) -> None:
+def _save(connection: Connection, deal: dict, changes: dict, person: Person) -> None:
     """Saves changes with everything that follows from them, including the stage-change entry."""
     values = rules.change_deal(deal, changes, clock.today())
     if not values:
         return
-    connection.execute(update(deals).where(deals.c.id == deal["id"]).values(values))
+    save_change(connection, deals, deal["id"], values, person)
     stage = values.get("stage", deal["stage"])
     if stage != deal["stage"]:
-        connection.execute(
-            insert(activities).values(
-                type="stage_change",
-                deal_id=deal["id"],
-                description=f"Moved from {deal['stage']} to {stage}",
-                occurred_at=clock.now(),
-            )
-        )
+        entry = {
+            "type": "stage_change",
+            "deal_id": deal["id"],
+            "description": f"Moved from {deal['stage']} to {stage}",
+            "occurred_at": clock.now(),
+        }
+        add(connection, activities, entry, person)
         close_gaps(connection, deal["stage"])
 
 
@@ -116,20 +120,20 @@ def read_timeline(deal_id: int):
 
 
 @router.post("", response_model=schemas.Deal, status_code=201)
-def create(body: schemas.DealCreate):
+def create(body: schemas.DealCreate, person: SignedIn):
     values = rules.new_deal(body.sent(), clock.today())
     with database.write() as connection:
         check_link(connection, organizations, "organization_id", values)
         check_link(connection, contacts, "contact_id", values)
         _fill_organization(connection, values.get("contact_id"), values.get("organization_id"), values)
         end = connection.scalar(select(func.count()).where(deals.c.stage == values["stage"]))
-        new_id = add(connection, deals, {**values, "position": end})
+        new_id = add(connection, deals, {**values, "position": end}, person)
         _place_at_top(connection, new_id, values["stage"])
         return _read(connection, new_id)
 
 
 @router.patch("/{deal_id}", response_model=schemas.Deal)
-def change(deal_id: int, body: schemas.DealUpdate):
+def change(deal_id: int, body: schemas.DealUpdate, person: SignedIn):
     changes = body.sent()
     with database.write() as connection:
         deal = get_or_404(connection, deals, deal_id)
@@ -139,7 +143,7 @@ def change(deal_id: int, body: schemas.DealUpdate):
             _fill_organization(
                 connection, changes["contact_id"], changes.get("organization_id", deal["organization_id"]), changes
             )
-        _save(connection, deal, changes)
+        _save(connection, deal, changes, person)
         stage = changes.get("stage", deal["stage"])
         if stage != deal["stage"]:
             _place_at_top(connection, deal_id, stage)
@@ -147,7 +151,7 @@ def change(deal_id: int, body: schemas.DealUpdate):
 
 
 @router.post("/{deal_id}/move", response_model=schemas.Deal)
-def move(deal_id: int, body: schemas.DealMove):
+def move(deal_id: int, body: schemas.DealMove, person: SignedIn):
     """Puts a deal before another one in a column, or at the end when that is null."""
     with database.write() as connection:
         deal = get_or_404(connection, deals, deal_id)
@@ -155,6 +159,7 @@ def move(deal_id: int, body: schemas.DealMove):
             return _read(connection, deal_id)  # dropped where it was
         if body.before_deal_id is not None and body.before_deal_id not in _column(connection, body.stage):
             raise HTTPException(409, "The board has changed since it was loaded, so the deal wasn't moved")
-        _save(connection, deal, {"stage": body.stage})
+        if body.stage != deal["stage"]:  # moving a card within its column doesn't count as changing the deal
+            _save(connection, deal, {"stage": body.stage}, person)
         _place(connection, deal_id, body.stage, body.before_deal_id)
         return _read(connection, deal_id)

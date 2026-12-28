@@ -42,6 +42,7 @@ test("an organization's page shows its details, contacts and deals", async () =>
   show(pages, "/organizations/5");
   expect(await screen.findByRole("heading", { level: 1, name: "Acme" })).toBeInTheDocument();
   expect(screen.getByRole("region", { name: "Details" })).toHaveTextContent("$12,500 in 2 deals");
+  expect(screen.getByRole("region", { name: "Details" })).toHaveTextContent("Added by Jane Smith on Mar 3, 2026.");
   expect(within(screen.getByRole("region", { name: "Contacts" })).getByRole("listitem")).toHaveTextContent(
     "AnnBuyerLead",
   );

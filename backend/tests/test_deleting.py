@@ -1,4 +1,4 @@
-from sqlalchemy import insert, update
+from sqlalchemy import event, insert, update
 
 from backend import database
 from backend.database import activities, contacts, deals, organizations
@@ -112,3 +112,23 @@ def test_the_sample_count_reaches_zero_by_hand(api):
     assert api.get("/sample-data")["total"] == 1
     api.delete(f"/contacts/{contact['id']}")
     assert api.get("/sample-data")["total"] == 0
+
+
+def test_deleting_a_linked_record_isnt_a_change_by_someone(api):
+    acme = api.organization()
+    ann = api.contact(organization_id=acme["id"])
+    deal = api.deal(contact_id=ann["id"])
+    note = api.activity(deal_id=deal["id"])
+    api.delete(f"/organizations/{acme['id']}", 204)
+    api.delete(f"/deals/{deal['id']}", 204)
+    assert api.get(f"/contacts/{ann['id']}")["last_changed_by"] is None
+    [moved] = api.get(f"/contacts/{ann['id']}/timeline")
+    assert (moved["id"], moved["added_by"], moved["last_changed_by"]) == (note["id"], "Jane Smith", None)
+
+
+def test_clearing_takes_few_statements(start_app):
+    api = start_app()
+    sent = []
+    event.listen(database._engine(database.url()), "before_cursor_execute", lambda *call: sent.append(call[2]))
+    assert api.post("/sample-data/clear", {})["total"] == 305
+    assert len(sent) <= 40, len(sent)

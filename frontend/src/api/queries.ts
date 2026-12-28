@@ -1,4 +1,11 @@
-import { focusManager, QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  focusManager,
+  keepPreviousData,
+  QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { ApiError, request, type Method } from "./client";
 import type {
   Activity,
@@ -7,12 +14,14 @@ import type {
   Dashboard,
   Deal,
   DeleteImpact,
+  Me,
   Organization,
   OrganizationPage,
   SampleData,
+  SearchResults,
 } from "./types";
 
-// By default TanStack Query notices only a tab being hidden and shown. The owner may
+// By default TanStack Query notices only a tab being hidden and shown. People may
 // have two windows side by side, so moving between those counts too.
 focusManager.setEventListener((changed) => {
   const refresh = () => changed();
@@ -28,7 +37,7 @@ export function createQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        // Everything is on this computer, so carry on when the internet is off.
+        // By default it waits silently while offline. This way the request fails, and the screen says so.
         networkMode: "always",
         retry: (failures, error) =>
           failures < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
@@ -51,6 +60,7 @@ export const useDeals = () => useGet<Deal[]>("/deals");
 export const useDeal = (id: string) => useGet<Deal>(`/deals/${id}`);
 export const useTimeline = (of: "contacts" | "deals", id: number) => useGet<Activity[]>(`/${of}/${id}/timeline`);
 export const useDashboard = () => useGet<Dashboard>("/dashboard");
+export const useMe = () => useGet<Me>("/me");
 export const useSampleData = () => useGet<SampleData>("/sample-data");
 
 /** Asked for each time a confirmation opens, never remembered. */
@@ -59,6 +69,16 @@ export const useDeleteImpact = (path: string, enabled: boolean) =>
     queryKey: ["delete-impact", path],
     queryFn: () => request<DeleteImpact>("GET", `${path}/delete-impact`),
     enabled,
+    gcTime: 0,
+  });
+
+/** Searches every name. While it waits for an answer it gives the one before, as placeholder data. */
+export const useSearch = (text: string) =>
+  useQuery({
+    queryKey: ["search", text],
+    queryFn: () => request<SearchResults>("GET", `/search?q=${encodeURIComponent(text)}`),
+    enabled: text !== "",
+    placeholderData: keepPreviousData,
     gcTime: 0,
   });
 

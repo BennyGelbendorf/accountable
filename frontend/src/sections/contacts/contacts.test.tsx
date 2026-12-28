@@ -32,6 +32,7 @@ test("a contact's page shows their details and deals", async () => {
   expect(screen.getByRole("link", { name: "Acme" })).toHaveAttribute("href", "/organizations/5");
   expect(screen.getByRole("link", { name: "ann@acme.example" })).toHaveAttribute("href", "mailto:ann@acme.example");
   expect(screen.getByRole("link", { name: "(555) 010-1000" })).toHaveAttribute("href", "tel:5550101000");
+  expect(screen.getByRole("region", { name: "Details" })).toHaveTextContent("Added by Jane Smith on Mar 3, 2026.");
   const deals = within(screen.getByRole("region", { name: "Deals" }));
   expect(deals.getByRole("listitem")).toHaveTextContent("Desks$500WonMar 5, 2026");
 });

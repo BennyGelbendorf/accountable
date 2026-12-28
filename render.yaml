@@ -1,0 +1,23 @@
+# Render reads this file to create the service: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: accountable
+    runtime: python # it includes Node.js, which builds the frontend
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build && uv sync --frozen --no-dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: NODE_VERSION
+        value: 24.15.0
+      - key: UV_NO_SYNC # the build has installed everything, so starting is quicker
+        value: "1"
+      # Render asks for these three when it creates the service. .env.example explains them.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

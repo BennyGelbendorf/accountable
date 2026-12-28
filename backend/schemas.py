@@ -64,16 +64,28 @@ def _check_year(value: date) -> date:
     return value
 
 
+def _check_storable(value: str) -> str:
+    """Postgres can't store a zero character."""
+    if "\0" in value:
+        raise ValueError("This has a character that can't be saved")
+    return value
+
+
 def _text(limit: int):
     return StringConstraints(strip_whitespace=True, min_length=1, max_length=limit)
 
 
-RequiredName = Annotated[str, _text(200)]
-Description = Annotated[str, _text(5000)]
-ShortText = Annotated[Annotated[str, _text(200)] | None, BeforeValidator(_blank_is_empty)]
-LongText = Annotated[Annotated[str, _text(5000)] | None, BeforeValidator(_blank_is_empty)]
-Email = Annotated[Annotated[str, _text(200), AfterValidator(_check_email)] | None, BeforeValidator(_blank_is_empty)]
-Website = Annotated[Annotated[str, _text(500), AfterValidator(_check_website)] | None, BeforeValidator(_blank_is_empty)]
+_Storable = AfterValidator(_check_storable)
+RequiredName = Annotated[str, _text(200), _Storable]
+Description = Annotated[str, _text(5000), _Storable]
+ShortText = Annotated[Annotated[str, _text(200), _Storable] | None, BeforeValidator(_blank_is_empty)]
+LongText = Annotated[Annotated[str, _text(5000), _Storable] | None, BeforeValidator(_blank_is_empty)]
+Email = Annotated[
+    Annotated[str, _text(200), _Storable, AfterValidator(_check_email)] | None, BeforeValidator(_blank_is_empty)
+]
+Website = Annotated[
+    Annotated[str, _text(500), _Storable, AfterValidator(_check_website)] | None, BeforeValidator(_blank_is_empty)
+]
 Cents = Annotated[int, Field(strict=True, ge=0), AfterValidator(_check_largest)]
 Percent = Annotated[int, Field(strict=True, ge=0, le=100)]
 PlainDate = Annotated[date, AfterValidator(_check_year)]
@@ -150,7 +162,15 @@ class ActivityCreate(ActivityUpdate):
 # Answers
 
 
-class Organization(BaseModel):
+class Record(BaseModel):
+    """Who added it and who last changed it, on every record and activity."""
+
+    created_at: datetime
+    added_by: str
+    last_changed_by: str | None
+
+
+class Organization(Record):
     id: int
     name: str
     website: str | None
@@ -161,7 +181,7 @@ class Organization(BaseModel):
     open_value_cents: int
 
 
-class Contact(BaseModel):
+class Contact(Record):
     id: int
     name: str
     email: str | None
@@ -172,7 +192,7 @@ class Contact(BaseModel):
     status: Status
 
 
-class Deal(BaseModel):
+class Deal(Record):
     id: int
     name: str
     organization_id: int | None
@@ -197,7 +217,7 @@ class ContactPage(Contact):
     deals: list[Deal]
 
 
-class Activity(BaseModel):
+class Activity(Record):
     id: int
     type: Literal["note", "call", "email", "stage_change"]
     description: str
@@ -226,7 +246,37 @@ class SampleData(BaseModel):
     deals: int
     activities: int
     total: int
-    own_activities_lost: int  # the owner's notes that nothing else would hold
+    own_activities_lost: int  # notes people added that nothing else would hold
+
+
+class Me(BaseModel):
+    name: str
+    initials: str
+    email: str
+
+
+class FoundOrganization(BaseModel):
+    id: int
+    name: str
+
+
+class FoundContact(FoundOrganization):
+    organization_name: str | None
+
+
+class FoundDeal(FoundContact):
+    stage: Stage
+
+
+class Found[Kind](BaseModel):
+    total: int
+    results: list[Kind]
+
+
+class SearchResults(BaseModel):
+    organizations: Found[FoundOrganization]
+    contacts: Found[FoundContact]
+    deals: Found[FoundDeal]
 
 
 class Pipeline(BaseModel):

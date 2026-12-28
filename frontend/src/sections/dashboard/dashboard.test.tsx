@@ -64,6 +64,16 @@ test("follow-ups show the first 8, then all, and can be marked done", async () =
   expect(sent).toEqual([{ method: "PATCH", path: "/activities/100", body: { done: true } }]);
 });
 
+test("follow-ups and recent activity say who added them", async () => {
+  const activity = makeActivity({ follow_up_date: "2026-01-01", added_by: "Omar Reyes" });
+  fakeBackend({ "GET /dashboard": { ...emptyDashboard, follow_ups: [activity], recent: [activity] } });
+  show(<DashboardPage />);
+  for (const name of ["Follow-ups", "Recent activity"]) {
+    const [item] = within(await screen.findByRole("region", { name })).getAllByRole("listitem");
+    expect(item).toHaveTextContent(", added by Omar Reyes");
+  }
+});
+
 test("with no data, every panel says so", async () => {
   fakeBackend({ "GET /dashboard": emptyDashboard });
   show(<DashboardPage />);
