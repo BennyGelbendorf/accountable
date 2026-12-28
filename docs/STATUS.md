@@ -2,7 +2,7 @@
 
 The MVP is built, and `docs/spec.md` describes it. All seven phases of `docs/changes/mvp/plan.md` are done, except the check by a person listed under "Still to do".
 
-Dark mode (R42) is built on the `dark-mode` branch, following `docs/changes/dark-mode/plan.md`. It is ready for review.
+Dark mode (R42) is built on the `dark-mode` branch, following `docs/changes/dark-mode/plan.md`. It has been reviewed. What's left is under "Still to do", and one nit is open under "Issues found in review".
 
 ## Using Accountable
 
@@ -49,13 +49,12 @@ The commands are in `AGENTS.md`. The backend doesn't reload by itself: restart `
 
 Run on 2026-12-27, on Windows 11 with Node.js 26.15 and Chrome 159.
 
-Run again on 2026-12-28, after the fixes below: types, 90 frontend, 120 backend and 35 end-to-end tests pass, including the speed check. In six runs of that check, every screen with 500 records was ready in under 0.7 seconds, and typing 8 letters in the search took under 0.3 seconds. The dashboard is the slowest; the others took under 0.3 seconds.
+The first two rows were run again on 2026-12-28, with dark mode.
 
 | Check | Result |
 |---|---|
-| `npm run check` | Added on 2026-12-28, and passes in about 4 minutes: formatting, linting, types and secrets, then 126 frontend, 120 backend and 35 end-to-end tests. Unit tests cover 88% or more of the frontend by every measure, and 99% of the backend |
-| `npm test` | Passes in about 2 minutes: types, 83 frontend, 115 backend and 28 end-to-end tests, including the speed check |
-| `npm run test:speed` | With 500 of each record, every screen is ready in under 0.5 seconds. Typing 8 letters in the search takes 0.4 seconds |
+| `npm run check` | Every part passes: formatting, linting, types and secrets, then 194 frontend, 120 backend and 43 end-to-end tests. The end-to-end tests take about 4 minutes, or 2.5 when split as `AGENTS.md` describes. Unit tests cover 88% or more of the frontend by every measure, and 99% of the backend |
+| `npm run test:speed` | With 500 of each record, every screen is ready in under 0.7 seconds. The dashboard is the slowest; the others take under 0.3 seconds. Typing 8 letters in the search takes under 0.2 seconds |
 | A fresh copy of the project | Starts with the one command in 25 seconds, including downloads. Later starts take 2 to 4 seconds |
 | Ctrl+C | Leaves no process or port in use |
 | Offline | Starts with downloads blocked, and the tests fail on any request to the internet. Not tried with the computer's network switched off |
@@ -127,6 +126,12 @@ Found in a fourth review on 2026-12-28.
 | Nit: an expected close date with a two-digit year, followed by Won, was refused without saying which date to correct | Fixed, with a test. A date typed only in part before choosing Won no longer replaces the one the deal had either |
 | Nit: after "Mark done" on the dashboard, the keyboard focus went back to the top of the page | Fixed, with tests. It goes to the next follow-up. The timeline had the same problem |
 | The speed check had little room to spare: opening a screen straight after a full pipeline took up to 0.96 seconds of the 1 allowed | Fixed. Page changes no longer wait for the rest of a long list to be drawn, so it takes under 0.1 seconds |
+
+Dark mode, reviewed on 2026-12-28. Nothing Important was found.
+
+| Issue | Status |
+|---|---|
+| Nit: a card being dragged in dark mode is `#0B3442`, but the spec says cards are white or black | Open. `docs/spec.md` needs to say so |
 
 ## Documents
 

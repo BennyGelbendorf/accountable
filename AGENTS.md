@@ -14,10 +14,13 @@ Read `docs/spec.md` first. It describes the whole product as it stands: the prob
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+Before a change to the screens is merged, ask the person to use it by hand in Chrome, as the end of the spec requires, and list what to try. Your own tests and screenshots don't count as this
+
 ## Commands
 
 - `npm run dev`: start the app
-- `npm run check`: formatting, linting, types, a search for secrets, then `npm test`. It fails if any of them fails. Run it before calling a piece of work finished. Fix what it finds, and ask before changing or switching off a rule
+- `npm run check`: formatting, linting, types, a search for secrets, then `npm test`. It fails if any of them fails. Run it before calling a piece of work finished. Fix what it finds, and ask before changing or switching off a rule. It carries on after a failure, so go by its exit code and not by the last lines
+- To get the same result sooner, run its parts: `npm run check:quick`, then the end-to-end tests in three at the same time, then `npm run test:speed` on its own. For the three, set `E2E_SLOT` to 1, 2 and 3, and run `npm run test:e2e -- --shard=1/3 --grep-invert @speed`, with `2/3` and `3/3` for the others
 - `npm run check:quick`: the same without the end-to-end tests
 - `npm run format`: fix the formatting
 - `npm test`: type checks, then every unit and end-to-end test. Unit tests must cover at least 80% of the code. One kind at a time: `npm run test:types`, `test:frontend`, `test:backend`, `test:e2e`
