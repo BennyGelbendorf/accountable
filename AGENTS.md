@@ -4,7 +4,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first. It describes the whole product as it stands: the problem, the requirements (R1 to R42) and the design.
+Read `docs/spec.md` first. It is a short summary of the whole product as it stands, with an index of the area files in `docs/specs/`, which hold the requirements (R1 to R42) and the design. Then read only the area files that the current change touches.
+
+Keep the spec up to date: when a change affects what an area file says, update that file in the same change, and `docs/spec.md` too if its summary or index is affected.
 
 - `docs/changes/<branch name>/`: one folder for each change, with its `intent.md` (what we want and why) and `plan.md` (how to build it). Read only the folder for the current branch, if it has one. The others are history, and may be out of date
 - `docs/TECH_STACK.md`: the stack
@@ -14,7 +16,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands: the prob
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-Before a change to the screens is merged, ask the person to use it by hand in Chrome, as the end of the spec requires, and list what to try. Your own tests and screenshots don't count as this
+Before a change to the screens is merged, ask the person to use it by hand in Chrome, as `docs/specs/testing.md` requires, and list what to try. Your own tests and screenshots don't count as this
 
 ## Commands
 

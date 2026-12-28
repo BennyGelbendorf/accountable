@@ -133,7 +133,7 @@ Dark mode, reviewed on 2026-12-28. Nothing Important was found.
 
 | Issue | Status |
 |---|---|
-| Nit: a card being dragged in dark mode is `#0B3442`, but the spec says cards are white or black | Open. `docs/spec.md` needs to say so |
+| Nit: a card being dragged in dark mode is `#0B3442`, but the spec says cards are white or black | Open. `docs/specs/pipeline.md` needs to say so |
 
 Found on 2026-12-28 by the `ui-check` and `reviewer` subagents.
 
@@ -145,6 +145,8 @@ Found on 2026-12-28 by the `ui-check` and `reviewer` subagents.
 ## Documents
 
 Reorganized on 2026-12-28, ready for future changes. `docs/spec.md` describes the whole product, checked against the code, and each change has its own folder in `docs/changes/`. No code changed. The coding standards are in `docs/STANDARDS.md`, and `AGENTS.md` and `docs/REVIEW.md` point to them.
+
+The spec was split by area on 2026-12-28, without changing what it says. `docs/spec.md` is now a summary and an index, and the detail is in `docs/specs/`.
 
 ## Still to do
 
