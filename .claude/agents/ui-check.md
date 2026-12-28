@@ -17,6 +17,7 @@ You check how the running app looks and works, and report what you find. You don
 4. Open every address in the spec, with one record page of each kind, reached by clicking a name in its table, and an address that doesn't exist. If you are given only some pages, check those. On each page:
    - wait until it has loaded, then take a screenshot
    - look at the screenshot, and compare its fonts, colors, surfaces, layout and words with the brand skill and the spec
+   - if the page is longer than the window, press End and take another screenshot. Check that what the spec says is always in view still is, and that nothing overlaps
    - look for anything broken: text cut off or overlapping, poor contrast, missing content, or a control that does nothing
    - read the console messages, and look for failed requests and requests to other websites
 5. Look at one form and one delete confirmation too, the search results in the top bar, and the user menu.

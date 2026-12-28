@@ -16,7 +16,7 @@ Every unit test, frontend and backend, takes less than a second on this computer
 
 | Area | Requirements | End-to-end tests |
 |---|---|---|
-| Starting, and safety from other websites | R34, R40 | `start` |
+| Starting, the top bar staying in view, and safety from other websites | R34, R40 | `start` |
 | Tables, forms and deleting | R1, R12 to R16 | `organizations`, `contacts`, `deals`, `records` |
 | Record pages | R17 to R19, R21 | `records` |
 | Pipeline | R5 to R11, R22 to R25 | `pipeline`, `pipeline-failure` |

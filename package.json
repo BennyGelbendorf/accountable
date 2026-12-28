@@ -25,12 +25,13 @@
     "check:static:ty": "uv run ty check --error-on-warning backend",
     "check:static:gitleaks": "node scripts/gitleaks.mjs",
     "format": "prettier --write frontend e2e scripts eslint.config.js && uv run ruff format backend",
-    "test": "npm run test:quick && npm run test:e2e",
+    "test": "npm run test:quick && npm run test:e2e:split && npm run test:speed",
     "test:quick": "concurrently --group --names types,frontend,backend \"npm:test:types\" \"npm:test:frontend\" \"npm:test:backend\"",
     "test:types": "tsc -p frontend && tsc -p e2e",
     "test:frontend": "npm run test --workspace frontend",
     "test:backend": "uv run pytest --cov",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "test:e2e:split": "node scripts/test-e2e-split.mjs",
     "test:speed": "playwright test --config e2e/playwright.config.ts --grep @speed"
   },
   "devDependencies": {

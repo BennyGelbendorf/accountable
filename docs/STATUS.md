@@ -62,14 +62,14 @@ Earlier versions kept everything in `data/accountable.db`. That file is no longe
 The commands are in `AGENTS.md`. The backend doesn't reload by itself: restart `npm run dev` after changing it.
 
 - The first `npm run check` downloads gitleaks from GitHub into `.cache/`, and checks its checksum. After that it works offline.
-- GitHub runs `npm run check:quick` on every push to any branch, after looking for secrets (`.github/workflows/ci.yml`). It leaves out the end-to-end tests, so run `npm run check` yourself before a merge.
+- GitHub runs `npm run check:quick` on every push to any branch, after looking for secrets (`.github/workflows/ci.yml`). It leaves out the end-to-end tests and the speed check, so run `npm run check` yourself before a merge.
 - `npm install` sets up the lefthook pre-commit hook, which takes about 8 seconds. `git commit --no-verify` skips it once.
 - Claude Code's hook at the end of each turn takes up to a minute. It sends a failure back to Claude once, and writes the full output to `.cache/check-on-stop.log`. Other coding agents don't run it.
 - Claude Code's hook for `.env` blocks its editing tools, and the usual shell commands that would change the file. It can't see a change made inside a script.
 - The `reviewer` subagent's hook, `scripts/hooks/read-only.mjs`, has a list of the commands it may run. To allow another, add it there, with a check that its options can't write. The hook runs only once Claude Code trusts this folder.
 - The `ui-check` subagent uses whatever the app is showing, so start it with `npm run dev:test`. It is told never to save or delete, but nothing enforces that.
 - The tests use their own databases and ports, so they can run while the app is open. The end-to-end tests need Google Chrome.
-- `E2E_SLOT=1` (or 2, 3, 4) gives an end-to-end run its own ports and files, so several can run at once, each with some of the test files.
+- `E2E_SLOT=4` gives an end-to-end run its own ports and files, so it can run beside another. `npm run check` uses 1 to 3 for its three parts (`scripts/test-e2e-split.mjs`).
 - `E2E_TRACE=1` records a trace of each end-to-end test that fails.
 - A change to the tables needs a new file in `backend/migrations/versions/`, written like the one before it. A test fails if the migrations and `backend/database.py` don't make the same tables, or if a table is left without row-level security. `npm run dev` on that branch upgrades the team's database, so try it with `npm run dev:test` first.
 - The tests run on SQLite. After changing a query, a migration or the lock, try it on Supabase too.
@@ -82,8 +82,8 @@ The first two rows are from 2026-12-28, on the `multi-user` branch.
 
 | Check | Result |
 |---|---|
-| `npm run check` | Every part passes, run side by side to save time: formatting, linting, types and secrets, then 248 frontend, 187 backend and 56 end-to-end tests, and the speed check on its own. Unit tests cover 90% or more of the frontend by every measure, and 99% of the backend |
-| `npm run test:speed` | Passes on mains power. On battery power it failed earlier the same day: the dashboard took 1.4 to 1.5 seconds of the 1 allowed |
+| `npm run check` | Passed on mains power after the review fixes: formatting, linting, types and secrets, then 248 frontend, 187 backend and 56 end-to-end tests, and the speed check. Since it was changed to run the end-to-end tests in three parts, it has only run on battery power, where everything passed but the speed check. Unit tests cover about 90% of the frontend or more by every measure, and 99% of the backend |
+| `npm run test:speed` | Passes on mains power. On battery power it has failed twice: the dashboard took 1.4 to 1.5 seconds of the 1 allowed |
 | A fresh copy of the project | Starts with the one command in 25 seconds, including downloads. Later starts take 2 to 4 seconds |
 | Ctrl+C | Leaves no process or port in use |
 | By eye | Screenshots: the dashboard and pipeline against the mockup at 1280 and 1440 pixels wide, with fonts, colors and positions measured, and the other main screens and dialogs. Also empty screens, long names and amounts of $9,999,999 |
@@ -106,7 +106,7 @@ Run on 2026-12-28, on the same computer.
 
 | Success criterion in `docs/changes/dark-mode/intent.md` | Checked by |
 |---|---|
-| 1. `npm run check` passes | Every part of it passes, run side by side to save time, with the speed check on its own: formatting, linting, types and secrets, then 194 frontend, 120 backend and 43 end-to-end tests |
+| 1. `npm run check` passes | Every part of it passes, run side by side to save time, with the speed check on its own: formatting, linting, types, secrets and tests |
 | 2. The toggle works and is remembered after a reload | `dark-mode`, which also checks a new tab, a restart of the backend, opening without a white page, and the contrast of text |
 | 3. Screenshots in both modes | `docs/changes/dark-mode/`, taken with the sample data |
 
@@ -202,6 +202,8 @@ Found on 2026-12-28 by the `reviewer` subagent, on the `multi-user` branch.
 |---|---|
 | Important: the top bar scrolled out of view on long pages | Fixed, with a test. What gets the keyboard focus stays clear of it too |
 | Important: on Windows, an address such as `//host/share` made the file server look for a file on another computer, without signing in | Fixed, with a test |
+| `npm run check` was slow, because it ran the end-to-end tests one after another. `AGENTS.md` had a faster way, but it took several commands and was missed | Fixed. `npm run check` now runs them in three parts at the same time |
+| Claude Code's hook at the end of a turn failed, because `npm run check` was still running in the background and both write the frontend's coverage report | Nothing to fix in the app. Let `npm run check` finish before ending a turn |
 | Nit: `npm run seed` upgrades the tables before it asks for "yes", so answering "no" can still change them | Open |
 | Nit: `.vscode/settings.json` can put `.env` into VS Code's terminals, and isn't in the plan or the spec | Open |
 | Nit: if the Supabase project signs tokens with the older shared secret (HS256), people are signed out as soon as they sign in, with no message | Open. Check which signing keys the project uses |
@@ -215,6 +217,7 @@ The spec was split by area on 2026-12-28, without changing what it says. `docs/s
 
 ## Still to do
 
+- Run `npm run check` once on mains power, now that it runs the end-to-end tests in three parts.
 - Try the `multi-user` branch on Supabase, then on Render, with the by-hand list under "Proof" in `docs/changes/multi-user/plan.md`.
 - Someone uses every section and action by hand in Chrome, with the console open (criterion 8).
 - Someone uses dark mode by hand in Chrome, including the date picker and the lists in forms, which screenshots don't show open.

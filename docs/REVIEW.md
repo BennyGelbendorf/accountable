@@ -7,7 +7,7 @@ Every change is reviewed against this policy before it merges. The reviewer repo
 Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
-- **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
+- **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't. The app also runs on people's own Windows computers, where any website they have open can send it requests. So check what a request from another website, or without signing in, can make it do there, and not only on Render.
 - **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files in `docs/specs/` that it touches, and its `plan.md` say, with nothing missing and nothing extra. The index in `docs/spec.md` says which area files to read.
 - **Described in the spec:** flag any code that does something neither `docs/spec.md` nor an area file describes, and any of these files that the change affects but leaves out of date.
 - **Follows STANDARDS.md:** the change keeps to the coding standards in `docs/STANDARDS.md`.
