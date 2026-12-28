@@ -1,0 +1,47 @@
+# Runs every check on every push. `npm run check` does the same on your own computer.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history, for gitleaks
+          persist-credentials: false
+
+      # First, so that a leaked secret fails the run straight away. The script downloads gitleaks and
+      # checks its checksum. It needs no packages, so the Node.js already on the runner can run it.
+      - name: Install and run gitleaks
+        run: node scripts/gitleaks.mjs
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      # It has no major version tags, so this is a full version number.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: latest
+
+      - run: npm ci
+
+      # The end-to-end tests use the Google Chrome already on the runner.
+      - run: npm run check
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore # an earlier check failed, so there is no report
