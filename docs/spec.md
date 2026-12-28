@@ -129,7 +129,7 @@ Everything listed as "Not in the MVP" in the intent, including sign-in, dark mod
 
 ### How it fits together
 
-`npm run dev` starts FastAPI on `127.0.0.1:8000` and Vite on `127.0.0.1:5173`, and prints the address to open. Vite passes `/api` to the backend. Both accept connections only from this computer. Before starting, a small Node script installs the npm packages if they are missing; `uv run` does the same for Python.
+`npm run dev` starts FastAPI on `127.0.0.1:8000` and Vite on `127.0.0.1:8009`, and prints the address to open. Vite passes `/api` to the backend. Both accept connections only from this computer. Before starting, a small Node script installs the npm packages if they are missing; `uv run` does the same for Python.
 
 The backend owns every rule about data (stages, dates, deleting, dashboard figures). The frontend shows results and works out only what must change instantly: search, sort, and the board's totals.
 

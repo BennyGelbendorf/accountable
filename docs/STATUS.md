@@ -6,7 +6,7 @@ The MVP in `docs/spec.md` is built. All seven phases of `docs/plan.md` are done,
 
 **Before the first start**, install [Node.js](https://nodejs.org) 24.15 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/). The first start needs the internet to download packages. After that it works offline.
 
-**Start:** open a terminal in this folder, run the command below, then open http://127.0.0.1:5173 in Chrome.
+**Start:** open a terminal in this folder, run the command below, then open http://127.0.0.1:8009 in Chrome.
 
 ```
 npm run dev
@@ -44,12 +44,12 @@ Run on 2026-12-27, on Windows 11 with Node.js 26.15 and Chrome 159.
 
 | Check | Result |
 |---|---|
-| `npm test` | Passes in about 2 minutes: types, 83 frontend, 115 backend and 27 end-to-end tests |
+| `npm test` | Passes in about 2 minutes: types, 83 frontend, 115 backend and 28 end-to-end tests, including the speed check |
 | `npm run test:speed` | With 500 of each record, every screen is ready in under 0.5 seconds. Typing 8 letters in the search takes 0.4 seconds |
 | A fresh copy of the project | Starts with the one command in 25 seconds, including downloads. Later starts take 2 to 4 seconds |
 | Ctrl+C | Leaves no process or port in use |
 | Offline | Starts with downloads blocked, and the tests fail on any request to the internet. Not tried with the computer's network switched off |
-| By eye | Screenshots: the dashboard and pipeline against the mockup, and the other main screens and dialogs. Also empty screens, long names and amounts of $9,999,999 |
+| By eye | Screenshots: the dashboard and pipeline against the mockup at 1280 and 1440 pixels wide, with fonts, colors and positions measured, and the other main screens and dialogs. Also empty screens, long names and amounts of $9,999,999 |
 
 | Success criterion in `docs/intent.md` | Checked by |
 |---|---|

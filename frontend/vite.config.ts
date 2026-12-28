@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 
 // The end-to-end tests use their own ports, so they can run while the app is open.
 const backendPort = process.env.ACCOUNTABLE_BACKEND_PORT ?? "8000";
-const frontendPort = Number(process.env.ACCOUNTABLE_FRONTEND_PORT ?? "5173");
+const frontendPort = Number(process.env.ACCOUNTABLE_FRONTEND_PORT ?? "8009");
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -16,6 +16,7 @@ export default defineConfig({
     proxy: { "/api": `http://127.0.0.1:${backendPort}` },
   },
   test: {
+    allowOnly: false, // a leftover test.only would skip the rest without failing
     environment: "jsdom",
     pool: "threads",
     setupFiles: "./src/test-setup.ts",

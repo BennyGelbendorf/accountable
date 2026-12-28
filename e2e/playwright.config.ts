@@ -8,7 +8,7 @@ export default defineConfig({
   // One test at a time: each has its own backend and database, on the same ports.
   workers: 1,
   fullyParallel: false,
-  forbidOnly: !!process.env.CI,
+  forbidOnly: true, // a leftover test.only would skip the rest without failing
   timeout: 45_000,
   expect: { timeout: 7_000 },
   reporter: "list",

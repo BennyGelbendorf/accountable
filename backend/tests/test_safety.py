@@ -15,7 +15,7 @@ def test_a_change_must_be_json(api):
     assert api.client.patch(f"/api/contacts/{contact['id']}", content='{"name": "B"}', headers={"Content-Type": "text/plain"}).status_code == 415
 
 
-@pytest.mark.parametrize(("host", "status"), [("evil.example", 400), ("127.0.0.1.evil.example", 400), ("localhost:5173", 200), ("127.0.0.1:8000", 200)])
+@pytest.mark.parametrize(("host", "status"), [("evil.example", 400), ("127.0.0.1.evil.example", 400), ("localhost:8009", 200), ("127.0.0.1:8000", 200)])
 def test_unknown_hosts_are_refused(api, host, status):
     assert api.client.get("/api/contacts", headers={"Host": host}).status_code == status
 

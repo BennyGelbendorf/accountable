@@ -16,7 +16,7 @@
     "test:types": "tsc -p frontend && tsc -p e2e",
     "test:frontend": "npm run test --workspace frontend",
     "test:backend": "uv run pytest",
-    "test:e2e": "playwright test --config e2e/playwright.config.ts --grep-invert @speed",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
     "test:speed": "playwright test --config e2e/playwright.config.ts --grep @speed"
   },
   "devDependencies": {

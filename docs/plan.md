@@ -200,7 +200,7 @@ The riskiest step is dragging on the board in Phase 5: it combines a library, in
 
 ## Proof
 
-`npm test` runs everything below except the speed check and the checks by hand.
+`npm test` runs everything below except the checks by hand.
 
 ### Backend unit tests (pytest)
 
@@ -327,9 +327,9 @@ pytest and Vitest are followed by the list above that covers the requirement; en
 | R40 | Chrome, no errors, offline | 1, 7 | Every end-to-end test; the offline check |
 | R41 | Keyboard use, color never alone | 1, 4, 5, 7 | `keyboard`, `pipeline`; by eye |
 
-### Checks outside `npm test`
+### Speed check and checks by hand
 
-- **Speed:** `npm run test:speed` fills a temporary database with 500 of each record, opens every screen, and fails if one takes over 1 second. It is separate because a busy computer could fail it unfairly.
+- **Speed:** `npm run test:speed` fills a temporary database with 500 of each record, opens every screen, and fails if one takes over 1 second. It is also part of `npm test`. A busy computer could fail it unfairly, so it can be rerun by itself.
 - **Start and stop:** `npm run dev` from a fresh clone, then Ctrl+C with no process or port left in use. Run on Windows here; Mac and Linux aren't tested, and `docs/STATUS.md` will say so.
 - **Offline:** start and use the app with the network off, after the first setup.
 - **By eye:** screenshots of the dashboard and pipeline beside the mockup, and of every other screen, full and empty (criterion 7).

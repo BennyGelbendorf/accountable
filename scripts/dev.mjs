@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const windows = process.platform === "win32";
 const BACKEND = 8000;
-const FRONTEND = 5173;
+const FRONTEND = 8009;
 const ADDRESS = `http://127.0.0.1:${FRONTEND}`;
 const START_LIMIT_MS = 180_000; // the first start may download Python and its packages
 
