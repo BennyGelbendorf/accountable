@@ -9,7 +9,9 @@ export function Tip({ text, children }: { text: string; children: ReactNode }) {
     <Tooltip.Root>
       <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Content sideOffset={6} className={TIP}>{text}</Tooltip.Content>
+        <Tooltip.Content sideOffset={6} className={TIP}>
+          {text}
+        </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>
   );

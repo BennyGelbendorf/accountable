@@ -9,7 +9,14 @@ SOON = date(2026, 6, 30)
 
 
 def deal(**values) -> dict:
-    return {"stage": "New", "probability": 10, "close_date": None, "expected_close_date": None, "lost_from_stage": None, **values}
+    return {
+        "stage": "New",
+        "probability": 10,
+        "close_date": None,
+        "expected_close_date": None,
+        "lost_from_stage": None,
+        **values,
+    }
 
 
 def changed(before: dict, **changes) -> dict:
@@ -22,7 +29,10 @@ def path(start: dict, *stages: str) -> dict:
     return start
 
 
-@pytest.mark.parametrize(("stage", "usual"), [("New", 10), ("Qualified", 25), ("Proposal", 50), ("Negotiation", 75), ("Won", 100), ("Lost", 0)])
+@pytest.mark.parametrize(
+    ("stage", "usual"),
+    [("New", 10), ("Qualified", 25), ("Proposal", 50), ("Negotiation", 75), ("Won", 100), ("Lost", 0)],
+)
 def test_each_stage_has_its_usual_probability(stage, usual):
     assert rules.new_deal({"stage": stage}, TODAY)["probability"] == usual
     start = deal(stage="Proposal" if stage == "New" else "New", probability=33)
@@ -74,7 +84,9 @@ def test_an_expected_date_changed_while_closing_is_restored():
     later = date(2026, 7, 31)
     assert path(changed(deal(close_date=SOON), stage="Won", expected_close_date=later), "New")["close_date"] == later
     assert path(changed(deal(close_date=SOON), stage="Won", expected_close_date=None), "New")["close_date"] is None
-    assert changed(deal(close_date=SOON), expected_close_date=later)["expected_close_date"] is None  # an open deal has none
+    assert (
+        changed(deal(close_date=SOON), expected_close_date=later)["expected_close_date"] is None
+    )  # an open deal has none
     assert "expected_close_date" not in rules.new_deal({"stage": "New", "expected_close_date": later}, TODAY)
 
 
@@ -137,7 +149,9 @@ def test_the_api_follows_the_same_rules(api, set_today):
     assert made["is_late"] is True
     won = api.patch(f"/deals/{made['id']}", {"stage": "Won"})
     assert (won["close_date"], won["probability"], won["is_late"]) == ("2026-05-20", 100, False)
-    assert api.error_for("PATCH", f"/deals/{made['id']}", {"close_date": None}) == {"close_date": "A won deal needs a close date"}
+    assert api.error_for("PATCH", f"/deals/{made['id']}", {"close_date": None}) == {
+        "close_date": "A won deal needs a close date"
+    }
     assert api.patch(f"/deals/{made['id']}", {"stage": "New"})["close_date"] == "2026-05-19"
 
 

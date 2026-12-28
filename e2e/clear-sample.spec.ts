@@ -1,9 +1,13 @@
+import type { Contact } from "../frontend/src/api/types";
 import { expect, test } from "./app";
 import { cardNames, message, rowNames } from "./tools";
 
 test("clear the sample data and keep the owner's own records", async ({ page, backend }) => {
-  const [sample] = (await backend.api("GET", "/contacts")).filter((contact: any) => contact.name === "Priya Nair");
-  const own = await backend.api("POST", "/contacts", { name: "My contact", organization_id: sample.organization_id });
+  const sample = (await backend.api<Contact[]>("GET", "/contacts")).find((contact) => contact.name === "Priya Nair")!;
+  const own = await backend.api<Contact>("POST", "/contacts", {
+    name: "My contact",
+    organization_id: sample.organization_id,
+  });
   await backend.api("POST", "/deals", { name: "My deal", contact_id: sample.id, value_cents: 500_00 });
   await backend.api("POST", "/activities", { type: "note", description: "My note", contact_id: own.id });
   await backend.api("POST", "/activities", { type: "note", description: "Goes with Priya", contact_id: sample.id });
@@ -11,7 +15,9 @@ test("clear the sample data and keep the owner's own records", async ({ page, ba
   await page.goto("/");
   await page.getByRole("button", { name: "Clear sample data" }).click();
   const question = page.getByRole("alertdialog");
-  await expect(question).toContainText("the 25 organizations, 60 contacts, 70 deals and 150 activities that came with Accountable");
+  await expect(question).toContainText(
+    "the 25 organizations, 60 contacts, 70 deals and 150 activities that came with Accountable",
+  );
   await expect(question).toContainText("1 activity you logged on sample records will be deleted too.");
   await question.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("$423,100");
@@ -19,7 +25,13 @@ test("clear the sample data and keep the owner's own records", async ({ page, ba
   await question.getByRole("button", { name: "Clear sample data" }).click();
   await message(page, "Sample data cleared");
 
-  for (const again of [async () => {}, async () => { await backend.restart(); await page.goto("/"); }]) {
+  for (const again of [
+    async () => {},
+    async () => {
+      await backend.restart();
+      await page.goto("/");
+    },
+  ]) {
     await again();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("$500");
     await expect(page.getByRole("button", { name: "Clear sample data" })).toHaveCount(0);

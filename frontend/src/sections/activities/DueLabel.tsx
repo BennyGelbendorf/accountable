@@ -4,5 +4,11 @@ import { daysBetween, dueText, isoDate } from "../../shared/format";
 export function DueLabel({ date, className = "" }: { date: string; className?: string }) {
   const ahead = daysBetween(isoDate(), date);
   const look = ahead < 0 ? "bg-alert text-white" : ahead === 0 ? "bg-marigold" : "bg-page";
-  return <span className={`inline-block rounded-[7px] px-2 py-1 text-center text-[12.5px] font-semibold whitespace-nowrap ${look} ${className}`}>{dueText(date)}</span>;
+  return (
+    <span
+      className={`inline-block rounded-[7px] px-2 py-1 text-center text-[12.5px] font-semibold whitespace-nowrap ${look} ${className}`}
+    >
+      {dueText(date)}
+    </span>
+  );
 }

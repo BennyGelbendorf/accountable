@@ -1,3 +1,4 @@
+import type { Activity, Deal } from "../frontend/src/api/types";
 import { expect, test } from "./app";
 import { day, message } from "./tools";
 
@@ -51,7 +52,7 @@ test("log a call with a follow-up on a deal, and follow it everywhere", async ({
 });
 
 test("a date typed only in part isn't saved as no date", async ({ page, backend }) => {
-  const [deal] = await backend.api("GET", "/deals");
+  const [deal] = await backend.api<Deal[]>("GET", "/deals");
   const dialog = page.getByRole("dialog");
   const problem = dialog.getByText("Enter a complete date, or clear it");
   await page.goto(`/deals/${deal.id}`);
@@ -69,7 +70,7 @@ test("a date typed only in part isn't saved as no date", async ({ page, backend 
   await followUp.fill(day(3));
   await dialog.getByRole("button", { name: "Log activity" }).click();
   await message(page, "Note logged");
-  const [logged] = await backend.api("GET", `/deals/${deal.id}/timeline`);
+  const [logged] = await backend.api<Activity[]>("GET", `/deals/${deal.id}/timeline`);
   expect(logged).toMatchObject({ description: "Call about the date", follow_up_date: day(3) });
 
   await page.getByRole("button", { name: "Edit", exact: true }).click();
@@ -78,15 +79,15 @@ test("a date typed only in part isn't saved as no date", async ({ page, backend 
   await page.keyboard.press("Delete"); // only the month
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(problem).toBeVisible();
-  expect((await backend.api("GET", `/deals/${deal.id}`)).close_date).toBe(deal.close_date);
+  expect((await backend.api<Deal>("GET", `/deals/${deal.id}`)).close_date).toBe(deal.close_date);
   await closeDate.fill(""); // cleared on purpose
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(dialog).toHaveCount(0);
-  expect((await backend.api("GET", `/deals/${deal.id}`)).close_date).toBeNull();
+  expect((await backend.api<Deal>("GET", `/deals/${deal.id}`)).close_date).toBeNull();
 });
 
 test("choosing Won with a date half typed keeps the expected date the deal had", async ({ page, backend }) => {
-  const deal = await backend.api("POST", "/deals", { name: "Half typed", close_date: day(40) });
+  const deal = await backend.api<Deal>("POST", "/deals", { name: "Half typed", close_date: day(40) });
   await page.goto(`/deals/${deal.id}`);
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.getByLabel("Expected close date").focus();
@@ -94,12 +95,20 @@ test("choosing Won with a date half typed keeps the expected date the deal had",
   await page.getByLabel("Stage").selectOption("Won");
   await page.getByRole("button", { name: "Save changes" }).click();
   await message(page, "Half typed saved");
-  expect(await backend.api("GET", `/deals/${deal.id}`)).toMatchObject({ close_date: day(), expected_close_date: day(40) });
+  expect(await backend.api("GET", `/deals/${deal.id}`)).toMatchObject({
+    close_date: day(),
+    expected_close_date: day(40),
+  });
 });
 
 test("marking a follow-up done keeps the keyboard's place in the timeline", async ({ page, backend }) => {
-  const deal = await backend.api("POST", "/deals", { name: "Place" });
-  await backend.api("POST", "/activities", { type: "note", description: "Follow", deal_id: deal.id, follow_up_date: day(1) });
+  const deal = await backend.api<Deal>("POST", "/deals", { name: "Place" });
+  await backend.api("POST", "/activities", {
+    type: "note",
+    description: "Follow",
+    deal_id: deal.id,
+    follow_up_date: day(1),
+  });
   await page.goto(`/deals/${deal.id}`);
   await page.getByRole("button", { name: "Mark done" }).press("Enter");
   await expect(page.getByRole("button", { name: "Mark not done" })).toBeFocused();
@@ -115,7 +124,9 @@ test.describe(() => {
     await page.getByLabel("Follow-up date").focus();
     await page.keyboard.type("123027");
     await dialog.getByRole("button", { name: "Log activity" }).click();
-    await expect(page.getByLabel("Follow-up date")).toHaveAccessibleDescription("Enter a date in 2000 or later, with the year in full");
+    await expect(page.getByLabel("Follow-up date")).toHaveAccessibleDescription(
+      "Enter a date in 2000 or later, with the year in full",
+    );
     await page.getByLabel("Follow-up date").fill(day(2));
     await dialog.getByRole("button", { name: "Log activity" }).click();
     await message(page, "Note logged");
@@ -123,8 +134,9 @@ test.describe(() => {
 });
 
 test("a long timeline shows every entry", async ({ page, backend }) => {
-  const deal = await backend.api("POST", "/deals", { name: "Long story" });
-  for (let i = 1; i <= 60; i++) await backend.api("POST", "/activities", { type: "note", description: `Note ${i}`, deal_id: deal.id });
+  const deal = await backend.api<Deal>("POST", "/deals", { name: "Long story" });
+  for (let i = 1; i <= 60; i++)
+    await backend.api("POST", "/activities", { type: "note", description: `Note ${i}`, deal_id: deal.id });
   await page.goto(`/deals/${deal.id}`);
   await expect(page.getByRole("region", { name: "Timeline" }).getByRole("listitem")).toHaveCount(60);
 });

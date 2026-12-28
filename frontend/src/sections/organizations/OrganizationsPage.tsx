@@ -13,12 +13,26 @@ const make = column<Organization>();
 const number = (value: number | string) => <span className="num text-sm">{value}</span>;
 
 const columns = [
-  make("Name", (row) => row.name, { width: "23%", show: (row) => <RecordLink to={`/organizations/${row.id}`} name={row.name} /> }),
+  make("Name", (row) => row.name, {
+    width: "23%",
+    show: (row) => <RecordLink to={`/organizations/${row.id}`} name={row.name} />,
+  }),
   make("Industry", (row) => row.industry, { width: "20%", show: (row) => row.industry ?? <Dash /> }),
-  make("Website", (row) => row.website && websiteName(row.website), { width: "21%", show: (row) => (row.website ? <OutsideLink href={row.website} text={websiteName(row.website)} /> : <Dash />) }),
+  make("Website", (row) => row.website && websiteName(row.website), {
+    width: "21%",
+    show: (row) => (row.website ? <OutsideLink href={row.website} text={websiteName(row.website)} /> : <Dash />),
+  }),
   make("Contacts", (row) => row.contact_count, { width: "10%", right: true, show: (row) => number(row.contact_count) }),
-  make("Open deals", (row) => row.open_deal_count, { width: "12%", right: true, show: (row) => number(row.open_deal_count) }),
-  make("Open value", (row) => row.open_value_cents, { width: "14%", right: true, show: (row) => number(usd(row.open_value_cents)) }),
+  make("Open deals", (row) => row.open_deal_count, {
+    width: "12%",
+    right: true,
+    show: (row) => number(row.open_deal_count),
+  }),
+  make("Open value", (row) => row.open_value_cents, {
+    width: "14%",
+    right: true,
+    show: (row) => number(usd(row.open_value_cents)),
+  }),
 ];
 
 /** Without the part that every address has. */
@@ -28,7 +42,11 @@ export function OrganizationsPage() {
   const query = useOrganizations();
   const [editing, setEditing] = useState<Organization | "new">();
   const [deleting, setDeleting] = useState<Organization>();
-  const add = <Button look="primary" onClick={() => setEditing("new")}>Add organization</Button>;
+  const add = (
+    <Button look="primary" onClick={() => setEditing("new")}>
+      Add organization
+    </Button>
+  );
 
   return (
     <>
@@ -38,11 +56,22 @@ export function OrganizationsPage() {
         query={query}
         columns={columns}
         searched={(row) => [row.name, row.industry, row.website]}
-        empty={<EmptyState title="The companies you do business with" text="Add an organization to keep its contacts, deals and notes together." action={add} />}
+        empty={
+          <EmptyState
+            title="The companies you do business with"
+            text="Add an organization to keep its contacts, deals and notes together."
+            action={add}
+          />
+        }
         onEdit={setEditing}
         onDelete={setDeleting}
       />
-      {editing && <OrganizationForm organization={editing === "new" ? undefined : editing} onClose={() => setEditing(undefined)} />}
+      {editing && (
+        <OrganizationForm
+          organization={editing === "new" ? undefined : editing}
+          onClose={() => setEditing(undefined)}
+        />
+      )}
       {deleting && <DeleteConfirmation kind="organization" {...deleting} onClose={() => setDeleting(undefined)} />}
     </>
   );

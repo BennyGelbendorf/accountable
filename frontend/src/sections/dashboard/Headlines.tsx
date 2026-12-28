@@ -15,11 +15,24 @@ export function Headlines({ data }: { data: Dashboard }) {
       <h1 className="text-[18px]">
         Open pipeline
         {/* A very large amount gets smaller type, so the others still fit beside it. */}
-        <b className={`num mt-1.5 block leading-none font-semibold tracking-[-0.07em] ${isLong(open) ? "text-[44px]" : "text-[62px]"}`}>{open}</b>
+        <b
+          className={`num mt-1.5 block leading-none font-semibold tracking-[-0.07em] ${isLong(open) ? "text-[44px]" : "text-[62px]"}`}
+        >
+          {open}
+        </b>
       </h1>
       <Figure name="Expected revenue" value={usd(data.expected_cents)} note="Value times probability" />
-      <Figure name="Won this month" value={usd(data.won_this_month_cents)} note={comparison(data.won_this_month_cents, data.won_last_month_cents)} />
-      <Figure name="Overdue follow-ups" value={String(data.overdue_count)} note={oldest ? `Oldest is ${dueText(oldest)}` : "Nothing is overdue"} alert={data.overdue_count > 0} />
+      <Figure
+        name="Won this month"
+        value={usd(data.won_this_month_cents)}
+        note={comparison(data.won_this_month_cents, data.won_last_month_cents)}
+      />
+      <Figure
+        name="Overdue follow-ups"
+        value={String(data.overdue_count)}
+        note={oldest ? `Oldest is ${dueText(oldest)}` : "Nothing is overdue"}
+        alert={data.overdue_count > 0}
+      />
     </div>
   );
 }

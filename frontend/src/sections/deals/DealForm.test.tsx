@@ -16,12 +16,23 @@ const today = isoDate();
 async function open(deal?: Deal, answer?: () => { status: number; body: unknown }) {
   const onClose = vi.fn();
   const save = answer ?? (() => ({ status: 200, body: deal ?? makeDeal() }));
-  const sent: Sent[] = fakeBackend({ "GET /organizations": [acme], "GET /contacts": [ann], "POST /deals": save, [`PATCH /deals/${deal?.id}`]: save });
+  const sent: Sent[] = fakeBackend({
+    "GET /organizations": [acme],
+    "GET /contacts": [ann],
+    "POST /deals": save,
+    [`PATCH /deals/${deal?.id}`]: save,
+  });
   show(<DealForm deal={deal} onClose={onClose} />);
   await screen.findByRole("option", { name: "Acme" });
   await screen.findByRole("option", { name: "Ann" });
   const user = userEvent.setup();
-  return { user, sent, onClose, field: (name: string | RegExp) => screen.getByLabelText<HTMLInputElement>(name), submit: () => user.click(screen.getByRole("button", { name: deal ? "Save changes" : "Add deal" })) };
+  return {
+    user,
+    sent,
+    onClose,
+    field: (name: string | RegExp) => screen.getByLabelText<HTMLInputElement>(name),
+    submit: () => user.click(screen.getByRole("button", { name: deal ? "Save changes" : "Add deal" })),
+  };
 }
 
 test("the cursor starts in the first field", async () => {
@@ -38,7 +49,10 @@ test("a needed field left empty is marked, and nothing is sent", async () => {
 });
 
 test("a problem the server finds is shown beside its field", async () => {
-  const { user, submit, field, onClose } = await open(undefined, () => ({ status: 422, body: { message: "No", fields: { contact_id: "This contact no longer exists" } } }));
+  const { user, submit, field, onClose } = await open(undefined, () => ({
+    status: 422,
+    body: { message: "No", fields: { contact_id: "This contact no longer exists" } },
+  }));
   await user.type(field(/Name/), "Desks");
   await submit();
   await waitFor(() => expect(field("Main contact")).toHaveAccessibleDescription("This contact no longer exists"));
@@ -87,7 +101,11 @@ test("an organization set back to None is sent with the contact", async () => {
 
 test("a contact without an organization leaves the deal's organization alone", async () => {
   const deal = makeDeal();
-  const sent = fakeBackend({ "GET /organizations": [acme], "GET /contacts": [makeContact({ id: 7, name: "Bo" })], [`PATCH /deals/${deal.id}`]: deal });
+  const sent = fakeBackend({
+    "GET /organizations": [acme],
+    "GET /contacts": [makeContact({ id: 7, name: "Bo" })],
+    [`PATCH /deals/${deal.id}`]: deal,
+  });
   show(<DealForm deal={deal} onClose={() => {}} />);
   await screen.findByRole("option", { name: "Bo" });
   const user = userEvent.setup();
@@ -105,7 +123,12 @@ test("an organization that was filled in follows the contact, but one that was c
   await screen.findByRole("option", { name: "Cy" });
   const user = userEvent.setup();
   const [contact, organization] = [screen.getByLabelText("Main contact"), screen.getByLabelText("Organization")];
-  for (const [name, expected] of [["Ann", "Acme"], ["Bo", "Other"], ["Cy", "None"], ["Ann", "Acme"]] as const) {
+  for (const [name, expected] of [
+    ["Ann", "Acme"],
+    ["Bo", "Other"],
+    ["Cy", "None"],
+    ["Ann", "Acme"],
+  ] as const) {
     await user.selectOptions(contact, name);
     expect(organization).toHaveDisplayValue(expected);
   }
@@ -116,10 +139,15 @@ test("an organization that was filled in follows the contact, but one that was c
 });
 
 test("a refused expected date that is no longer on screen is explained", async () => {
-  const { user, submit, field } = await open(makeDeal({ stage: "Proposal" }), () => ({ status: 422, body: { message: "No", fields: { expected_close_date: "Enter a date in 2000 or later" } } }));
+  const { user, submit, field } = await open(makeDeal({ stage: "Proposal" }), () => ({
+    status: 422,
+    body: { message: "No", fields: { expected_close_date: "Enter a date in 2000 or later" } },
+  }));
   await user.selectOptions(field("Stage"), "Won");
   await submit();
-  expect(await screen.findByRole("alert")).toHaveTextContent("The expected close date you typed isn't valid. Choose an open stage again to correct it.");
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "The expected close date you typed isn't valid. Choose an open stage again to correct it.",
+  );
 });
 
 test("an expected date changed before choosing Won is sent too", async () => {
@@ -128,17 +156,30 @@ test("an expected date changed before choosing Won is sent too", async () => {
   await user.type(field("Expected close date"), "2027-04-01");
   await user.selectOptions(field("Stage"), "Won");
   await submit();
-  expect(sent[0]!.body).toEqual({ stage: "Won", probability: 100, close_date: today, expected_close_date: "2027-04-01" });
+  expect(sent[0]!.body).toEqual({
+    stage: "Won",
+    probability: 100,
+    close_date: today,
+    expected_close_date: "2027-04-01",
+  });
 });
 
 test("a stage changed in another window while the form is open isn't undone", async () => {
   let deal = makeDeal({ id: 900 });
   const path = "/deals/900";
   const sent = fakeBackend({
-    "GET /organizations": [acme], "GET /contacts": [ann], [`GET ${path}/timeline`]: [],
-    [`GET ${path}`]: () => ({ body: deal }), [`PATCH ${path}`]: () => ({ body: deal }),
+    "GET /organizations": [acme],
+    "GET /contacts": [ann],
+    [`GET ${path}/timeline`]: [],
+    [`GET ${path}`]: () => ({ body: deal }),
+    [`PATCH ${path}`]: () => ({ body: deal }),
   });
-  show(<Routes><Route path="/deals/:id" element={<DealPage />} /></Routes>, path);
+  show(
+    <Routes>
+      <Route path="/deals/:id" element={<DealPage />} />
+    </Routes>,
+    path,
+  );
   const user = userEvent.setup();
   await user.click(await screen.findByRole("button", { name: "Edit" }));
   await screen.findByRole("option", { name: "Acme" });
@@ -175,7 +216,9 @@ test("a probability typed after changing the stage is sent, even if it matches t
 });
 
 test("a closed deal needs a date", async () => {
-  const { user, sent, submit, field } = await open(makeDeal({ stage: "Won", probability: 100, close_date: "2026-03-01" }));
+  const { user, sent, submit, field } = await open(
+    makeDeal({ stage: "Won", probability: 100, close_date: "2026-03-01" }),
+  );
   await user.clear(field("Close date"));
   await submit();
   expect(field("Close date")).toHaveAccessibleDescription("A won deal needs a close date");
@@ -199,7 +242,11 @@ test("reopening restores the expected date, or leaves it empty", () => {
   const won = changeStage("New", "Won", start, "2026-05-20");
   expect(won).toEqual({ probability: 100, close_date: "2026-05-20", expected_close_date: "2026-06-30" });
   const lost = changeStage("Won", "Lost", won, "2026-05-21");
-  expect(changeStage("Lost", "Proposal", lost)).toEqual({ probability: 50, close_date: "2026-06-30", expected_close_date: null });
+  expect(changeStage("Lost", "Proposal", lost)).toEqual({
+    probability: 50,
+    close_date: "2026-06-30",
+    expected_close_date: null,
+  });
   const undated = changeStage("New", "Won", { ...start, close_date: null }, "2026-05-20");
   expect(changeStage("Won", "New", undated).close_date).toBeNull();
 });

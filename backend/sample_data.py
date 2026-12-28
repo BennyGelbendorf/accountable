@@ -11,8 +11,18 @@ _LOADED = "sample_data_loaded"
 
 # name, industry, website, notes
 ORGANIZATIONS = [
-    ("Tidewater Supply", "Wholesale", "tidewatersupply.example", "Two warehouses. Orders go through the operations team."),
-    ("Harbor & Finch", "Professional services", "harborandfinch.example", "Architects. Moving to a larger office next year."),
+    (
+        "Tidewater Supply",
+        "Wholesale",
+        "tidewatersupply.example",
+        "Two warehouses. Orders go through the operations team.",
+    ),
+    (
+        "Harbor & Finch",
+        "Professional services",
+        "harborandfinch.example",
+        "Architects. Moving to a larger office next year.",
+    ),
     ("Northgate Haulage", "Transport", "northgatehaulage.example", "Runs 40 vans and 12 trucks."),
     ("Kestrel Bakery", "Food and drink", "kestrelbakery.example", "Five shops and a central kitchen."),
     ("Juniper Dental", "Healthcare", "juniperdental.example", None),
@@ -258,7 +268,7 @@ def build(today: date, now: datetime) -> tuple[list[dict], list[dict], list[dict
         {"id": number, "name": name, "industry": industry, "website": f"https://{website}", "notes": notes}
         for number, (name, industry, website, notes) in enumerate(ORGANIZATIONS, 1)
     ]
-    websites = {row["name"]: row["website"].removeprefix("https://") for row in organization_rows}
+    websites = {name: website for name, _, website, _ in ORGANIZATIONS}
     organization_ids = {row["name"]: row["id"] for row in organization_rows}
 
     contact_rows = []
@@ -275,7 +285,8 @@ def build(today: date, now: datetime) -> tuple[list[dict], list[dict], list[dict
             "status": status,
         }
         contact_rows.append(row)
-        main_contacts.setdefault(organization, row)
+        if organization is not None:
+            main_contacts.setdefault(organization, row)
 
     deal_rows = _deals(today, organization_ids, main_contacts)
     return organization_rows, contact_rows, deal_rows, _activities(today, now, deal_rows, contact_rows)
@@ -314,10 +325,20 @@ def _deals(today: date, organization_ids: dict, main_contacts: dict) -> list[dic
         add(name, organization, stage, dollars, today + timedelta(days=days), probability)
     for name, organization, dollars, months_ago, day in WON_DEALS:
         closed = _in_month(today, months_ago, day)
-        add(name, organization, "Won", dollars, closed, expected=closed + timedelta(days=10), last_open_stage="Negotiation")
+        add(
+            name,
+            organization,
+            "Won",
+            dollars,
+            closed,
+            expected=closed + timedelta(days=10),
+            last_open_stage="Negotiation",
+        )
     for name, organization, dollars, months_ago, day, lost_from in LOST_DEALS:
         closed = _in_month(today, months_ago, day)
-        add(name, organization, "Lost", dollars, closed, expected=closed + timedelta(days=21), last_open_stage=lost_from)
+        add(
+            name, organization, "Lost", dollars, closed, expected=closed + timedelta(days=21), last_open_stage=lost_from
+        )
     return rows
 
 
@@ -356,9 +377,19 @@ def _activities(today: date, now: datetime, deal_rows: list[dict], contact_rows:
             index = rules.OPEN_STAGES.index(deal["stage"])
             if index:
                 step = f"Moved from {rules.OPEN_STAGES[index - 1]} to {deal['stage']}"
-                add("stage_change", step, today - timedelta(days=1 if deal["name"] == "Multi-site rollout" else 5 + number), deal=deal)
+                add(
+                    "stage_change",
+                    step,
+                    today - timedelta(days=1 if deal["name"] == "Multi-site rollout" else 5 + number),
+                    deal=deal,
+                )
         else:
-            add("stage_change", f"Moved from {deal['lost_from_stage']} to {deal['stage']}", deal["close_date"], deal=deal)
+            add(
+                "stage_change",
+                f"Moved from {deal['lost_from_stage']} to {deal['stage']}",
+                deal["close_date"],
+                deal=deal,
+            )
 
     # Earlier notes, calls and emails, shared between deals and contacts
     number = 0
@@ -368,7 +399,14 @@ def _activities(today: date, now: datetime, deal_rows: list[dict], contact_rows:
         asked, done = (today - timedelta(days=days - 7), True) if number % 6 == 0 else (None, False)
         if number % 2:
             contact = contact_rows[number * 7 % len(contact_rows)]
-            add(kind, text.format(name=people[contact["id"]]), today - timedelta(days=days), contact=contact, follow_up=asked, done=done)
+            add(
+                kind,
+                text.format(name=people[contact["id"]]),
+                today - timedelta(days=days),
+                contact=contact,
+                follow_up=asked,
+                done=done,
+            )
         else:
             deal = deal_rows[number * 3 % len(deal_rows)]
             before = min(today - timedelta(days=days), deal["close_date"] - timedelta(days=6))

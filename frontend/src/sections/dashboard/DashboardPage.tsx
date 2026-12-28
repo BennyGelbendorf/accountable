@@ -13,7 +13,11 @@ import { RecentActivity } from "./RecentActivity";
 import { SalesFunnel } from "./SalesFunnel";
 
 export function DashboardPage() {
-  return <Loaded query={useDashboard()} placeholder={<Placeholder />}>{(data) => <Content data={data} />}</Loaded>;
+  return (
+    <Loaded query={useDashboard()} placeholder={<Placeholder />}>
+      {(data) => <Content data={data} />}
+    </Loaded>
+  );
 }
 
 function Content({ data }: { data: Dashboard }) {
@@ -24,7 +28,15 @@ function Content({ data }: { data: Dashboard }) {
       <Headlines data={data} />
       {noOpenDeals ? (
         <div className="rounded-[18px] bg-white">
-          <EmptyState title="No open deals" text="Add a deal to see what's in your pipeline, and how much of it to expect." action={<Button look="primary" onClick={() => setAdding(true)}>Add deal</Button>} />
+          <EmptyState
+            title="No open deals"
+            text="Add a deal to see what's in your pipeline, and how much of it to expect."
+            action={
+              <Button look="primary" onClick={() => setAdding(true)}>
+                Add deal
+              </Button>
+            }
+          />
         </div>
       ) : (
         <PipelineBand pipeline={data.pipeline} />
@@ -46,7 +58,9 @@ const Placeholder = () => (
     <Block className="mb-5 h-[88px] w-3/4" />
     <Block className="h-[166px] rounded-[18px]!" />
     <div className="mt-6 grid grid-cols-12 gap-3.5">
-      {["col-span-8", "col-span-4", "col-span-7", "col-span-5"].map((width) => <Block key={width} className={`h-80 rounded-[18px]! ${width}`} />)}
+      {["col-span-8", "col-span-4", "col-span-7", "col-span-5"].map((width) => (
+        <Block key={width} className={`h-80 rounded-[18px]! ${width}`} />
+      ))}
     </div>
   </>
 );

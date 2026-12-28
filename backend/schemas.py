@@ -6,7 +6,7 @@ have no `| None`, so sending null for them is refused.
 
 import re
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, cast
 from urllib.parse import urlsplit
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
@@ -20,6 +20,10 @@ _EARLIEST_YEAR = 2000
 _EMAIL = re.compile(r"[^@\s,;<>]+@[^@\s.,;<>]+(\.[^@\s.,;<>]+)+")
 _HOST = re.compile(r"([\w-]+\.)+[^\W\d_][\w-]+")
 _OTHER_SCHEME = re.compile(r"[a-z][a-z0-9+.-]*:(?!\d)", re.IGNORECASE)
+
+
+# For a field that can be left out but never emptied. `sent` leaves it out, so this value is never used.
+_LEFT_OUT = cast(Any, None)
 
 
 def _blank_is_empty(value):
@@ -85,7 +89,7 @@ class Input(BaseModel):
 
 
 class OrganizationUpdate(Input):
-    name: RequiredName = None
+    name: RequiredName = _LEFT_OUT
     website: Website = None
     industry: ShortText = None
     notes: LongText = None
@@ -96,7 +100,7 @@ class OrganizationCreate(OrganizationUpdate):
 
 
 class ContactUpdate(Input):
-    name: RequiredName = None
+    name: RequiredName = _LEFT_OUT
     email: Email = None
     phone: ShortText = None
     job_title: ShortText = None
@@ -109,12 +113,12 @@ class ContactCreate(ContactUpdate):
 
 
 class DealUpdate(Input):
-    name: RequiredName = None
+    name: RequiredName = _LEFT_OUT
     organization_id: int | None = None
     contact_id: int | None = None
     stage: Stage = "New"
     value_cents: Cents | None = None
-    probability: Percent = None
+    probability: Percent = _LEFT_OUT
     close_date: PlainDate | None = None
     expected_close_date: PlainDate | None = None  # the date to restore on reopening; only for a closed deal
 
@@ -129,9 +133,9 @@ class DealMove(Input):
 
 
 class ActivityUpdate(Input):
-    type: LoggedType = None
-    description: Description = None
-    occurred_at: Moment = None
+    type: LoggedType = _LEFT_OUT
+    description: Description = _LEFT_OUT
+    occurred_at: Moment = _LEFT_OUT
     follow_up_date: PlainDate | None = None
     done: bool = False
 

@@ -7,19 +7,20 @@ import { useMessage } from "../../shared/messages";
 import { Block, Loaded } from "../../shared/states";
 import { STATUSES } from "./StatusLabel";
 
+/** What the fields show when the form opens. */
+const startValues = (contact: Contact | undefined) => ({
+  name: contact?.name ?? "",
+  job_title: contact?.job_title ?? "",
+  organization_id: String(contact?.organization_id ?? ""),
+  status: contact?.status ?? "Lead",
+  email: contact?.email ?? "",
+  phone: contact?.phone ?? "",
+});
+
 /** Adds a contact, or changes the one given. */
 export function ContactForm({ contact, onClose }: { contact?: Contact; onClose: () => void }) {
   const organizations = useOrganizations();
-  const form = useForm({
-    defaultValues: {
-      name: contact?.name ?? "",
-      job_title: contact?.job_title ?? "",
-      organization_id: String(contact?.organization_id ?? ""),
-      status: contact?.status ?? "Lead",
-      email: contact?.email ?? "",
-      phone: contact?.phone ?? "",
-    },
-  });
+  const form = useForm({ defaultValues: startValues(contact) });
   const { errors, dirtyFields } = form.formState;
   const save = useSave<Contact>();
   const showMessage = useMessage();
@@ -33,19 +34,40 @@ export function ContactForm({ contact, onClose }: { contact?: Contact; onClose: 
       onSave={async (values) => {
         const body = changedValues(values, dirtyFields);
         if (body.organization_id) body.organization_id = Number(body.organization_id);
-        const saved = await save.mutateAsync(contact ? { method: "PATCH", path: `/contacts/${contact.id}`, body } : { method: "POST", path: "/contacts", body });
+        const saved = await save.mutateAsync(
+          contact
+            ? { method: "PATCH", path: `/contacts/${contact.id}`, body }
+            : { method: "POST", path: "/contacts", body },
+        );
         showMessage(`${saved.name} ${contact ? "saved" : "added"}`);
         onClose();
       }}
     >
-      <Wide><TextField label="Name" required error={errors.name?.message} {...form.register("name", { validate: (value) => !!value.trim() || "Enter a name" })} /></Wide>
+      <Wide>
+        <TextField
+          label="Name"
+          required
+          error={errors.name?.message}
+          {...form.register("name", { validate: (value) => !!value.trim() || "Enter a name" })}
+        />
+      </Wide>
       <TextField label="Job title" error={errors.job_title?.message} {...form.register("job_title")} />
       <SelectField label="Status" error={errors.status?.message} {...form.register("status")}>
-        {STATUSES.map((status) => <option key={status}>{status}</option>)}
+        {STATUSES.map((status) => (
+          <option key={status}>{status}</option>
+        ))}
       </SelectField>
       <Wide>
         <Loaded query={organizations} placeholder={<Block className="h-[66px]" />}>
-          {(all) => <SelectField label="Organization" error={errors.organization_id?.message} {...form.register("organization_id")}><RecordOptions records={all} /></SelectField>}
+          {(all) => (
+            <SelectField
+              label="Organization"
+              error={errors.organization_id?.message}
+              {...form.register("organization_id")}
+            >
+              <RecordOptions records={all} />
+            </SelectField>
+          )}
         </Loaded>
       </Wide>
       <TextField label="Email" type="email" error={errors.email?.message} {...form.register("email")} />

@@ -12,13 +12,35 @@ import { StatusLabel, STATUSES } from "./StatusLabel";
 const make = column<Contact>();
 
 const columns = [
-  make("Name", (row) => row.name, { width: "16%", show: (row) => <RecordLink to={`/contacts/${row.id}`} name={row.name} /> }),
+  make("Name", (row) => row.name, {
+    width: "16%",
+    show: (row) => <RecordLink to={`/contacts/${row.id}`} name={row.name} />,
+  }),
   make("Job title", (row) => row.job_title, { width: "16.5%", show: (row) => row.job_title ?? <Dash /> }),
-  make("Organization", (row) => row.organization_name, { width: "17%", show: (row) => <RecordLink to={`/organizations/${row.organization_id}`} name={row.organization_name} /> }),
-  make("Email", (row) => row.email, { width: "23.5%", show: (row) => (row.email ? <a href={`mailto:${row.email}`} title={row.email} className="text-sm text-link hover:underline">{row.email}</a> : <Dash />) }),
-  make("Phone", (row) => row.phone, { width: "15%", show: (row) => (row.phone ? <span className="num text-[13px]">{row.phone}</span> : <Dash />) }),
+  make("Organization", (row) => row.organization_name, {
+    width: "17%",
+    show: (row) => <RecordLink to={`/organizations/${row.organization_id}`} name={row.organization_name} />,
+  }),
+  make("Email", (row) => row.email, {
+    width: "23.5%",
+    show: (row) =>
+      row.email ? (
+        <a href={`mailto:${row.email}`} title={row.email} className="text-sm text-link hover:underline">
+          {row.email}
+        </a>
+      ) : (
+        <Dash />
+      ),
+  }),
+  make("Phone", (row) => row.phone, {
+    width: "15%",
+    show: (row) => (row.phone ? <span className="num text-[13px]">{row.phone}</span> : <Dash />),
+  }),
   // Lead, Qualified, Customer: the order a contact goes through them
-  make("Status", (row) => STATUSES.indexOf(row.status), { width: "12%", show: (row) => <StatusLabel status={row.status} /> }),
+  make("Status", (row) => STATUSES.indexOf(row.status), {
+    width: "12%",
+    show: (row) => <StatusLabel status={row.status} />,
+  }),
 ];
 
 const FILTERS = ["All", ...STATUSES] as const;
@@ -28,7 +50,11 @@ export function ContactsPage() {
   const [status, setStatus] = useState<Status | "All">("All");
   const [editing, setEditing] = useState<Contact | "new">();
   const [deleting, setDeleting] = useState<Contact>();
-  const add = <Button look="primary" onClick={() => setEditing("new")}>Add contact</Button>;
+  const add = (
+    <Button look="primary" onClick={() => setEditing("new")}>
+      Add contact
+    </Button>
+  );
 
   return (
     <>
@@ -41,18 +67,32 @@ export function ContactsPage() {
         filter={
           <div role="group" aria-label="Status" className="flex gap-1 rounded-[9px] bg-field p-1">
             {FILTERS.map((name) => (
-              <button key={name} type="button" aria-pressed={status === name} onClick={() => setStatus(name)} className={`rounded-[7px] px-3 py-1.5 text-sm font-semibold ${status === name ? "bg-ink text-white" : "hover:bg-white/60"}`}>
+              <button
+                key={name}
+                type="button"
+                aria-pressed={status === name}
+                onClick={() => setStatus(name)}
+                className={`rounded-[7px] px-3 py-1.5 text-sm font-semibold ${status === name ? "bg-ink text-white" : "hover:bg-white/60"}`}
+              >
                 {name}
               </button>
             ))}
           </div>
         }
         keep={(row) => status === "All" || row.status === status}
-        empty={<EmptyState title="The people you deal with" text="Add a contact to log your calls, emails and notes with them. New contacts start as leads." action={add} />}
+        empty={
+          <EmptyState
+            title="The people you deal with"
+            text="Add a contact to log your calls, emails and notes with them. New contacts start as leads."
+            action={add}
+          />
+        }
         onEdit={setEditing}
         onDelete={setDeleting}
       />
-      {editing && <ContactForm contact={editing === "new" ? undefined : editing} onClose={() => setEditing(undefined)} />}
+      {editing && (
+        <ContactForm contact={editing === "new" ? undefined : editing} onClose={() => setEditing(undefined)} />
+      )}
       {deleting && <DeleteConfirmation kind="contact" {...deleting} onClose={() => setDeleting(undefined)} />}
     </>
   );

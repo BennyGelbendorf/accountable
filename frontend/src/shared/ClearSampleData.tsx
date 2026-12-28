@@ -12,7 +12,13 @@ export function ClearSampleData() {
   if (!data?.total) return null;
   return (
     <>
-      <button type="button" onClick={() => setAsking(true)} className="w-full rounded-[10px] p-2.5 text-left text-sm font-semibold hover:bg-ink/10">Clear sample data</button>
+      <button
+        type="button"
+        onClick={() => setAsking(true)}
+        className="w-full rounded-[10px] p-2.5 text-left text-sm font-semibold hover:bg-ink/10"
+      >
+        Clear sample data
+      </button>
       {asking && <Ask counts={data} onClose={() => setAsking(false)} />}
     </>
   );
@@ -42,7 +48,9 @@ function Ask({ counts, onClose }: { counts: SampleData; onClose: () => void }) {
     >
       <p>{`This removes the ${listOf(parts)} that came with Accountable, including any you have edited.`}</p>
       <p>Records you added are kept, without links to the ones removed.</p>
-      {counts.own_activities_lost > 0 && <p className="font-semibold text-alert">{`${plural(counts.own_activities_lost, "activity")} you logged on sample records will be deleted too.`}</p>}
+      {counts.own_activities_lost > 0 && (
+        <p className="font-semibold text-alert">{`${plural(counts.own_activities_lost, "activity")} you logged on sample records will be deleted too.`}</p>
+      )}
       <p className="text-soft">This can't be undone.</p>
     </Confirmation>
   );

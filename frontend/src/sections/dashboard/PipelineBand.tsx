@@ -14,9 +14,15 @@ export function PipelineBand({ pipeline }: { pipeline: Dashboard["pipeline"] }) 
         const { fill, light } = stageInfo(stage);
         const corners = index === 0 ? "rounded-l-[18px]" : index === pipeline.length - 1 ? "rounded-r-[18px]" : "";
         return (
-          <Tip key={stage} text={`${stage}: ${usd(value_cents)} in ${plural(count, "deal")}, ${usd(expected_cents)} expected`}>
+          <Tip
+            key={stage}
+            text={`${stage}: ${usd(value_cents)} in ${plural(count, "deal")}, ${usd(expected_cents)} expected`}
+          >
             <Link to="/pipeline" className="min-w-[178px] rounded-[18px]" style={{ flex: `${shares[index]} 0 0` }}>
-              <div className={`flex h-[118px] flex-col justify-between px-4 py-3.5 text-[19px] font-bold tracking-[-0.02em] ${corners} ${light ? "text-white" : ""}`} style={{ background: fill }}>
+              <div
+                className={`flex h-[118px] flex-col justify-between px-4 py-3.5 text-[19px] font-bold tracking-[-0.02em] ${corners} ${light ? "text-white" : ""}`}
+                style={{ background: fill }}
+              >
                 <span>{stage}</span>
                 <span className="num text-[23px] tracking-[-0.05em]">{usd(value_cents)}</span>
               </div>

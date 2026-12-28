@@ -5,13 +5,29 @@ import { ContactsPage } from "../sections/contacts/ContactsPage";
 import { DealsPage } from "../sections/deals/DealsPage";
 import { fakeBackend, makeContact, makeDeal, show } from "../test-tools";
 
-const names = () => screen.getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("link")[0]!.textContent);
+const names = () =>
+  screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => within(row).getAllByRole("link")[0]!.textContent);
 
 async function showDeals() {
   fakeBackend({
     "GET /deals": [
-      makeDeal({ name: "Banners", stage: "Won", value_cents: 900, close_date: "2026-02-01", organization_name: "Copper Kettle" }),
-      makeDeal({ name: "awnings", stage: "Qualified", value_cents: null, close_date: null, contact_name: "Priya Nair" }),
+      makeDeal({
+        name: "Banners",
+        stage: "Won",
+        value_cents: 900,
+        close_date: "2026-02-01",
+        organization_name: "Copper Kettle",
+      }),
+      makeDeal({
+        name: "awnings",
+        stage: "Qualified",
+        value_cents: null,
+        close_date: null,
+        contact_name: "Priya Nair",
+      }),
       makeDeal({ name: "Chairs", stage: "New", value_cents: 10_000, close_date: "2025-12-31" }),
     ],
   });
@@ -29,9 +45,18 @@ test("starts sorted by name, whatever the case", async () => {
 test("sorts by meaning, with empty values last both ways", async () => {
   const user = await showDeals();
   const expected = {
-    Stage: [["Chairs", "awnings", "Banners"], ["Banners", "awnings", "Chairs"]],
-    Value: [["Banners", "Chairs", "awnings"], ["Chairs", "Banners", "awnings"]],
-    "Close date": [["Chairs", "Banners", "awnings"], ["Banners", "Chairs", "awnings"]],
+    Stage: [
+      ["Chairs", "awnings", "Banners"],
+      ["Banners", "awnings", "Chairs"],
+    ],
+    Value: [
+      ["Banners", "Chairs", "awnings"],
+      ["Chairs", "Banners", "awnings"],
+    ],
+    "Close date": [
+      ["Chairs", "Banners", "awnings"],
+      ["Banners", "Chairs", "awnings"],
+    ],
   };
   for (const [heading, [up, down]] of Object.entries(expected)) {
     await user.click(screen.getByRole("button", { name: heading }));
@@ -44,7 +69,11 @@ test("sorts by meaning, with empty values last both ways", async () => {
 test("search ignores case and finds linked names", async () => {
   const user = await showDeals();
   const search = screen.getByRole("searchbox");
-  for (const [typed, found] of [["CHAIR", "Chairs"], ["copper", "Banners"], ["nair priya", "awnings"]] as const) {
+  for (const [typed, found] of [
+    ["CHAIR", "Chairs"],
+    ["copper", "Banners"],
+    ["nair priya", "awnings"],
+  ] as const) {
     await user.clear(search);
     await user.type(search, typed);
     expect(names()).toEqual([found]);

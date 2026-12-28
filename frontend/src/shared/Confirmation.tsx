@@ -6,7 +6,14 @@ import { DIALOG, OVERLAY } from "./FormDialog";
 import { useReturnFocus } from "./useReturnFocus";
 
 /** Asks before removing something, which can't be undone. */
-export function Confirmation({ title, action, ready = true, onConfirm, onClose, children }: {
+export function Confirmation({
+  title,
+  action,
+  ready = true,
+  onConfirm,
+  onClose,
+  children,
+}: {
   title: string;
   action: string;
   ready?: boolean;
@@ -40,10 +47,18 @@ export function Confirmation({ title, action, ready = true, onConfirm, onClose, 
           <AlertDialog.Description asChild>
             <div className="mt-3 grid min-h-[44px] gap-2">{children}</div>
           </AlertDialog.Description>
-          {problem && <p role="alert" className="mt-3 font-semibold text-alert">{problem}</p>}
+          {problem && (
+            <p role="alert" className="mt-3 font-semibold text-alert">
+              {problem}
+            </p>
+          )}
           <div className="mt-6 flex justify-end gap-2.5">
-            <AlertDialog.Cancel asChild><Button disabled={working}>Cancel</Button></AlertDialog.Cancel>
-            <Button look="danger" disabled={!ready || working} onClick={() => void confirm()}>{action}</Button>
+            <AlertDialog.Cancel asChild>
+              <Button disabled={working}>Cancel</Button>
+            </AlertDialog.Cancel>
+            <Button look="danger" disabled={!ready || working} onClick={() => void confirm()}>
+              {action}
+            </Button>
           </div>
         </AlertDialog.Content>
       </AlertDialog.Portal>

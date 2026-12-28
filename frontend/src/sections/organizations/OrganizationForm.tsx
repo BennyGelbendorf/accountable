@@ -27,15 +27,33 @@ export function OrganizationForm({ organization, onClose }: { organization?: Org
       onClose={onClose}
       onSave={async (values) => {
         const body = changedValues(values, dirtyFields);
-        const saved = await save.mutateAsync(organization ? { method: "PATCH", path: `/organizations/${organization.id}`, body } : { method: "POST", path: "/organizations", body });
+        const saved = await save.mutateAsync(
+          organization
+            ? { method: "PATCH", path: `/organizations/${organization.id}`, body }
+            : { method: "POST", path: "/organizations", body },
+        );
         showMessage(`${saved.name} ${organization ? "saved" : "added"}`);
         onClose();
       }}
     >
-      <Wide><TextField label="Name" required error={errors.name?.message} {...form.register("name", { validate: needed })} /></Wide>
+      <Wide>
+        <TextField
+          label="Name"
+          required
+          error={errors.name?.message}
+          {...form.register("name", { validate: needed })}
+        />
+      </Wide>
       <TextField label="Industry" error={errors.industry?.message} {...form.register("industry")} />
-      <TextField label="Website" placeholder="example.com" error={errors.website?.message} {...form.register("website")} />
-      <Wide><TextArea label="Notes" error={errors.notes?.message} {...form.register("notes")} /></Wide>
+      <TextField
+        label="Website"
+        placeholder="example.com"
+        error={errors.website?.message}
+        {...form.register("website")}
+      />
+      <Wide>
+        <TextArea label="Notes" error={errors.notes?.message} {...form.register("notes")} />
+      </Wide>
     </FormDialog>
   );
 }

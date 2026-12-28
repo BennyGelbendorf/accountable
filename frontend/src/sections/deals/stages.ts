@@ -33,9 +33,15 @@ export type FollowsStage = { probability: number; close_date: string | null; exp
 export function changeStage(before: Stage, after: Stage, values: FollowsStage, today = isoDate()): FollowsStage {
   if (before === after) return values;
   const { probability, open } = stageInfo(after);
-  if (!open) return { probability, close_date: today, expected_close_date: isOpen(before) ? values.close_date : values.expected_close_date };
+  if (!open)
+    return {
+      probability,
+      close_date: today,
+      expected_close_date: isOpen(before) ? values.close_date : values.expected_close_date,
+    };
   if (isOpen(before)) return { ...values, probability };
   return { probability, close_date: values.expected_close_date, expected_close_date: null };
 }
 
-export const isLate = (deal: Pick<Deal, "stage" | "close_date">, today = isoDate()) => isOpen(deal.stage) && deal.close_date !== null && deal.close_date < today;
+export const isLate = (deal: Pick<Deal, "stage" | "close_date">, today = isoDate()) =>
+  isOpen(deal.stage) && deal.close_date !== null && deal.close_date < today;

@@ -3,7 +3,7 @@
 import os
 import sqlite3
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from functools import lru_cache
@@ -148,13 +148,13 @@ _one_write_at_a_time = threading.Lock()
 
 
 @contextmanager
-def read() -> Iterator[Connection]:
+def read() -> Generator[Connection]:
     with _engine(path()).connect() as connection:
         yield connection
 
 
 @contextmanager
-def write() -> Iterator[Connection]:
+def write() -> Generator[Connection]:
     """One transaction: everything inside is saved, or nothing if it fails."""
     with _one_write_at_a_time, _engine(path()).begin() as connection:
         yield connection
@@ -169,7 +169,9 @@ def prepare() -> None:
         if version is None:
             set_meta(connection, "schema_version", SCHEMA_VERSION)
         elif version != SCHEMA_VERSION:
-            raise RuntimeError(f"{path()} was made by a different version of Accountable (tables {version}, expected {SCHEMA_VERSION}).")
+            raise RuntimeError(
+                f"{path()} was made by a different version of Accountable (tables {version}, expected {SCHEMA_VERSION})."
+            )
 
 
 def get_meta(connection: Connection, key: str) -> str | None:

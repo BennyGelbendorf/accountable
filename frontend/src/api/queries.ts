@@ -1,6 +1,16 @@
 import { focusManager, QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, request, type Method } from "./client";
-import type { Activity, Contact, ContactPage, Dashboard, Deal, DeleteImpact, Organization, OrganizationPage, SampleData } from "./types";
+import type {
+  Activity,
+  Contact,
+  ContactPage,
+  Dashboard,
+  Deal,
+  DeleteImpact,
+  Organization,
+  OrganizationPage,
+  SampleData,
+} from "./types";
 
 // By default TanStack Query notices only a tab being hidden and shown. The owner may
 // have two windows side by side, so moving between those counts too.
@@ -20,7 +30,8 @@ export function createQueryClient() {
       queries: {
         // Everything is on this computer, so carry on when the internet is off.
         networkMode: "always",
-        retry: (failures, error) => failures < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
+        retry: (failures, error) =>
+          failures < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
         retryDelay: 300,
       },
       mutations: { networkMode: "always" },
@@ -44,7 +55,12 @@ export const useSampleData = () => useGet<SampleData>("/sample-data");
 
 /** Asked for each time a confirmation opens, never remembered. */
 export const useDeleteImpact = (path: string, enabled: boolean) =>
-  useQuery({ queryKey: ["delete-impact", path], queryFn: () => request<DeleteImpact>("GET", `${path}/delete-impact`), enabled, gcTime: 0 });
+  useQuery({
+    queryKey: ["delete-impact", path],
+    queryFn: () => request<DeleteImpact>("GET", `${path}/delete-impact`),
+    enabled,
+    gcTime: 0,
+  });
 
 type Change = { method: Exclude<Method, "GET">; path: string; body?: unknown };
 
@@ -57,7 +73,9 @@ export function useSave<T = unknown>() {
       const [kind, id] = keyOf(path);
       // A deleted record may still be on screen for a moment. Asking for it again would fail.
       const isGone = (key: readonly unknown[]) => method === "DELETE" && key[0] === kind && key[1] === id;
-      void client.invalidateQueries({ predicate: (query) => query.queryKey[0] !== "delete-impact" && !isGone(query.queryKey) });
+      void client.invalidateQueries({
+        predicate: (query) => query.queryKey[0] !== "delete-impact" && !isGone(query.queryKey),
+      });
       void client.invalidateQueries({ predicate: (query) => isGone(query.queryKey), refetchType: "none" });
     },
   });

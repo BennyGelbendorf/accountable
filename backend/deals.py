@@ -4,7 +4,7 @@ from sqlalchemy import Connection, case, func, insert, select, update
 from backend import clock, database, rules, schemas
 from backend.activities import timeline
 from backend.database import activities, contacts, deals, organizations
-from backend.records import check_link, get_or_404
+from backend.records import add, check_link, get_or_404
 
 router = APIRouter(prefix="/api/deals", tags=["deals"])
 
@@ -21,7 +21,10 @@ def list_deals(connection: Connection, *where) -> list[dict]:
         .where(*where)
         .order_by(_stage_order, deals.c.position)
     )
-    return [{**row, "is_late": rules.is_late(row["stage"], row["close_date"], today)} for row in connection.execute(query).mappings()]
+    return [
+        {**row, "is_late": rules.is_late(row["stage"], row["close_date"], today)}
+        for row in connection.execute(query).mappings()
+    ]
 
 
 def _read(connection: Connection, deal_id: int) -> dict:
@@ -33,12 +36,16 @@ def _read(connection: Connection, deal_id: int) -> dict:
 
 
 def _column(connection: Connection, stage: str) -> list[int]:
-    return list(connection.scalars(select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id)))
+    return list(
+        connection.scalars(select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id))
+    )
 
 
 def _number(connection: Connection, deal_ids: list[int]) -> None:
     for position, deal_id in enumerate(deal_ids):
-        connection.execute(update(deals).where(deals.c.id == deal_id, deals.c.position != position).values(position=position))
+        connection.execute(
+            update(deals).where(deals.c.id == deal_id, deals.c.position != position).values(position=position)
+        )
 
 
 def close_gaps(connection: Connection, stage: str) -> None:
@@ -60,10 +67,14 @@ def _place_at_top(connection: Connection, deal_id: int, stage: str) -> None:
 # Changes
 
 
-def _fill_organization(connection: Connection, contact_id: int | None, organization_id: int | None, values: dict) -> None:
+def _fill_organization(
+    connection: Connection, contact_id: int | None, organization_id: int | None, values: dict
+) -> None:
     """Choosing a main contact fills in the organization if it is empty, unless it was set to none in the same change."""
     if contact_id is not None and organization_id is None and "organization_id" not in values:
-        values["organization_id"] = connection.scalar(select(contacts.c.organization_id).where(contacts.c.id == contact_id))
+        values["organization_id"] = connection.scalar(
+            select(contacts.c.organization_id).where(contacts.c.id == contact_id)
+        )
 
 
 def _save(connection: Connection, deal: dict, changes: dict) -> None:
@@ -112,7 +123,7 @@ def create(body: schemas.DealCreate):
         check_link(connection, contacts, "contact_id", values)
         _fill_organization(connection, values.get("contact_id"), values.get("organization_id"), values)
         end = connection.scalar(select(func.count()).where(deals.c.stage == values["stage"]))
-        new_id = connection.execute(insert(deals).values({**values, "position": end})).inserted_primary_key.id
+        new_id = add(connection, deals, {**values, "position": end})
         _place_at_top(connection, new_id, values["stage"])
         return _read(connection, new_id)
 
@@ -125,7 +136,9 @@ def change(deal_id: int, body: schemas.DealUpdate):
         check_link(connection, organizations, "organization_id", changes)
         check_link(connection, contacts, "contact_id", changes)
         if changes.get("contact_id", deal["contact_id"]) != deal["contact_id"]:
-            _fill_organization(connection, changes["contact_id"], changes.get("organization_id", deal["organization_id"]), changes)
+            _fill_organization(
+                connection, changes["contact_id"], changes.get("organization_id", deal["organization_id"]), changes
+            )
         _save(connection, deal, changes)
         stage = changes.get("stage", deal["stage"])
         if stage != deal["stage"]:

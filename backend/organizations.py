@@ -1,18 +1,20 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, Select, case, func, insert, select, update
+from sqlalchemy import Connection, Select, case, func, select, update
 
 from backend import database, schemas
 from backend.contacts import list_contacts
 from backend.database import contacts, deals, organizations
 from backend.deals import list_deals
-from backend.records import get_or_404
+from backend.records import add, get_or_404
 from backend.rules import OPEN_STAGES
 
 router = APIRouter(prefix="/api/organizations", tags=["organizations"])
 
 
 def _query() -> Select:
-    people = select(contacts.c.organization_id, func.count().label("number")).group_by(contacts.c.organization_id).subquery()
+    people = (
+        select(contacts.c.organization_id, func.count().label("number")).group_by(contacts.c.organization_id).subquery()
+    )
     is_open = deals.c.stage.in_(OPEN_STAGES)
     open_deals = (
         select(
@@ -61,7 +63,7 @@ def read_one(organization_id: int):
 @router.post("", response_model=schemas.OrganizationPage, status_code=201)
 def create(body: schemas.OrganizationCreate):
     with database.write() as connection:
-        new_id = connection.execute(insert(organizations).values(body.sent())).inserted_primary_key.id
+        new_id = add(connection, organizations, body.sent())
         return _page(connection, new_id)
 
 

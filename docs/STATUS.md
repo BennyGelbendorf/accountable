@@ -33,6 +33,7 @@ The sample data's dates are set on the day it is created, so after a few weeks m
 
 The commands are in `AGENTS.md`. The backend doesn't reload by itself: restart `npm run dev` after changing it.
 
+- The first `npm run check` downloads gitleaks from GitHub into `.cache/`, and checks its checksum. After that it works offline.
 - The tests use their own databases and ports, so they can run while the app is open. The end-to-end tests need Google Chrome.
 - `E2E_SLOT=1` (or 2, 3) gives an end-to-end run its own ports and files, so several can run at once, each with some of the test files.
 - `E2E_TRACE=1` records a trace of each end-to-end test that fails.
@@ -46,6 +47,7 @@ Run again on 2026-12-28, after the fixes below: types, 90 frontend, 120 backend 
 
 | Check | Result |
 |---|---|
+| `npm run check` | Added on 2026-12-28, and passes in about 4 minutes: formatting, linting, types and secrets, then 126 frontend, 120 backend and 35 end-to-end tests. Unit tests cover 88% or more of the frontend by every measure, and 99% of the backend |
 | `npm test` | Passes in about 2 minutes: types, 83 frontend, 115 backend and 28 end-to-end tests, including the speed check |
 | `npm run test:speed` | With 500 of each record, every screen is ready in under 0.5 seconds. Typing 8 letters in the search takes 0.4 seconds |
 | A fresh copy of the project | Starts with the one command in 25 seconds, including downloads. Later starts take 2 to 4 seconds |

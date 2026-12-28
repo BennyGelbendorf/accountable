@@ -34,7 +34,13 @@ test("add, find, sort, edit and delete deals", async ({ page, backend }) => {
   await page.getByRole("button", { name: "Delete deal" }).click();
   await expect(row(page, "Tea tins")).toHaveCount(0);
 
-  for (const again of [() => page.reload(), async () => { await backend.restart(); await page.reload(); }]) {
+  for (const again of [
+    () => page.reload(),
+    async () => {
+      await backend.restart();
+      await page.reload();
+    },
+  ]) {
     await again();
     await expect(row(page, "Packaging redesign")).toContainText("Negotiation");
     await expect(row(page, "Teapot order")).toContainText("Fenwick Tea");

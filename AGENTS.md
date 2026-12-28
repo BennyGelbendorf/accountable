@@ -16,6 +16,9 @@ Update `docs/STATUS.md` when you finish a piece of work
 ## Commands
 
 - `npm run dev`: start the app
-- `npm test`: type checks, then every unit and end-to-end test. It fails if any of them fails. Run it before calling a piece of work finished. One kind at a time: `npm run test:types`, `test:frontend`, `test:backend`, `test:e2e`
+- `npm run check`: formatting, linting, types, a search for secrets, then `npm test`. It fails if any of them fails. Run it before calling a piece of work finished. Fix what it finds, and ask before changing or switching off a rule
+- `npm run check:quick`: the same without the end-to-end tests
+- `npm run format`: fix the formatting
+- `npm test`: type checks, then every unit and end-to-end test. Unit tests must cover at least 80% of the code. One kind at a time: `npm run test:types`, `test:frontend`, `test:backend`, `test:e2e`
 - `npm run test:speed`: only the speed check with 500 of each record. It is also part of `npm test`, and a busy computer can fail it unfairly
 - `npm run seed`: erase everything and put the sample data back

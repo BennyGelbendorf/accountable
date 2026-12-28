@@ -28,14 +28,33 @@ def test_bad_emails_are_refused(api, email):
     assert "email" in api.error_for("POST", "/contacts", {"name": "Ann", "email": email})
 
 
-@pytest.mark.parametrize("website", ["javascript:alert(1)", "JavaScript://x.com/%0aalert(1)", "ftp://x.com", "mailto:a@b.com", "data:text/html,x", "nope", "two words.com", "http://", "https://a.com:99999"])
+@pytest.mark.parametrize(
+    "website",
+    [
+        "javascript:alert(1)",
+        "JavaScript://x.com/%0aalert(1)",
+        "ftp://x.com",
+        "mailto:a@b.com",
+        "data:text/html,x",
+        "nope",
+        "two words.com",
+        "http://",
+        "https://a.com:99999",
+    ],
+)
 def test_bad_websites_are_refused(api, website):
     assert "website" in api.error_for("POST", "/organizations", {"name": "Acme", "website": website})
 
 
 @pytest.mark.parametrize(
     ("typed", "saved"),
-    [("example.com", "https://example.com"), ("http://example.com/a?b=1", "http://example.com/a?b=1"), (" HTTPS://x.co.uk ", "HTTPS://x.co.uk"), ("example.com:8080", "https://example.com:8080"), ("  ", None)],
+    [
+        ("example.com", "https://example.com"),
+        ("http://example.com/a?b=1", "http://example.com/a?b=1"),
+        (" HTTPS://x.co.uk ", "HTTPS://x.co.uk"),
+        ("example.com:8080", "https://example.com:8080"),
+        ("  ", None),
+    ],
 )
 def test_good_websites(api, typed, saved):
     assert api.organization(website=typed)["website"] == saved
@@ -55,7 +74,9 @@ def test_numbers_out_of_range_are_refused(api):
 
 def test_the_largest_value_is_given_in_dollars(api):
     assert api.deal(value_cents=10**13)["value_cents"] == 10**13
-    assert api.error_for("POST", "/deals", {"name": "D", "value_cents": 10**13 + 1}) == {"value_cents": "Enter $100,000,000,000 or less"}
+    assert api.error_for("POST", "/deals", {"name": "D", "value_cents": 10**13 + 1}) == {
+        "value_cents": "Enter $100,000,000,000 or less"
+    }
 
 
 def test_money_is_exact_to_the_cent(api):
@@ -75,7 +96,10 @@ def test_main_contact_fills_an_empty_organization_only(api):
     assert api.patch(f"/deals/{chosen['id']}", {"contact_id": ann["id"]})["organization_name"] == "Other"
     # None chosen together with the contact is kept.
     assert api.deal(contact_id=ann["id"], organization_id=None)["organization_name"] is None
-    assert api.patch(f"/deals/{api.deal()['id']}", {"contact_id": ann["id"], "organization_id": None})["organization_name"] is None
+    assert (
+        api.patch(f"/deals/{api.deal()['id']}", {"contact_id": ann["id"], "organization_id": None})["organization_name"]
+        is None
+    )
     # The two aren't forced to match, so it can be emptied again.
     assert api.patch(f"/deals/{empty['id']}", {"organization_id": None})["organization_name"] is None
 
@@ -100,7 +124,9 @@ def test_done_goes_with_a_follow_up_date(api):
     cleared = api.patch(path, {"follow_up_date": None})
     assert (cleared["done"], cleared["follow_up_date"]) == (False, None)
     assert "done" in api.error_for("PATCH", path, {"done": True})
-    assert "done" in api.error_for("POST", "/activities", {"type": "note", "description": "x", "contact_id": ann["id"], "done": True})
+    assert "done" in api.error_for(
+        "POST", "/activities", {"type": "note", "description": "x", "contact_id": ann["id"], "done": True}
+    )
 
 
 def test_a_done_follow_up_with_a_new_date_is_to_do_again(api):
@@ -116,20 +142,37 @@ def test_a_year_typed_with_two_digits_is_refused(api):
     ann = api.contact()
     assert api.error_for("POST", "/deals", {"name": "D", "close_date": "0026-12-27"}) == {"close_date": message}
     logged = {"type": "note", "description": "x", "contact_id": ann["id"]}
-    assert api.error_for("POST", "/activities", {**logged, "follow_up_date": "0027-12-30"}) == {"follow_up_date": message}
-    assert api.error_for("POST", "/activities", {**logged, "occurred_at": "0026-12-27T10:00:00Z"}) == {"occurred_at": message}
+    assert api.error_for("POST", "/activities", {**logged, "follow_up_date": "0027-12-30"}) == {
+        "follow_up_date": message
+    }
+    assert api.error_for("POST", "/activities", {**logged, "occurred_at": "0026-12-27T10:00:00Z"}) == {
+        "occurred_at": message
+    }
     assert api.deal(close_date="2000-01-01")["close_date"] == "2000-01-01"
 
 
 def test_numbers_too_large_for_the_database_are_missing_records(api):
     huge = 10**20
-    for path in (f"/organizations/{huge}", f"/contacts/{huge}", f"/deals/{huge}", f"/deals/{huge}/timeline", f"/deals/-{huge}"):
+    for path in (
+        f"/organizations/{huge}",
+        f"/contacts/{huge}",
+        f"/deals/{huge}",
+        f"/deals/{huge}/timeline",
+        f"/deals/-{huge}",
+    ):
         assert "no longer exists" in api.get(path, 404)["message"]
     assert "contact_id" in api.error_for("POST", "/deals", {"name": "D", "contact_id": huge})
 
 
 def test_missing_records_give_404(api):
-    for path in ("/organizations/9", "/contacts/9", "/deals/9", "/contacts/9/timeline", "/deals/9/timeline", "/deals/9/delete-impact"):
+    for path in (
+        "/organizations/9",
+        "/contacts/9",
+        "/deals/9",
+        "/contacts/9/timeline",
+        "/deals/9/timeline",
+        "/deals/9/delete-impact",
+    ):
         assert "no longer exists" in api.get(path, 404)["message"]
     for path in ("/organizations/9", "/contacts/9", "/deals/9", "/activities/9"):
         api.patch(path, {}, 404)
@@ -137,8 +180,12 @@ def test_missing_records_give_404(api):
 
 
 def test_links_to_missing_records_name_the_field(api):
-    assert api.error_for("POST", "/contacts", {"name": "A", "organization_id": 9}) == {"organization_id": "This organization no longer exists"}
-    assert api.error_for("POST", "/deals", {"name": "A", "contact_id": 9}) == {"contact_id": "This contact no longer exists"}
+    assert api.error_for("POST", "/contacts", {"name": "A", "organization_id": 9}) == {
+        "organization_id": "This organization no longer exists"
+    }
+    assert api.error_for("POST", "/deals", {"name": "A", "contact_id": 9}) == {
+        "contact_id": "This contact no longer exists"
+    }
 
 
 def test_unknown_fields_are_refused(api):
@@ -151,7 +198,10 @@ def test_the_organizations_list_counts_open_deals_only(api):
     api.contact("Bob", organization_id=acme["id"])
     for stage, cents in (("New", 100), ("Proposal", 250), ("New", None), ("Won", 1000), ("Lost", 2000)):
         api.deal(stage=stage, value_cents=cents, organization_id=acme["id"])
-    listed = {row["name"]: (row["contact_count"], row["open_deal_count"], row["open_value_cents"]) for row in api.get("/organizations")}
+    listed = {
+        row["name"]: (row["contact_count"], row["open_deal_count"], row["open_value_cents"])
+        for row in api.get("/organizations")
+    }
     assert listed == {"Acme": (2, 3, 350), "Quiet": (0, 0, 0)}
     page = api.get(f"/organizations/{acme['id']}")
     assert ([c["name"] for c in page["contacts"]], len(page["deals"])) == (["Ann", "Bob"], 5)

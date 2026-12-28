@@ -1,17 +1,20 @@
 """Activities, and the timelines made from them."""
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import Connection, func, insert, select, update
+from sqlalchemy import Connection, func, select, update
 
 from backend import clock, database, schemas
 from backend.database import activities, contacts, deals
-from backend.records import check_link, get_or_404
+from backend.records import add, check_link, get_or_404
 from backend.rules import FieldError
 
 router = APIRouter(prefix="/api/activities", tags=["activities"])
 
 
-def timeline(connection: Connection, *where, order_by=(activities.c.occurred_at.desc(), activities.c.id.desc()), limit: int | None = None) -> list[dict]:
+_NEWEST_FIRST = (activities.c.occurred_at.desc(), activities.c.id.desc())
+
+
+def timeline(connection: Connection, *where, order_by=_NEWEST_FIRST, limit: int | None = None) -> list[dict]:
     """Activities with the names of what they are linked to, newest first unless told otherwise."""
     query = (
         select(activities, deals.c.name.label("deal_name"), contacts.c.name.label("contact_name"))
@@ -50,7 +53,7 @@ def create(body: schemas.ActivityCreate):
     with database.write() as connection:
         check_link(connection, contacts, "contact_id", values)
         check_link(connection, deals, "deal_id", values)
-        new_id = connection.execute(insert(activities).values(values)).inserted_primary_key.id
+        new_id = add(connection, activities, values)
         return timeline(connection, activities.c.id == new_id)[0]
 
 

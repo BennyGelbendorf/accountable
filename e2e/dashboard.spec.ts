@@ -22,12 +22,22 @@ test("winning a deal changes every figure by the right amount", async ({ page })
   await expect(await lastTip(page, "Revenue won")).toContainText(`${thisMonth}: $41,900 won`);
   await expect(await lastTip(page, "Deals won")).toContainText(`${thisMonth}: 2 deals won`);
   const funnel = section(page, "Sales funnel, last 12 months").getByRole("listitem");
-  await expect(funnel).toHaveText(["New $1,003,400", "Qualified $914,500", "Proposal $764,900", "Negotiation $545,700", "Won $356,000"]);
+  await expect(funnel).toHaveText([
+    "New $1,003,400",
+    "Qualified $914,500",
+    "Proposal $764,900",
+    "Negotiation $545,700",
+    "Won $356,000",
+  ]);
   await funnel.nth(3).hover();
   await expect(page.getByRole("tooltip")).toHaveText("$545,700 reached Negotiation");
-  await section(page, "Open pipeline by stage").getByRole("link", { name: /Proposal/ }).hover();
+  await section(page, "Open pipeline by stage")
+    .getByRole("link", { name: /Proposal/ })
+    .hover();
   await page.mouse.move(700, 180, { steps: 3 }); // a hand never moves in one jump
-  await expect(page.getByRole("tooltip").filter({ hasText: "Proposal:" })).toHaveText("Proposal: $121,100 in 5 deals, $61,900 expected");
+  await expect(page.getByRole("tooltip").filter({ hasText: "Proposal:" })).toHaveText(
+    "Proposal: $121,100 in 5 deals, $61,900 expected",
+  );
 
   await page.getByRole("navigation").getByRole("link", { name: "Deals" }).click();
   await page.getByRole("button", { name: "Edit Support contract" }).click(); // $36,000 at Proposal, 50%
@@ -41,7 +51,13 @@ test("winning a deal changes every figure by the right amount", async ({ page })
   await expect(section(page, "Won this month")).toContainText("$77,900$48,000 more than last month");
   await expect(await lastTip(page, "Revenue won")).toContainText("$77,900 won");
   await expect(await lastTip(page, "Deals won")).toContainText("3 deals won");
-  await expect(funnel).toHaveText(["New $1,003,400", "Qualified $914,500", "Proposal $764,900", "Negotiation $581,700", "Won $392,000"]);
+  await expect(funnel).toHaveText([
+    "New $1,003,400",
+    "Qualified $914,500",
+    "Proposal $764,900",
+    "Negotiation $581,700",
+    "Won $392,000",
+  ]);
 });
 
 test("show all follow-ups and mark one done", async ({ page }) => {
@@ -54,7 +70,9 @@ test("show all follow-ups and mark one done", async ({ page }) => {
   await expect(followUps.getByRole("listitem")).toHaveCount(13);
   await expect(section(page, "Overdue follow-ups")).toContainText("3Oldest is 6 days overdue");
   // With the keyboard, the focus moves on to the next one
-  const [, first, second] = await followUps.getByRole("button", { name: /^Mark done/ }).evaluateAll((all) => all.map((button) => button.getAttribute("aria-label")!));
+  const [, first, second] = await followUps
+    .getByRole("button", { name: /^Mark done/ })
+    .evaluateAll((all) => all.map((button) => button.getAttribute("aria-label")!));
   await followUps.getByRole("button", { name: first, exact: true }).press("Enter");
   await expect(followUps.getByRole("listitem")).toHaveCount(12);
   await expect(followUps.getByRole("button", { name: second, exact: true })).toBeFocused();

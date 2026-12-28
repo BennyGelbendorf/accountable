@@ -7,10 +7,42 @@ import { DealsPage } from "../sections/deals/DealsPage";
 import { PipelinePage } from "../sections/pipeline/PipelinePage";
 import { emptyDashboard, fakeBackend, makeActivity, makeDeal, show } from "../test-tools";
 
-const SCREENS: { name: string; page: ReactNode; path: string; empty: unknown; full: unknown; says: RegExp; add: string }[] = [
-  { name: "table", page: <DealsPage />, path: "GET /deals", empty: [], full: [makeDeal({ name: "Desks" })], says: /The sales you are working on/, add: "Add deal" },
-  { name: "board", page: <PipelinePage />, path: "GET /deals", empty: [], full: [makeDeal({ name: "Desks" })], says: /Your deals, stage by stage/, add: "Add deal" },
-  { name: "dashboard", page: <DashboardPage />, path: "GET /dashboard", empty: emptyDashboard, full: { ...emptyDashboard, recent: [makeActivity({ description: "Desks" })] }, says: /No open deals/, add: "Add deal" },
+const SCREENS: {
+  name: string;
+  page: ReactNode;
+  path: string;
+  empty: unknown;
+  full: unknown;
+  says: RegExp;
+  add: string;
+}[] = [
+  {
+    name: "table",
+    page: <DealsPage />,
+    path: "GET /deals",
+    empty: [],
+    full: [makeDeal({ name: "Desks" })],
+    says: /The sales you are working on/,
+    add: "Add deal",
+  },
+  {
+    name: "board",
+    page: <PipelinePage />,
+    path: "GET /deals",
+    empty: [],
+    full: [makeDeal({ name: "Desks" })],
+    says: /Your deals, stage by stage/,
+    add: "Add deal",
+  },
+  {
+    name: "dashboard",
+    page: <DashboardPage />,
+    path: "GET /dashboard",
+    empty: emptyDashboard,
+    full: { ...emptyDashboard, recent: [makeActivity({ description: "Desks" })] },
+    says: /No open deals/,
+    add: "Add deal",
+  },
 ];
 
 describe.each(SCREENS)("$name", ({ page, path, empty, full, says, add }) => {

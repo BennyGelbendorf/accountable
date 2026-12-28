@@ -34,7 +34,10 @@ export function MessageProvider({ children }: { children: ReactNode }) {
             <Toast.Close className="ml-auto rounded text-sm font-normal underline outline-white!">Close</Toast.Close>
           </Toast.Root>
         ))}
-        <Toast.Viewport label="Messages ({hotkey})" className="fixed right-5 bottom-5 z-50 grid w-[360px] gap-2 outline-none" />
+        <Toast.Viewport
+          label="Messages ({hotkey})"
+          className="fixed right-5 bottom-5 z-50 grid w-[360px] gap-2 outline-none"
+        />
       </Toast.Provider>
     </Show>
   );

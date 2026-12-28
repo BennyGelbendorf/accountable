@@ -25,7 +25,17 @@ export function Navigation({ children }: { children?: ReactNode }) {
                 `flex items-center gap-2.5 rounded-[10px] p-2.5 font-semibold ${isActive ? "bg-ink text-white" : "hover:bg-ink/10"}`
               }
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
                 <path d={icon} />
               </svg>
               {name}

@@ -26,7 +26,8 @@ export function funnelShapes(stages: { value: number; label: string }[]): Funnel
     const top = widths[index]!;
     const bottom = widths[index + 1] ?? top;
     // The stage narrows downward, so what counts is the width at the foot of the text.
-    const fits = (foot: number) => ((top + (bottom - top) * foot) * NARROWEST) / 100 >= label.length * LETTER + SPACE_AROUND;
+    const fits = (foot: number) =>
+      ((top + (bottom - top) * foot) * NARROWEST) / 100 >= label.length * LETTER + SPACE_AROUND;
     return { top, bottom, label: fits(0.7) ? "middle" : fits(0.5) ? "top" : "beside" };
   });
 }

@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { emptyDashboard, fakeBackend, makeActivity, show } from "../../test-tools";
@@ -22,8 +22,11 @@ const stages = (values: number[], label = "Won $1") => values.map((value) => ({ 
 describe("the funnel", () => {
   test("narrows from each stage to the next", () => {
     expect(funnelShapes(stages([1000, 800, 600, 500, 400]))).toEqual([
-      { top: 100, bottom: 80, label: "middle" }, { top: 80, bottom: 60, label: "middle" }, { top: 60, bottom: 50, label: "middle" },
-      { top: 50, bottom: 40, label: "middle" }, { top: 40, bottom: 40, label: "middle" },
+      { top: 100, bottom: 80, label: "middle" },
+      { top: 80, bottom: 60, label: "middle" },
+      { top: 60, bottom: 50, label: "middle" },
+      { top: 50, bottom: 40, label: "middle" },
+      { top: 40, bottom: 40, label: "middle" },
     ]);
   });
   test("keeps a thin line for tiny values and zeros, with the label beside it", () => {
@@ -39,13 +42,19 @@ describe("the funnel", () => {
     expect(funnelShapes(stages([100, 100, 0], "Negotiation $9,999,999"))[1]!.label).toBe("top");
   });
   test("has no width to divide by when everything is zero", () => {
-    for (const shape of funnelShapes(stages([0, 0, 0, 0, 0]))) expect(shape).toEqual({ top: 1, bottom: 1, label: "beside" });
+    for (const shape of funnelShapes(stages([0, 0, 0, 0, 0])))
+      expect(shape).toEqual({ top: 1, bottom: 1, label: "beside" });
   });
 });
 
 test("follow-ups show the first 8, then all, and can be marked done", async () => {
-  const followUps = Array.from({ length: 11 }, (_, index) => makeActivity({ id: 100 + index, description: `Task ${index}`, follow_up_date: "2026-01-01" }));
-  const sent = fakeBackend({ "GET /dashboard": { ...emptyDashboard, follow_ups: followUps, overdue_count: 11 }, "PATCH /activities/100": followUps[0] });
+  const followUps = Array.from({ length: 11 }, (_, index) =>
+    makeActivity({ id: 100 + index, description: `Task ${index}`, follow_up_date: "2026-01-01" }),
+  );
+  const sent = fakeBackend({
+    "GET /dashboard": { ...emptyDashboard, follow_ups: followUps, overdue_count: 11 },
+    "PATCH /activities/100": followUps[0],
+  });
   show(<DashboardPage />);
   const panel = within(await screen.findByRole("region", { name: "Follow-ups" }));
   expect(panel.getAllByRole("listitem")).toHaveLength(8);
@@ -58,7 +67,43 @@ test("follow-ups show the first 8, then all, and can be marked done", async () =
 test("with no data, every panel says so", async () => {
   fakeBackend({ "GET /dashboard": emptyDashboard });
   show(<DashboardPage />);
-  for (const text of ["No open deals", "No revenue won in the last 12 months.", "No deals won in the last 12 months.", /Nothing to follow up/, /Nothing yet/, "Nothing has entered the pipeline yet.", "Nothing is overdue"]) {
+  for (const text of [
+    "No open deals",
+    "No revenue won in the last 12 months.",
+    "No deals won in the last 12 months.",
+    /Nothing to follow up/,
+    /Nothing yet/,
+    "Nothing has entered the pipeline yet.",
+    "Nothing is overdue",
+  ]) {
     expect(await screen.findByText(text)).toBeInTheDocument();
   }
+});
+
+test("with deals, the band and the funnel give each stage's figures", async () => {
+  const amounts = [400_000, 300_000, 200_000, 100_000, 50_000];
+  fakeBackend({
+    "GET /dashboard": {
+      ...emptyDashboard,
+      pipeline: emptyDashboard.pipeline.map((stage, index) => ({
+        ...stage,
+        count: index,
+        value_cents: amounts[index],
+        expected_cents: 10_000,
+      })),
+      funnel: emptyDashboard.funnel.map(({ stage }, index) => ({ stage, value_cents: amounts[index] })),
+    },
+  });
+  show(<DashboardPage />);
+  const band = within(await screen.findByRole("region", { name: "Open pipeline by stage" }));
+  expect(band.getAllByRole("link").map((link) => link.textContent)).toEqual([
+    "New$4,0000 deals$100 expected",
+    "Qualified$3,0001 deal$100 expected",
+    "Proposal$2,0002 deals$100 expected",
+    "Negotiation$1,0003 deals$100 expected",
+  ]);
+  const funnel = within(screen.getByRole("region", { name: "Sales funnel, last 12 months" }));
+  expect(funnel.getByText("$500 of the $4,000 that entered the pipeline has been won so far.")).toBeInTheDocument();
+  act(() => funnel.getByRole("button", { name: "Won $500" }).focus());
+  expect(await screen.findByRole("tooltip")).toHaveTextContent("$500 reached Won");
 });

@@ -1,3 +1,4 @@
+import type { Contact } from "../frontend/src/api/types";
 import { expect, test } from "./app";
 import { message, row, rowNames, search } from "./tools";
 
@@ -19,7 +20,10 @@ test("add, find, sort, edit and delete organizations", async ({ page, backend })
 
   await search(page, "CERAM");
   await expect.poll(() => rowNames(page)).toEqual(["Aardvark Tiles"]);
-  await expect(page.getByRole("link", { name: "aardvark.example" })).toHaveAttribute("href", "https://aardvark.example");
+  await expect(page.getByRole("link", { name: "aardvark.example" })).toHaveAttribute(
+    "href",
+    "https://aardvark.example",
+  );
   await search(page, "");
   await page.getByRole("button", { name: "Open value" }).click();
   await page.getByRole("button", { name: "Open value" }).click();
@@ -32,16 +36,24 @@ test("add, find, sort, edit and delete organizations", async ({ page, backend })
 
   await page.getByRole("button", { name: "Delete Greenfield Gyms" }).click();
   await expect(page.getByRole("alertdialog")).toContainText("Delete Greenfield Gyms?");
-  await expect(page.getByRole("alertdialog")).toContainText("Its 3 contacts and 4 deals will be kept, without an organization.");
+  await expect(page.getByRole("alertdialog")).toContainText(
+    "Its 3 contacts and 4 deals will be kept, without an organization.",
+  );
   await page.getByRole("button", { name: "Delete organization" }).click();
   await expect(row(page, "Greenfield Gyms")).toHaveCount(0);
 
-  for (const again of [() => page.reload(), async () => { await backend.restart(); await page.reload(); }]) {
+  for (const again of [
+    () => page.reload(),
+    async () => {
+      await backend.restart();
+      await page.reload();
+    },
+  ]) {
     await again();
     await expect(row(page, "Aardvark Stone")).toContainText("Ceramics");
     await expect(row(page, "Greenfield Gyms")).toHaveCount(0);
   }
-  const contacts = await backend.api("GET", "/contacts");
+  const contacts = await backend.api<Contact[]>("GET", "/contacts");
   expect(contacts).toHaveLength(60);
-  expect(contacts.find((contact: any) => contact.name === "Marcus Greene").organization_id).toBeNull();
+  expect(contacts.find((contact) => contact.name === "Marcus Greene")!.organization_id).toBeNull();
 });

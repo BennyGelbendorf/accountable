@@ -2,10 +2,18 @@ from collections import Counter
 from datetime import UTC, date, datetime, time
 
 import pytest
+from sqlalchemy.exc import IntegrityError
 
 from backend import database, rules, sample_data, seed
 
-DAYS = [date(2026, 12, 27), date(2026, 1, 1), date(2028, 2, 29), date(2026, 3, 31), date(2026, 12, 31), date(2026, 7, 2)]
+DAYS = [
+    date(2026, 12, 27),
+    date(2026, 1, 1),
+    date(2028, 2, 29),
+    date(2026, 3, 31),
+    date(2026, 12, 31),
+    date(2026, 7, 2),
+]
 
 
 @pytest.mark.parametrize("today", DAYS)
@@ -43,14 +51,26 @@ def test_coverage(today):
 def test_the_same_names_and_amounts_each_time():
     def fixed(today):
         organizations, contacts, deals, activities = sample_data.build(today, datetime.combine(today, time(12), UTC))
-        return organizations, contacts, [(d["name"], d["value_cents"], d["probability"]) for d in deals], [a["description"] for a in activities]
+        return (
+            organizations,
+            contacts,
+            [(d["name"], d["value_cents"], d["probability"]) for d in deals],
+            [a["description"] for a in activities],
+        )
 
     assert fixed(DAYS[0]) == fixed(DAYS[1]) == fixed(DAYS[2])
 
 
 def test_a_new_database_is_filled_once(start_app):
     api = start_app()
-    assert api.get("/sample-data") == {"organizations": 25, "contacts": 60, "deals": 70, "activities": 150, "total": 305, "own_activities_lost": 0}
+    assert api.get("/sample-data") == {
+        "organizations": 25,
+        "contacts": 60,
+        "deals": 70,
+        "activities": 150,
+        "total": 305,
+        "own_activities_lost": 0,
+    }
     assert start_app().get("/sample-data")["total"] == 305
     for contact in api.get("/contacts"):
         api.delete(f"/contacts/{contact['id']}")
@@ -71,7 +91,7 @@ def test_an_interrupted_fill_leaves_nothing(start_app, monkeypatch):
     with monkeypatch.context() as broken:
         real = sample_data.build
         broken.setattr(sample_data, "build", lambda *a: (*real(*a)[:3], [{"type": "nonsense"}]))
-        with pytest.raises(Exception):  # noqa: B017
+        with pytest.raises(IntegrityError):
             start_app()
     with database.read() as connection:
         assert database.get_meta(connection, "sample_data_loaded") is None

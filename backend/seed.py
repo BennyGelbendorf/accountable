@@ -9,9 +9,9 @@ from backend.database import activities, contacts, deals, organizations
 def count_own_records(connection: Connection) -> int:
     """Records the owner added. Entries the app wrote about a stage change don't count."""
     tables = (organizations, contacts, deals, activities)
-    total = sum(connection.scalar(select(func.count()).where(~table.c.is_sample)) for table in tables)
+    total = sum(connection.execute(select(func.count()).where(~table.c.is_sample)).scalar_one() for table in tables)
     written_by_app = select(func.count()).where(~activities.c.is_sample, activities.c.type == "stage_change")
-    return total - connection.scalar(written_by_app)
+    return total - connection.execute(written_by_app).scalar_one()
 
 
 def main() -> None:

@@ -9,7 +9,13 @@ export function useMarkDone() {
   const mark = ({ id }: Activity, done: boolean, onSaved?: () => void) =>
     mutate(
       { method: "PATCH", path: `/activities/${id}`, body: { done } },
-      { onSuccess: () => { showMessage(done ? "Follow-up done" : "Follow-up not done"); onSaved?.(); }, onError: (error) => showMessage(error.message, true) },
+      {
+        onSuccess: () => {
+          showMessage(done ? "Follow-up done" : "Follow-up not done");
+          onSaved?.();
+        },
+        onError: (error) => showMessage(error.message, true),
+      },
     );
   return { mark, isPending };
 }

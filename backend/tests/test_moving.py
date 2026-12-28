@@ -12,7 +12,9 @@ def board(api):
         for name in names:
             ids[name] = api.deal(name, stage=stage)["id"]
     api.ids = ids
-    api.move = lambda name, stage, before=None, status=None: api.post(f"/deals/{ids[name]}/move", {"stage": stage, "before_deal_id": before and ids[before]}, status)
+    api.move = lambda name, stage, before=None, status=None: api.post(
+        f"/deals/{ids[name]}/move", {"stage": stage, "before_deal_id": before and ids[before]}, status
+    )
     return api
 
 
@@ -28,7 +30,17 @@ def test_to_another_column(board, before, expected):
     assert board.column("New") == list("bcd")
 
 
-@pytest.mark.parametrize(("name", "before", "expected"), [("c", "a", "cabd"), ("a", "c", "bacd"), ("b", None, "acdb"), ("b", "c", "abcd"), ("b", "b", "abcd"), ("d", None, "abcd")])
+@pytest.mark.parametrize(
+    ("name", "before", "expected"),
+    [
+        ("c", "a", "cabd"),
+        ("a", "c", "bacd"),
+        ("b", None, "acdb"),
+        ("b", "c", "abcd"),
+        ("b", "b", "abcd"),
+        ("d", None, "abcd"),
+    ],
+)
 def test_within_a_column(board, name, before, expected):
     assert board.move(name, "New", before)["probability"] == 10
     assert board.column("New") == list(expected)
@@ -61,7 +73,10 @@ def test_a_stage_change_adds_one_entry(board):
     board.patch(f"/deals/{board.ids['a']}", {"stage": "Negotiation"})
     board.patch(f"/deals/{board.ids['a']}", {"stage": "Negotiation", "name": "a"})
     entries = board.get(f"/deals/{board.ids['a']}/timeline")
-    assert [(e["type"], e["description"]) for e in entries] == [("stage_change", "Moved from Proposal to Negotiation"), ("stage_change", "Moved from New to Proposal")]
+    assert [(e["type"], e["description"]) for e in entries] == [
+        ("stage_change", "Moved from Proposal to Negotiation"),
+        ("stage_change", "Moved from New to Proposal"),
+    ]
 
 
 def test_a_stage_change_in_a_form_goes_to_the_top(board):

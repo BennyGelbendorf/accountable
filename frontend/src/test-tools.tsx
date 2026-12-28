@@ -8,7 +8,7 @@ import type { Activity, Contact, Dashboard, Deal, Organization } from "./api/typ
 import { MessageProvider } from "./shared/messages";
 
 type Answer = { status?: number; body: unknown };
-export type Sent = { method: string; path: string; body: any };
+export type Sent = { method: string; path: string; body: unknown };
 
 /** Answers requests from a list such as `{ "GET /deals": [...] }`. Returns the changes that were sent. */
 export function fakeBackend(answers: Record<string, unknown | (() => Answer | Promise<Answer>)>) {
@@ -38,27 +38,78 @@ export function show(content: ReactNode, at = "/") {
 let lastId = 0;
 
 export const makeOrganization = (values: Partial<Organization> = {}): Organization => ({
-  id: ++lastId, name: "Acme", website: null, industry: null, notes: null, contact_count: 0, open_deal_count: 0, open_value_cents: 0, ...values,
+  id: ++lastId,
+  name: "Acme",
+  website: null,
+  industry: null,
+  notes: null,
+  contact_count: 0,
+  open_deal_count: 0,
+  open_value_cents: 0,
+  ...values,
 });
 
 export const makeContact = (values: Partial<Contact> = {}): Contact => ({
-  id: ++lastId, name: "Ann", email: null, phone: null, job_title: null, organization_id: null, organization_name: null, status: "Lead", ...values,
+  id: ++lastId,
+  name: "Ann",
+  email: null,
+  phone: null,
+  job_title: null,
+  organization_id: null,
+  organization_name: null,
+  status: "Lead",
+  ...values,
 });
 
 export const makeDeal = (values: Partial<Deal> = {}): Deal => ({
-  id: ++lastId, name: "Desks", organization_id: null, organization_name: null, contact_id: null, contact_name: null,
-  stage: "New", value_cents: null, probability: 10, close_date: null, expected_close_date: null, position: 0, is_late: false, ...values,
+  id: ++lastId,
+  name: "Desks",
+  organization_id: null,
+  organization_name: null,
+  contact_id: null,
+  contact_name: null,
+  stage: "New",
+  value_cents: null,
+  probability: 10,
+  close_date: null,
+  expected_close_date: null,
+  position: 0,
+  is_late: false,
+  ...values,
 });
 
 export const makeActivity = (values: Partial<Activity> = {}): Activity => ({
-  id: ++lastId, type: "note", description: "Spoke", occurred_at: "2026-05-01T10:00:00Z", follow_up_date: null, done: false,
-  contact_id: 1, deal_id: null, deal_name: null, contact_name: "Ann", ...values,
+  id: ++lastId,
+  type: "note",
+  description: "Spoke",
+  occurred_at: "2026-05-01T10:00:00Z",
+  follow_up_date: null,
+  done: false,
+  contact_id: 1,
+  deal_id: null,
+  deal_name: null,
+  contact_name: "Ann",
+  ...values,
 });
 
 export const emptyDashboard: Dashboard = {
-  open_value_cents: 0, expected_cents: 0, won_this_month_cents: 0, won_last_month_cents: 0, overdue_count: 0,
-  pipeline: (["New", "Qualified", "Proposal", "Negotiation"] as const).map((stage) => ({ stage, count: 0, value_cents: 0, expected_cents: 0 })),
-  months: Array.from({ length: 12 }, (_, index) => ({ month: `2026-${String(index + 1).padStart(2, "0")}-01`, revenue_cents: 0, count: 0 })),
+  open_value_cents: 0,
+  expected_cents: 0,
+  won_this_month_cents: 0,
+  won_last_month_cents: 0,
+  overdue_count: 0,
+  pipeline: (["New", "Qualified", "Proposal", "Negotiation"] as const).map((stage) => ({
+    stage,
+    count: 0,
+    value_cents: 0,
+    expected_cents: 0,
+  })),
+  months: Array.from({ length: 12 }, (_, index) => ({
+    month: `2026-${String(index + 1).padStart(2, "0")}-01`,
+    revenue_cents: 0,
+    count: 0,
+  })),
   funnel: (["New", "Qualified", "Proposal", "Negotiation", "Won"] as const).map((stage) => ({ stage, value_cents: 0 })),
-  follow_ups: [], recent: [],
+  follow_ups: [],
+  recent: [],
 };

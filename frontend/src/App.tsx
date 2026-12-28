@@ -37,7 +37,9 @@ export function App() {
   return (
     <div className="grid grid-cols-[196px_minmax(0,1fr)]">
       <FormLists />
-      <Navigation><ClearSampleData /></Navigation>
+      <Navigation>
+        <ClearSampleData />
+      </Navigation>
       <main tabIndex={-1} className="min-w-0 outline-none px-6 pt-[26px] pb-[30px]">
         <Routes>
           <Route path="/" element={<DashboardPage />} />

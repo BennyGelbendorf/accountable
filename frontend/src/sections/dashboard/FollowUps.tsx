@@ -21,7 +21,9 @@ export function FollowUps({ followUps, className }: { followUps: Activity[]; cla
   }, [isPending]);
   const markDone = (activity: Activity, button: HTMLElement) => {
     const next = buttonBeside(button);
-    mark(activity, true, () => { moveFocus.current = () => focusOrPage(next); });
+    mark(activity, true, () => {
+      moveFocus.current = () => focusOrPage(next);
+    });
   };
   const shown = all ? followUps : followUps.slice(0, FIRST);
 
@@ -33,20 +35,35 @@ export function FollowUps({ followUps, className }: { followUps: Activity[]; cla
             <li key={activity.id} className="grid grid-cols-[116px_minmax(0,1fr)_auto] items-center gap-3.5 py-[7px]">
               <DueLabel date={activity.follow_up_date!} />
               <span className="min-w-0">
-                <b className="block truncate font-semibold" title={activity.description}>{activity.description}</b>
+                <b className="block truncate font-semibold" title={activity.description}>
+                  {activity.description}
+                </b>
                 <small className="block truncate text-[13.5px] text-soft">
                   <ActivityLink activity={activity} />
                   {activity.deal_id && activity.contact_name && `, ${activity.contact_name}`}
                 </small>
               </span>
-              <Button look="link" disabled={isPending} aria-label={`Mark done: ${activity.description}`} onClick={(event) => markDone(activity, event.currentTarget)}>Mark done</Button>
+              <Button
+                look="link"
+                disabled={isPending}
+                aria-label={`Mark done: ${activity.description}`}
+                onClick={(event) => markDone(activity, event.currentTarget)}
+              >
+                Mark done
+              </Button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="py-6 text-soft">Nothing to follow up. Give an activity a follow-up date, and it shows here until it's done.</p>
+        <p className="py-6 text-soft">
+          Nothing to follow up. Give an activity a follow-up date, and it shows here until it's done.
+        </p>
       )}
-      {followUps.length > FIRST && <Button look="link" className="mt-2.5" aria-expanded={all} onClick={() => setAll(!all)}>{all ? `Show the first ${FIRST}` : `Show all ${followUps.length}`}</Button>}
+      {followUps.length > FIRST && (
+        <Button look="link" className="mt-2.5" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? `Show the first ${FIRST}` : `Show all ${followUps.length}`}
+        </Button>
+      )}
     </Panel>
   );
 }

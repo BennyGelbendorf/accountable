@@ -9,7 +9,10 @@ async function tabTo(page: Page, name: string) {
     const focused = await page.evaluate(() => {
       const element = document.activeElement as HTMLElement;
       const { outlineStyle, outlineWidth } = getComputedStyle(element);
-      return { name: element.getAttribute("aria-label") ?? element.textContent, seen: outlineStyle === "solid" && parseFloat(outlineWidth) >= 2 };
+      return {
+        name: element.getAttribute("aria-label") ?? element.textContent,
+        seen: outlineStyle === "solid" && parseFloat(outlineWidth) >= 2,
+      };
     });
     expect(focused.seen, `the focus can't be seen on "${focused.name}"`).toBe(true);
     if (focused.name === name) return;
@@ -34,7 +37,8 @@ test("add, edit and delete a deal without the mouse", async ({ page }) => {
   // Typing chose Paul Nowak of Pinecrest Schools on the way
   await expect(page.getByLabel("Organization").locator("option:checked")).toHaveText("Fenwick Tea");
   await page.keyboard.press("Enter");
-  if (await page.getByRole("dialog").isVisible()) { // Enter opens the list in some versions of Chrome
+  if (await page.getByRole("dialog").isVisible()) {
+    // Enter opens the list in some versions of Chrome
     await page.getByLabel("Name").focus();
     await page.keyboard.press("Enter");
   }

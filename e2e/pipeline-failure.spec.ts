@@ -25,11 +25,16 @@ test("two quick drags both stay", async ({ page }) => {
   // The first is slow to save, so the second is dropped before it finishes
   let first = true;
   await page.route("**/move", async (route) => {
-    if (first) { first = false; await new Promise((resolve) => setTimeout(resolve, 1500)); }
+    if (first) {
+      first = false;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
     await route.continue();
   });
   let saved = 0;
-  page.on("response", (response) => { if (response.url().endsWith("/move") && response.ok()) saved++; });
+  page.on("response", (response) => {
+    if (response.url().endsWith("/move") && response.ok()) saved++;
+  });
   await drag(page, "Office fit-out", card(page, "Kitchen equipment"));
   await drag(page, "Solar panels", card(page, "Support contract"));
   const expected = ["Solar panels", "Support contract", "Office fit-out", "Kitchen equipment"];

@@ -13,7 +13,12 @@ export function toBoard(deals: Deal[]): Board {
 }
 
 /** The board with a card in its new place, leaving the original as it was, and the deal it now comes before. */
-export function moveCard(board: Board, from: { stage: Stage; index: number }, to: { stage: Stage; index: number }, today = isoDate()) {
+export function moveCard(
+  board: Board,
+  from: { stage: Stage; index: number },
+  to: { stage: Stage; index: number },
+  today = isoDate(),
+) {
   const card = board[from.stage][from.index]!;
   const moved = { ...card, ...changeStage(card.stage, to.stage, card, today), stage: to.stage };
   moved.is_late = isLate(moved, today);
@@ -36,4 +41,5 @@ export const totals = (deals: Deal[]): Totals => ({
 });
 
 /** The whole board's figures cover open deals only. */
-export const openTotals = (board: Board) => totals(STAGES.filter(({ name }) => isOpen(name)).flatMap(({ name }) => board[name]));
+export const openTotals = (board: Board) =>
+  totals(STAGES.filter(({ name }) => isOpen(name)).flatMap(({ name }) => board[name]));

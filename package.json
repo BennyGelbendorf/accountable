@@ -12,17 +12,36 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "seed": "uv run python -m backend.seed",
-    "test": "concurrently --group --names types,frontend,backend \"npm:test:types\" \"npm:test:frontend\" \"npm:test:backend\" && npm run test:e2e",
+    "check": "concurrently --max-processes 1 --raw \"npm:check:static\" \"npm:test\"",
+    "check:quick": "concurrently --max-processes 1 --raw \"npm:check:static\" \"npm:test:quick\"",
+    "check:static": "concurrently --group \"npm:check:static:*\"",
+    "check:static:prettier": "prettier --check frontend e2e scripts eslint.config.js",
+    "check:static:eslint": "eslint --max-warnings 0 frontend e2e scripts eslint.config.js",
+    "check:static:ruff-format": "uv run ruff format --check backend",
+    "check:static:ruff": "uv run ruff check backend",
+    "check:static:ty": "uv run ty check --error-on-warning backend",
+    "check:static:gitleaks": "node scripts/gitleaks.mjs",
+    "format": "prettier --write frontend e2e scripts eslint.config.js && uv run ruff format backend",
+    "test": "npm run test:quick && npm run test:e2e",
+    "test:quick": "concurrently --group --names types,frontend,backend \"npm:test:types\" \"npm:test:frontend\" \"npm:test:backend\"",
     "test:types": "tsc -p frontend && tsc -p e2e",
     "test:frontend": "npm run test --workspace frontend",
-    "test:backend": "uv run pytest",
+    "test:backend": "uv run pytest --cov",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
     "test:speed": "playwright test --config e2e/playwright.config.ts --grep @speed"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "concurrently": "^10.1.0",
-    "typescript": "^7.1.2"
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.77.0"
   }
 }

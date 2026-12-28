@@ -8,7 +8,11 @@ export { expect };
 
 const API = `http://127.0.0.1:${BACKEND_PORT}/api`;
 
-const answers = () => fetch(`${API}/health`).then((response) => response.ok, () => false);
+const answers = () =>
+  fetch(`${API}/health`).then(
+    (response) => response.ok,
+    () => false,
+  );
 
 /** The backend for one test, with a database of its own. */
 export class Backend {
@@ -20,11 +24,25 @@ export class Backend {
   }
 
   async start() {
-    const child = spawn(PYTHON, ["-m", "uvicorn", "backend.main:app", "--host", "127.0.0.1", "--port", String(BACKEND_PORT), "--log-level", "warning"], {
-      cwd: root,
-      env: { ...process.env, ACCOUNTABLE_DB: this.database },
-      stdio: ["ignore", "inherit", "inherit"],
-    });
+    const child = spawn(
+      PYTHON,
+      [
+        "-m",
+        "uvicorn",
+        "backend.main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        String(BACKEND_PORT),
+        "--log-level",
+        "warning",
+      ],
+      {
+        cwd: root,
+        env: { ...process.env, ACCOUNTABLE_DB: this.database },
+        stdio: ["ignore", "inherit", "inherit"],
+      },
+    );
     this.process = child;
     for (let tries = 0; tries < 200; tries++) {
       if (child.exitCode !== null) throw new Error("The backend stopped while starting. Is its port in use?");
@@ -50,7 +68,7 @@ export class Backend {
   }
 
   /** Talks to the backend directly, to set up a test or check what was saved. */
-  async api<T = any>(method: string, path: string, body?: unknown): Promise<T> {
+  async api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
     const response = await fetch(API + path, {
       method,
       headers: { "Content-Type": "application/json" },
@@ -70,8 +88,8 @@ type Fixtures = {
 export const test = base.extend<Fixtures>({
   allowedErrors: [[], { option: true }],
   backend: [
-    async ({}, use, testInfo) => {
-      const backend = new Backend(testInfo.testId);
+    async ({ browserName }, use, testInfo) => {
+      const backend = new Backend(`${browserName}-${testInfo.testId}`);
       copyFileSync(SAMPLE_DB, backend.database);
       await backend.start();
       await use(backend);
@@ -80,14 +98,15 @@ export const test = base.extend<Fixtures>({
     { auto: true },
   ],
   // Every page a test opens fails the test on a console error or a request to the internet.
-  context: async ({ context, allowedErrors, backend: _backend }, use) => {
+  context: async ({ context, allowedErrors }, use) => {
     const problems: string[] = [];
     context.on("console", (message) => {
       if (message.type() === "error" || message.type() === "warning") problems.push(`Console: ${message.text()}`);
     });
     context.on("weberror", (error) => problems.push(`Page error: ${error.error()}`));
     context.on("request", (request) => {
-      if (/^(https?|wss?):/.test(request.url()) && new URL(request.url()).host !== new URL(ORIGIN).host) problems.push(`Outside request: ${request.url()}`);
+      if (/^(https?|wss?):/.test(request.url()) && new URL(request.url()).host !== new URL(ORIGIN).host)
+        problems.push(`Outside request: ${request.url()}`);
     });
     await use(context);
     expect(problems.filter((p) => !allowedErrors.some((allowed) => allowed.test(p)))).toEqual([]);

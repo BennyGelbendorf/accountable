@@ -16,8 +16,12 @@ RECENT_ENTRIES = 10
 
 def figures(all_deals: list[dict], today: date) -> dict:
     """The figures that come from deals. A deal with no value counts as $0."""
-    pipeline = {stage: {"stage": stage, "count": 0, "value_cents": 0, "expected_cents": 0} for stage in rules.OPEN_STAGES}
-    months = {month: {"month": month, "revenue_cents": 0, "count": 0} for month in rules.months_ending(today)}
+    pipeline = {
+        stage: {"stage": stage, "count": 0, "value_cents": 0, "expected_cents": 0} for stage in rules.OPEN_STAGES
+    }
+    months: dict[date, dict] = {
+        month: {"month": month, "revenue_cents": 0, "count": 0} for month in rules.months_ending(today)
+    }
     funnel = dict.fromkeys(rules.FUNNEL_STAGES, 0)
 
     for deal in all_deals:

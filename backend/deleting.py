@@ -15,7 +15,7 @@ _is_stage_change = activities.c.type == "stage_change"
 
 
 def _count(connection: Connection, *where) -> int:
-    return connection.scalar(select(func.count()).where(*where))
+    return connection.execute(select(func.count()).where(*where)).scalar_one()
 
 
 # Organizations: contacts and deals are kept, with no organization
@@ -87,7 +87,9 @@ def deal_impact(deal_id: int):
 def _delete_deal(connection: Connection, deal: dict) -> None:
     of_deal = activities.c.deal_id == deal["id"]
     if deal["contact_id"] is not None:
-        connection.execute(update(activities).where(of_deal, ~_is_stage_change).values(contact_id=deal["contact_id"], deal_id=None))
+        connection.execute(
+            update(activities).where(of_deal, ~_is_stage_change).values(contact_id=deal["contact_id"], deal_id=None)
+        )
     connection.execute(delete(activities).where(of_deal))
     connection.execute(delete(deals).where(deals.c.id == deal["id"]))
 
@@ -115,9 +117,13 @@ def _sample_ids(table):
 
 
 def _count_sample_data(connection: Connection) -> dict:
-    counts = {table.name: _count(connection, table.c.is_sample) for table in (organizations, contacts, deals, activities)}
+    counts = {
+        table.name: _count(connection, table.c.is_sample) for table in (organizations, contacts, deals, activities)
+    }
     # Nothing else holds a note on a sample contact, or on a sample deal whose main contact is missing or a sample.
-    unheld_deals = select(deals.c.id).where(deals.c.is_sample, deals.c.contact_id.is_(None) | deals.c.contact_id.in_(_sample_ids(contacts)))
+    unheld_deals = select(deals.c.id).where(
+        deals.c.is_sample, deals.c.contact_id.is_(None) | deals.c.contact_id.in_(_sample_ids(contacts))
+    )
     lost = _count(
         connection,
         ~activities.c.is_sample,

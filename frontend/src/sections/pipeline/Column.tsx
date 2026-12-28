@@ -6,14 +6,42 @@ import type { StageInfo } from "../deals/stages";
 import { totals } from "./board";
 import { Card } from "./Card";
 
-export function Column({ stage, deals, showAll, onAdd }: { stage: StageInfo; deals: Deal[]; showAll: boolean; onAdd: () => void }) {
+export function Column({
+  stage,
+  deals,
+  showAll,
+  onAdd,
+}: {
+  stage: StageInfo;
+  deals: Deal[];
+  showAll: boolean;
+  onAdd: () => void;
+}) {
   const { count, value, expected } = totals(deals);
   return (
-    <section aria-label={stage.name} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[18px]" style={{ background: `${stage.fill}33` }}>
-      <header className={`relative px-3.5 pt-3.5 pb-3 text-[19px] font-bold tracking-[-0.02em] ${stage.light ? "text-white" : ""}`} style={{ background: stage.fill }}>
+    <section
+      aria-label={stage.name}
+      className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[18px]"
+      style={{ background: `${stage.fill}33` }}
+    >
+      <header
+        className={`relative px-3.5 pt-3.5 pb-3 text-[19px] font-bold tracking-[-0.02em] ${stage.light ? "text-white" : ""}`}
+        style={{ background: stage.fill }}
+      >
         <h2 className="mb-1 font-bold">{stage.name}</h2>
-        <span className={`num flex h-7 items-center tracking-[-0.05em] ${isLong(usd(value)) ? "text-[16px]" : "text-[21px]"}`}>{usd(value)}</span>
-        <button type="button" onClick={onAdd} aria-label={`Add deal to ${stage.name}`} className="absolute top-2.5 right-2.5 size-[30px] rounded-[9px] bg-white text-xl leading-none font-semibold text-ink hover:bg-page">+</button>
+        <span
+          className={`num flex h-7 items-center tracking-[-0.05em] ${isLong(usd(value)) ? "text-[16px]" : "text-[21px]"}`}
+        >
+          {usd(value)}
+        </span>
+        <button
+          type="button"
+          onClick={onAdd}
+          aria-label={`Add deal to ${stage.name}`}
+          className="absolute top-2.5 right-2.5 size-[30px] rounded-[9px] bg-white text-xl leading-none font-semibold text-ink hover:bg-page"
+        >
+          +
+        </button>
       </header>
       <p className="px-3.5 pt-[9px] pb-2 text-[13px] leading-[1.4]">
         {plural(count, "deal")}
@@ -22,7 +50,11 @@ export function Column({ stage, deals, showAll, onAdd }: { stage: StageInfo; dea
       </p>
       <Droppable droppableId={stage.name}>
         {(provided, { isDraggingOver }) => (
-          <div ref={provided.innerRef} {...provided.droppableProps} className={`min-h-0 flex-1 overflow-y-auto px-[7px] pb-2 [scrollbar-width:none] ${isDraggingOver ? "bg-white/40" : ""}`}>
+          <div
+            ref={provided.innerRef}
+            {...provided.droppableProps}
+            className={`min-h-0 flex-1 overflow-y-auto px-[7px] pb-2 [scrollbar-width:none] ${isDraggingOver ? "bg-white/40" : ""}`}
+          >
             <Cards deals={showAll ? deals : deals.slice(0, FIRST_CARDS)} />
             {provided.placeholder}
           </div>
@@ -33,7 +65,9 @@ export function Column({ stage, deals, showAll, onAdd }: { stage: StageInfo; dea
 }
 
 // Cards don't change while another is dragged over them, so there is no need to draw them again.
-const Cards = memo(({ deals }: { deals: Deal[] }) => deals.map((deal, index) => <Card key={deal.id} deal={deal} index={index} />));
+const Cards = memo(({ deals }: { deals: Deal[] }) =>
+  deals.map((deal, index) => <Card key={deal.id} deal={deal} index={index} />),
+);
 
 /** More than fit in a tall window. */
 const FIRST_CARDS = 15;

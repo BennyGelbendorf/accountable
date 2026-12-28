@@ -18,14 +18,20 @@ export function FailedState({ error, onRetry }: { error: unknown; onRetry: () =>
   return (
     <div role="alert" className="grid justify-items-center rounded-[18px] bg-white px-6 py-14 text-center">
       <p className="text-[19px] font-semibold">This couldn't be loaded</p>
-      <p className="mt-1.5 mb-5 max-w-[52ch] text-soft">{error instanceof Error ? error.message : "Something went wrong."}</p>
-      <Button look="primary" onClick={onRetry}>Try again</Button>
+      <p className="mt-1.5 mb-5 max-w-[52ch] text-soft">
+        {error instanceof Error ? error.message : "Something went wrong."}
+      </p>
+      <Button look="primary" onClick={onRetry}>
+        Try again
+      </Button>
     </div>
   );
 }
 
 /** A placeholder in the shape of what is loading. */
-export const Block = ({ className = "" }: { className?: string }) => <div className={`animate-pulse rounded-[10px] bg-field motion-reduce:animate-none ${className}`} />;
+export const Block = ({ className = "" }: { className?: string }) => (
+  <div className={`animate-pulse rounded-[10px] bg-field motion-reduce:animate-none ${className}`} />
+);
 
 export function Loading({ children }: { children: ReactNode }) {
   return (
@@ -39,7 +45,12 @@ export function Loading({ children }: { children: ReactNode }) {
 type Query<T> = { data: T | undefined; error: unknown; refetch: () => unknown };
 
 /** Shows a placeholder while loading, a way to try again after a failure, and otherwise the content. */
-export function Loaded<T>({ query, placeholder, missing, children }: {
+export function Loaded<T>({
+  query,
+  placeholder,
+  missing,
+  children,
+}: {
   query: Query<T>;
   placeholder: ReactNode;
   /** For a record's page: what to say when it doesn't exist. */

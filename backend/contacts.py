@@ -1,11 +1,11 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, func, insert, select, update
+from sqlalchemy import Connection, func, select, update
 
 from backend import database, schemas
 from backend.activities import timeline
 from backend.database import activities, contacts, deals, organizations
 from backend.deals import list_deals
-from backend.records import check_link, get_or_404
+from backend.records import add, check_link, get_or_404
 
 router = APIRouter(prefix="/api/contacts", tags=["contacts"])
 
@@ -51,7 +51,7 @@ def create(body: schemas.ContactCreate):
     values = {"status": body.status, **body.sent()}
     with database.write() as connection:
         check_link(connection, organizations, "organization_id", values)
-        new_id = connection.execute(insert(contacts).values(values)).inserted_primary_key.id
+        new_id = add(connection, contacts, values)
         return _page(connection, new_id)
 
 

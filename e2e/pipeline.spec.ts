@@ -1,5 +1,5 @@
 import { expect, test } from "./app";
-import { card, cardNames, column, drag, message, row } from "./tools";
+import { card, cardLink, cardNames, column, drag, message, row } from "./tools";
 
 test("drag a card to another column with the mouse", async ({ page, backend }) => {
   await page.goto("/pipeline");
@@ -10,10 +10,22 @@ test("drag a card to another column with the mouse", async ({ page, backend }) =
   // Saving is held back, to see that the figures don't wait for it
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
-  await page.route("**/move", async (route) => { await held; await route.continue(); });
+  await page.route("**/move", async (route) => {
+    await held;
+    await route.continue();
+  });
 
   await drag(page, "Office fit-out", card(page, "Kitchen equipment"));
-  await expect.poll(() => cardNames(page, "Proposal")).toEqual(["Support contract", "Office fit-out", "Kitchen equipment", "Cold storage unit", "Packaging redesign", "Outdoor play area"]);
+  await expect
+    .poll(() => cardNames(page, "Proposal"))
+    .toEqual([
+      "Support contract",
+      "Office fit-out",
+      "Kitchen equipment",
+      "Cold storage unit",
+      "Packaging redesign",
+      "Outdoor play area",
+    ]);
   await expect(column(page, "New")).toContainText("6 deals$7,250 expected");
   await expect(column(page, "Proposal")).toContainText("$133,500");
   await expect(column(page, "Proposal")).toContainText("6 deals$68,100 expected");
@@ -24,9 +36,17 @@ test("drag a card to another column with the mouse", async ({ page, backend }) =
   release();
   expect((await saved).status()).toBe(200);
 
-  for (const again of [() => page.reload(), async () => { await backend.restart(); await page.reload(); }]) {
+  for (const again of [
+    () => page.reload(),
+    async () => {
+      await backend.restart();
+      await page.reload();
+    },
+  ]) {
     await again();
-    await expect.poll(async () => (await cardNames(page, "Proposal")).slice(0, 3)).toEqual(["Support contract", "Office fit-out", "Kitchen equipment"]);
+    await expect
+      .poll(async () => (await cardNames(page, "Proposal")).slice(0, 3))
+      .toEqual(["Support contract", "Office fit-out", "Kitchen equipment"]);
     await expect(page.getByTestId("Expected revenue")).toHaveText("$199,320");
   }
 
@@ -38,7 +58,9 @@ test("drag a card to another column with the mouse", async ({ page, backend }) =
 test("drag a card within its column, and win one", async ({ page }) => {
   await page.goto("/pipeline");
   await drag(page, "Bottling line parts", card(page, "Multi-site rollout"));
-  await expect.poll(() => cardNames(page, "Negotiation")).toEqual(["Bottling line parts", "Multi-site rollout", "Solar panels", "Print management"]);
+  await expect
+    .poll(() => cardNames(page, "Negotiation"))
+    .toEqual(["Bottling line parts", "Multi-site rollout", "Solar panels", "Print management"]);
   await expect(page.getByTestId("Expected revenue")).toHaveText("$194,360");
   await expect(card(page, "Print management")).toContainText("Late");
   await drag(page, "Print management", card(page, "Delivery van lease"));
@@ -48,12 +70,14 @@ test("drag a card within its column, and win one", async ({ page }) => {
   await expect(page.getByTestId("Open value")).toHaveText("$406,700");
   await page.waitForLoadState("networkidle");
   await page.reload();
-  await expect.poll(() => cardNames(page, "Negotiation")).toEqual(["Bottling line parts", "Multi-site rollout", "Solar panels"]);
+  await expect
+    .poll(() => cardNames(page, "Negotiation"))
+    .toEqual(["Bottling line parts", "Multi-site rollout", "Solar panels"]);
 });
 
 test("move a card with the keyboard", async ({ page }) => {
   await page.goto("/pipeline");
-  await card(page, "Warehouse shelving").focus();
+  await cardLink(page, "Warehouse shelving").focus();
   await page.keyboard.press("Space");
   await page.waitForTimeout(100);
   await page.keyboard.press("ArrowRight");
@@ -62,7 +86,7 @@ test("move a card with the keyboard", async ({ page }) => {
   await page.waitForTimeout(300);
   await page.keyboard.press("Space");
   await expect.poll(() => cardNames(page, "Qualified")).toContain("Warehouse shelving");
-  await expect(card(page, "Warehouse shelving")).toBeFocused();
+  await expect(cardLink(page, "Warehouse shelving")).toBeFocused();
   const order = await cardNames(page, "Qualified");
   expect(order[0]).toBe("Security upgrade");
   await page.waitForLoadState("networkidle");
@@ -84,13 +108,13 @@ test("add a deal in a column", async ({ page }) => {
 
 test("open a deal by clicking its card, or with Enter", async ({ page }) => {
   await page.goto("/pipeline");
-  await card(page, "Solar panels").getByText("$42,500").click();
+  await card(page, "Solar panels").click({ position: { x: 20, y: 20 } });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Solar panels");
   await page.goBack();
   await card(page, "Solar panels").getByRole("link").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Solar panels");
   await page.goBack();
-  await card(page, "Booking system").focus();
+  await cardLink(page, "Booking system").focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Booking system");
 });

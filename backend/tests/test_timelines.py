@@ -1,6 +1,10 @@
 def test_newest_first(api):
     ann = api.contact()
-    for description, when in (("middle", "2026-02-02T10:00:00Z"), ("newest", "2026-02-02T10:00:00-05:00"), ("oldest", "2026-01-01T00:00:00Z")):
+    for description, when in (
+        ("middle", "2026-02-02T10:00:00Z"),
+        ("newest", "2026-02-02T10:00:00-05:00"),
+        ("oldest", "2026-01-01T00:00:00Z"),
+    ):
         api.activity(description, contact_id=ann["id"], occurred_at=when)
     entries = api.get(f"/contacts/{ann['id']}/timeline")
     assert [e["description"] for e in entries] == ["newest", "middle", "oldest"]
@@ -38,6 +42,10 @@ def test_stage_changes_are_read_only(api):
 def test_edit_and_delete_an_activity(api):
     note = api.activity(contact_id=api.contact()["id"])
     changed = api.patch(f"/activities/{note['id']}", {"type": "email", "description": " Sent it "})
-    assert (changed["type"], changed["description"], changed["occurred_at"]) == ("email", "Sent it", note["occurred_at"])
+    assert (changed["type"], changed["description"], changed["occurred_at"]) == (
+        "email",
+        "Sent it",
+        note["occurred_at"],
+    )
     api.delete(f"/activities/{note['id']}", 204)
     assert api.get(f"/contacts/{note['contact_id']}/timeline") == []

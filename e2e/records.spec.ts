@@ -3,7 +3,12 @@ import { message, rowNames } from "./tools";
 
 test("filter contacts by status", async ({ page }) => {
   await page.goto("/contacts");
-  for (const [status, count] of [["Lead", 19], ["Qualified", 15], ["Customer", 26], ["All", 60]] as const) {
+  for (const [status, count] of [
+    ["Lead", 19],
+    ["Qualified", 15],
+    ["Customer", 26],
+    ["All", 60],
+  ] as const) {
     await page.getByRole("group", { name: "Status" }).getByRole("button", { name: status }).click();
     await expect.poll(async () => (await rowNames(page)).length).toBe(count);
   }
@@ -32,7 +37,11 @@ test("go from organization to contact to deal and back", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Greenfield Gyms");
 });
 
-for (const [kind, table, name] of [["organization", "organizations", "Fenwick Tea"], ["contact", "contacts", "Priya Nair"], ["deal", "deals", "Packaging redesign"]] as const) {
+for (const [kind, table, name] of [
+  ["organization", "organizations", "Fenwick Tea"],
+  ["contact", "contacts", "Priya Nair"],
+  ["deal", "deals", "Packaging redesign"],
+] as const) {
   test(`edit and delete from the page of one ${kind}`, async ({ page }) => {
     await page.goto(`/${table}`);
     await page.getByRole("link", { name, exact: true }).click();

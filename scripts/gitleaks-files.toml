@@ -1,0 +1,8 @@
+# For the files in this folder. The git history is scanned without these exceptions,
+# so a .env that is ever committed still fails the check.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The owner's own .env, which git ignores, and the downloaded Python packages"
+paths = ['''^\.env$''', '''^\.venv/''']

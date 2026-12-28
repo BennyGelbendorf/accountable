@@ -14,8 +14,18 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
+- `npm run check` runs every check and all the tests
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
+
+The checks are:
+
+- Frontend: Prettier, ESLint and tsc. ESLint uses the recommended TypeScript, React Hooks and accessibility rules
+- Backend: ruff for formatting and linting, and ty for types
+- Both: a cyclomatic complexity of at most 15 for each function, and unit tests that cover at least 80%
+- Secrets: gitleaks, over the git history and the files
+
+typescript-eslint doesn't work with TypeScript 7 yet, so `package.json` has two versions: `@typescript/native` is TypeScript 7 and provides `tsc`, and `typescript` is version 6, used only by ESLint.
 
 Testing will cover:
 

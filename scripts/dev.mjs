@@ -32,7 +32,9 @@ function checkTools() {
 // Installs when the packages are missing or the lock file has changed since the last install.
 function installPackages() {
   const stamp = join(root, "node_modules", ".accountable-lock");
-  const wanted = createHash("sha256").update(readFileSync(join(root, "package-lock.json"))).digest("hex");
+  const wanted = createHash("sha256")
+    .update(readFileSync(join(root, "package-lock.json")))
+    .digest("hex");
   if (existsSync(stamp) && readFileSync(stamp, "utf8") === wanted) return;
   console.log("Installing packages. This needs the internet and takes a minute the first time.");
   const result = spawnSync("npm ci", { cwd: root, stdio: "inherit", shell: true });
@@ -43,7 +45,10 @@ function installPackages() {
 function portInUse(port) {
   return new Promise((resolve) => {
     const socket = connect({ port, host: "127.0.0.1" });
-    socket.once("connect", () => { socket.destroy(); resolve(true); });
+    socket.once("connect", () => {
+      socket.destroy();
+      resolve(true);
+    });
     socket.once("error", () => resolve(false));
   });
 }
@@ -66,13 +71,22 @@ function stop(code, message) {
   for (const { pid } of running) {
     if (!pid) continue;
     if (windows) spawnSync("taskkill", ["/pid", String(pid), "/t", "/f"], { stdio: "ignore" });
-    else try { process.kill(-pid, "SIGTERM"); } catch { /* already gone */ }
+    else
+      try {
+        process.kill(-pid, "SIGTERM");
+      } catch {
+        /* already gone */
+      }
   }
   process.exit(code);
 }
 
 async function answers(url) {
-  try { return (await fetch(url)).ok; } catch { return false; }
+  try {
+    return (await fetch(url)).ok;
+  } catch {
+    return false;
+  }
 }
 
 checkTools();
@@ -83,9 +97,32 @@ for (const port of [BACKEND, FRONTEND]) {
 }
 installPackages();
 
-for (const signal of ["SIGINT", "SIGTERM", "SIGHUP", ...(windows ? ["SIGBREAK"] : [])]) process.on(signal, () => stop(0));
-start("backend", "uv", ["run", "python", "-m", "uvicorn", "backend.main:app", "--host", "127.0.0.1", "--port", String(BACKEND), "--log-level", "warning"], root);
-start("frontend", process.execPath, [join(root, "node_modules", "vite", "bin", "vite.js"), "--logLevel", "warn"], join(root, "frontend"));
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP", ...(windows ? ["SIGBREAK"] : [])])
+  process.on(signal, () => stop(0));
+start(
+  "backend",
+  "uv",
+  [
+    "run",
+    "python",
+    "-m",
+    "uvicorn",
+    "backend.main:app",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    String(BACKEND),
+    "--log-level",
+    "warning",
+  ],
+  root,
+);
+start(
+  "frontend",
+  process.execPath,
+  [join(root, "node_modules", "vite", "bin", "vite.js"), "--logLevel", "warn"],
+  join(root, "frontend"),
+);
 
 const deadline = Date.now() + START_LIMIT_MS;
 while (!((await answers(`http://127.0.0.1:${BACKEND}/api/health`)) && (await answers(ADDRESS)))) {

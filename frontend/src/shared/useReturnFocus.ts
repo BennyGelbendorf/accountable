@@ -3,7 +3,9 @@ import { useRef, useState } from "react";
 /** The last button of the row beside the one that holds this element: where the keyboard goes when that row is removed. */
 export function buttonBeside(element: Element | null) {
   const row = element?.closest("tr, li");
-  return [row?.nextElementSibling, row?.previousElementSibling].map((beside) => [...(beside?.querySelectorAll("button") ?? [])].at(-1)).find(Boolean);
+  return [row?.nextElementSibling, row?.previousElementSibling]
+    .map((beside) => [...(beside?.querySelectorAll("button") ?? [])].at(-1))
+    .find(Boolean);
 }
 
 /** Focuses the button, or the page when it is gone. */
@@ -21,7 +23,9 @@ export function useReturnFocus() {
   const [next] = useState(() => buttonBeside(opener));
   const isRemoved = useRef(false);
   return {
-    removed: () => { isRemoved.current = true; },
+    removed: () => {
+      isRemoved.current = true;
+    },
     returnFocus: (event: Event) => {
       event.preventDefault();
       if (isRemoved.current) focusOrPage(next);

@@ -37,27 +37,32 @@ export function plural(count: number, word: string) {
 }
 
 /** Joins as in a sentence: "a, b and c". */
-export const listOf = (parts: string[]) => (parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`);
+export const listOf = (parts: string[]) =>
+  parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** The plain date on this computer, such as "2026-12-27". */
-export const isoDate = (moment = new Date()) => `${moment.getFullYear()}-${two(moment.getMonth() + 1)}-${two(moment.getDate())}`;
+export const isoDate = (moment = new Date()) =>
+  `${moment.getFullYear()}-${two(moment.getMonth() + 1)}-${two(moment.getDate())}`;
 
 // Plain dates are handled as UTC throughout, so they never shift by a day.
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
-const asDate = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" });
+const asDate = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" });
 const withYear = asDate({ month: "short", day: "numeric", year: "numeric" });
 const withoutYear = asDate({ month: "short", day: "numeric" });
 const monthOnly = asDate({ month: "short" });
 const monthAndYear = asDate({ month: "long", year: "numeric" });
 
-export const daysBetween = (from: string, to: string) => Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);
+export const daysBetween = (from: string, to: string) =>
+  Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);
 
 export const fullDate = (iso: string) => withYear.format(utc(iso));
 
 /** `Mar 5`, with the year only when it could be mistaken for another one. */
-export const shortDate = (iso: string, today = isoDate()) => (Math.abs(daysBetween(today, iso)) > 180 ? withYear : withoutYear).format(utc(iso));
+export const shortDate = (iso: string, today = isoDate()) =>
+  (Math.abs(daysBetween(today, iso)) > 180 ? withYear : withoutYear).format(utc(iso));
 
 export const monthName = (iso: string) => monthOnly.format(utc(iso));
 export const fullMonth = (iso: string) => monthAndYear.format(utc(iso));
@@ -69,7 +74,13 @@ export function dueText(iso: string, today = isoDate()) {
   return overdue === 0 ? "Due today" : shortDate(iso, today);
 }
 
-const moment = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+const moment = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
 
 /** A stored UTC time, shown in local time. */
 export const dateAndTime = (utcTime: string) => moment.format(new Date(utcTime));

@@ -33,7 +33,13 @@ test("add, find, sort, edit and delete contacts", async ({ page, backend }) => {
   await page.getByRole("button", { name: "Delete contact" }).click();
   await expect(row(page, "Priya Nair")).toHaveCount(0);
 
-  for (const again of [() => page.reload(), async () => { await backend.restart(); await page.reload(); }]) {
+  for (const again of [
+    () => page.reload(),
+    async () => {
+      await backend.restart();
+      await page.reload();
+    },
+  ]) {
     await again();
     await expect(row(page, "Aaliyah Abbott")).toContainText("Customer");
     await expect(row(page, "Priya Nair")).toHaveCount(0);

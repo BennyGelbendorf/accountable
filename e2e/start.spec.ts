@@ -14,7 +14,11 @@ test("opens on the dashboard with sample data on every screen", async ({ page })
   });
   expect(loaded).toEqual([true, true, true]);
 
-  for (const [section, sample] of [["Organizations", "Alder Street Clinic"], ["Contacts", "Aaron Cole"], ["Deals", "Annual service plan"]] as const) {
+  for (const [section, sample] of [
+    ["Organizations", "Alder Street Clinic"],
+    ["Contacts", "Aaron Cole"],
+    ["Deals", "Annual service plan"],
+  ] as const) {
     await page.getByRole("navigation").getByRole("link", { name: section }).click();
     await expect(page.getByRole("heading", { level: 1, name: section })).toBeVisible();
     await expect(page.getByRole("link", { name: sample, exact: true })).toBeVisible();
@@ -31,7 +35,11 @@ test("an unknown address has a way back", async ({ page }) => {
 });
 
 test("other websites on this computer can't use the API", async () => {
-  const headers = { Origin: "http://localhost:3000", "Access-Control-Request-Method": "PATCH", "Access-Control-Request-Headers": "content-type" };
+  const headers = {
+    Origin: "http://localhost:3000",
+    "Access-Control-Request-Method": "PATCH",
+    "Access-Control-Request-Headers": "content-type",
+  };
   for (const method of ["GET", "OPTIONS"]) {
     const response = await fetch(`${ORIGIN}/api/contacts`, { method, headers });
     expect(response.headers.get("access-control-allow-origin")).toBeNull();

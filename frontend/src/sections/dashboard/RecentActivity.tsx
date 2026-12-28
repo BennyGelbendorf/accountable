@@ -11,9 +11,12 @@ export function RecentActivity({ activities, className }: { activities: Activity
         <ul>
           {activities.map((activity) => (
             <li key={activity.id} className="py-[5px] text-[14.5px] leading-[1.35]">
-              <b className="block truncate font-semibold" title={activity.description}>{activity.description}</b>
+              <b className="block truncate font-semibold" title={activity.description}>
+                {activity.description}
+              </b>
               <small className="block truncate text-[13.5px] text-soft">
-                {TYPE_NAMES[activity.type]} on <ActivityLink activity={activity} />, <span className="num">{shortDate(isoDate(new Date(activity.occurred_at)))}</span>
+                {TYPE_NAMES[activity.type]} on <ActivityLink activity={activity} />,{" "}
+                <span className="num">{shortDate(isoDate(new Date(activity.occurred_at)))}</span>
               </small>
             </li>
           ))}

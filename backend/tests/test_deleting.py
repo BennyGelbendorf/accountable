@@ -42,7 +42,12 @@ def test_deal_with_a_main_contact(api):
     assert impact(api, path) == {"activities_moved": 1, "moved_to": "Ann"}
     api.delete(path, 204)
     [entry] = api.get(f"/contacts/{ann['id']}/timeline")
-    assert (entry["description"], entry["contact_id"], entry["deal_id"], entry["follow_up_date"]) == ("Kept", ann["id"], None, "2026-01-01")
+    assert (entry["description"], entry["contact_id"], entry["deal_id"], entry["follow_up_date"]) == (
+        "Kept",
+        ann["id"],
+        None,
+        "2026-01-01",
+    )
     api.get(f"/organizations/{acme['id']}")
 
 
@@ -70,7 +75,14 @@ def test_clearing_keeps_and_unlinks_the_owners_records(api):
     both = api.deal("Sample, with sample contact", contact_id=sample_ann["id"])
     own_deal = api.deal("Own deal", organization_id=sample_org["id"], contact_id=sample_ann["id"])
     sample_note = api.activity("Sample note", contact_id=own_bob["id"])
-    mark_as_sample((organizations, sample_org), (contacts, sample_ann), (deals, held), (deals, unheld), (deals, both), (activities, sample_note))
+    mark_as_sample(
+        (organizations, sample_org),
+        (contacts, sample_ann),
+        (deals, held),
+        (deals, unheld),
+        (deals, both),
+        (activities, sample_note),
+    )
     api.activity("moves to Bob", deal_id=held["id"])
     api.activity("lost with the deal", deal_id=unheld["id"])
     api.activity("lost with both", deal_id=both["id"])

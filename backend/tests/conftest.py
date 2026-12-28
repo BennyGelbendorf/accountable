@@ -8,7 +8,7 @@ from sqlalchemy import Engine, event
 
 from backend import clock, database
 
-database.DEFAULT_PATH = None  # tests can never open the owner's file
+pytest.MonkeyPatch().setattr(database, "DEFAULT_PATH", None)  # tests can never open the owner's file
 
 
 @event.listens_for(Engine, "connect")

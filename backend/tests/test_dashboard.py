@@ -29,7 +29,7 @@ BY_HAND = [
 
 def add_deals():
     keys = ("name", "stage", "value_cents", "probability", "close_date", "lost_from_stage")
-    rows = [dict(zip(keys, row, strict=True)) for row in BY_HAND]
+    rows: list[dict] = [dict(zip(keys, row, strict=True)) for row in BY_HAND]
     for position, row in enumerate(rows):
         row["position"] = position
         row["value_cents"] = None if row["value_cents"] is None else row["value_cents"] * 100
@@ -58,7 +58,9 @@ def test_twelve_months_across_a_year_end(api, set_today):
     set_today(TODAY)
     add_deals()
     months = api.get("/dashboard")["months"]
-    assert [m["month"][:7] for m in months] == [f"2025-{n:02}" for n in range(6, 13)] + [f"2026-{n:02}" for n in range(1, 6)]
+    assert [m["month"][:7] for m in months] == [f"2025-{n:02}" for n in range(6, 13)] + [
+        f"2026-{n:02}" for n in range(1, 6)
+    ]
     won = {m["month"][:7]: (m["revenue_cents"], m["count"]) for m in months if m["count"]}
     assert won == {"2025-06": (800_00, 1), "2026-04": (400_00, 1), "2026-05": (300_00, 2)}
 
@@ -82,7 +84,12 @@ def test_follow_ups(api, set_today):
     set_today(TODAY)
     ann = api.contact("Ann")
     deal = api.deal("Desks", contact_id=ann["id"])
-    for text, due in (("tomorrow", "2026-05-21"), ("today", "2026-05-20"), ("yesterday", "2026-05-19"), ("long ago", "2026-01-01")):
+    for text, due in (
+        ("tomorrow", "2026-05-21"),
+        ("today", "2026-05-20"),
+        ("yesterday", "2026-05-19"),
+        ("long ago", "2026-01-01"),
+    ):
         api.activity(text, deal_id=deal["id"], follow_up_date=due)
     api.activity("done", contact_id=ann["id"], follow_up_date="2026-01-01", done=True)
     api.activity("no date", contact_id=ann["id"])
@@ -103,6 +110,15 @@ def test_recent_activity(api, set_today):
 
 def test_an_empty_database(api):
     shown = api.get("/dashboard")
-    assert all(shown[key] == 0 for key in ("open_value_cents", "expected_cents", "won_this_month_cents", "won_last_month_cents", "overdue_count"))
+    assert all(
+        shown[key] == 0
+        for key in (
+            "open_value_cents",
+            "expected_cents",
+            "won_this_month_cents",
+            "won_last_month_cents",
+            "overdue_count",
+        )
+    )
     assert (len(shown["pipeline"]), len(shown["months"]), len(shown["funnel"])) == (4, 12, 5)
     assert shown["follow_ups"] == shown["recent"] == []

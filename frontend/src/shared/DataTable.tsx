@@ -17,20 +17,22 @@ import { useShowRest } from "./useShowRest";
 const features = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
-  columnMeta: metaHelper<{ width: string; right?: boolean; show: (row: any) => ReactNode }>(),
+  columnMeta: metaHelper<{ width: string; right?: boolean; show: (row: never) => ReactNode }>(),
 });
 
 const words = new Intl.Collator("en-US", { sensitivity: "base", numeric: true });
 
 /** Numbers by size, everything else as words. Plain dates sort correctly as words. */
-function byMeaning(a: Row<typeof features, any>, b: Row<typeof features, any>, column: string) {
+function byMeaning<T extends Record>(a: Row<typeof features, T>, b: Row<typeof features, T>, column: string) {
   const [left, right] = [a.getValue<unknown>(column), b.getValue<unknown>(column)];
-  return typeof left === "number" && typeof right === "number" ? left - right : words.compare(String(left), String(right));
+  return typeof left === "number" && typeof right === "number"
+    ? left - right
+    : words.compare(String(left), String(right));
 }
 
 type Record = { id: number; name: string };
 
-export type Columns<T extends Record> = ColumnDef<typeof features, T, any>[];
+export type Columns<T extends Record> = ColumnDef<typeof features, T, unknown>[];
 
 /** Makes a table's columns: `column<Deal>()("Value", (deal) => deal.value_cents, { ... })`. */
 export function column<T extends Record>() {
@@ -41,7 +43,7 @@ export function column<T extends Record>() {
     value: (row: T) => string | number | null,
     { show, width, right }: { show?: (row: T) => ReactNode; width: string; right?: boolean },
   ): Columns<T>[number] =>
-    helper.accessor((row) => value(row) ?? undefined, {
+    helper.accessor((row): unknown => value(row) ?? undefined, {
       id: title,
       header: title,
       sortFn: byMeaning,
@@ -68,7 +70,9 @@ type Props<T extends Record> = {
 export function DataTable<T extends Record>({ query, ...props }: Props<T>) {
   return (
     <Loaded query={query} placeholder={<TablePlaceholder />}>
-      {(rows) => (rows.length ? <Filled rows={rows} {...props} /> : <div className="rounded-[18px] bg-white">{props.empty}</div>)}
+      {(rows) =>
+        rows.length ? <Filled rows={rows} {...props} /> : <div className="rounded-[18px] bg-white">{props.empty}</div>
+      }
     </Loaded>
   );
 }
@@ -76,18 +80,34 @@ export function DataTable<T extends Record>({ query, ...props }: Props<T>) {
 const TablePlaceholder = () => (
   <>
     <Block className="mb-3.5 h-10 w-72" />
-    <div className="grid gap-4 rounded-[18px] bg-white p-6">{Array.from({ length: 10 }, (_, row) => <Block key={row} className="h-6" />)}</div>
+    <div className="grid gap-4 rounded-[18px] bg-white p-6">
+      {Array.from({ length: 10 }, (_, row) => (
+        <Block key={row} className="h-6" />
+      ))}
+    </div>
   </>
 );
 
 const everyRow = () => true;
 
-function Filled<T extends Record>({ rows, label, columns, searched, filter, keep = everyRow, onEdit, onDelete }: Omit<Props<T>, "query" | "empty"> & { rows: T[] }) {
+function Filled<T extends Record>({
+  rows,
+  label,
+  columns,
+  searched,
+  filter,
+  keep = everyRow,
+  onEdit,
+  onDelete,
+}: Omit<Props<T>, "query" | "empty"> & { rows: T[] }) {
   const [typed, setTyped] = useState("");
   // Typing stays quick, and the rows follow. Both `useMemo` and `memo` below are needed for that:
   // without them every letter would draw all the rows again before it appears.
   const search = useDeferredValue(typed);
-  const found = useMemo(() => rows.filter((row) => keep(row) && matches(search, searched(row))), [rows, keep, search, searched]);
+  const found = useMemo(
+    () => rows.filter((row) => keep(row) && matches(search, searched(row))),
+    [rows, keep, search, searched],
+  );
 
   return (
     <>
@@ -110,7 +130,10 @@ function Filled<T extends Record>({ rows, label, columns, searched, filter, keep
   );
 }
 
-type RowsProps<T extends Record> = { rows: T[]; filtered: boolean } & Pick<Props<T>, "label" | "columns" | "onEdit" | "onDelete">;
+type RowsProps<T extends Record> = { rows: T[]; filtered: boolean } & Pick<
+  Props<T>,
+  "label" | "columns" | "onEdit" | "onDelete"
+>;
 
 /** More than fit in a tall window. */
 const FIRST_ROWS = 40;
@@ -133,7 +156,12 @@ const Rows = memo(function Rows<T extends Record>({ rows, filtered, label, colum
   const waiting = all.length - shown.length;
 
   // Said here, not in place of Rows, which would forget how the table was sorted.
-  if (!rows.length) return <p className="rounded-[18px] bg-white px-6 py-14 text-center text-soft">Nothing matches. Try another search{filtered ? " or filter" : ""}.</p>;
+  if (!rows.length)
+    return (
+      <p className="rounded-[18px] bg-white px-6 py-14 text-center text-soft">
+        Nothing matches. Try another search{filtered ? " or filter" : ""}.
+      </p>
+    );
 
   return (
     <div className="rounded-[18px] bg-white px-3 pt-1 pb-2">
@@ -145,8 +173,17 @@ const Rows = memo(function Rows<T extends Record>({ rows, filtered, label, colum
                 const sorted = header.column.getIsSorted();
                 const { width, right } = header.column.columnDef.meta!;
                 return (
-                  <th key={header.id} style={{ width }} aria-sort={sorted === "asc" ? "ascending" : sorted ? "descending" : "none"} className={`px-2 py-2.5 ${right ? "text-right" : "text-left"}`}>
-                    <button type="button" onClick={header.column.getToggleSortingHandler()} className={`max-w-full truncate rounded text-[13.5px] font-semibold hover:text-ink ${sorted ? "text-ink" : "text-soft"}`}>
+                  <th
+                    key={header.id}
+                    style={{ width }}
+                    aria-sort={sorted === "asc" ? "ascending" : sorted ? "descending" : "none"}
+                    className={`px-2 py-2.5 ${right ? "text-right" : "text-left"}`}
+                  >
+                    <button
+                      type="button"
+                      onClick={header.column.getToggleSortingHandler()}
+                      className={`max-w-full truncate rounded text-[13.5px] font-semibold hover:text-ink ${sorted ? "text-ink" : "text-soft"}`}
+                    >
                       {sorted && right && <span aria-hidden="true">{ARROWS[sorted]} </span>}
                       <table.FlexRender header={header} />
                       {sorted && !right && <span aria-hidden="true"> {ARROWS[sorted]}</span>}
@@ -154,14 +191,22 @@ const Rows = memo(function Rows<T extends Record>({ rows, filtered, label, colum
                   </th>
                 );
               })}
-              <th className="w-[108px]"><span className="sr-only">Actions</span></th>
+              <th className="w-[108px]">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           ))}
         </thead>
         <tbody>
-          {shown.map((row) => <TableRow key={row.id} record={row.original} {...{ columns, onEdit, onDelete }} />)}
+          {shown.map((row) => (
+            <TableRow key={row.id} record={row.original} {...{ columns, onEdit, onDelete }} />
+          ))}
           {/* Keeps the page its full height, so going back returns to the same place. */}
-          {waiting > 0 && <tr aria-hidden="true"><td colSpan={columns.length + 1} style={{ height: waiting * ROW_HEIGHT }} /></tr>}
+          {waiting > 0 && (
+            <tr aria-hidden="true">
+              <td colSpan={columns.length + 1} style={{ height: waiting * ROW_HEIGHT }} />
+            </tr>
+          )}
         </tbody>
       </table>
     </div>
@@ -169,17 +214,34 @@ const Rows = memo(function Rows<T extends Record>({ rows, filtered, label, colum
 }) as <T extends Record>(props: RowsProps<T>) => ReactNode;
 
 // Searching and sorting give the same records, so their rows needn't be drawn again.
-const TableRow = memo(function TableRow<T extends Record>({ record, columns, onEdit, onDelete }: { record: T } & Pick<Props<T>, "columns" | "onEdit" | "onDelete">) {
+const TableRow = memo(function TableRow<T extends Record>({
+  record,
+  columns,
+  onEdit,
+  onDelete,
+}: { record: T } & Pick<Props<T>, "columns" | "onEdit" | "onDelete">) {
   return (
     <tr className="group">
       {columns.map(({ id, meta }) => (
-        <td key={id} className={`h-11 truncate px-2 group-hover:bg-page first:rounded-l-[10px] ${meta!.right ? "text-right" : ""}`}>
-          {meta!.show(record)}
+        <td
+          key={id}
+          className={`h-11 truncate px-2 group-hover:bg-page first:rounded-l-[10px] ${meta!.right ? "text-right" : ""}`}
+        >
+          {(meta!.show as (row: T) => ReactNode)(record)}
         </td>
       ))}
       <td className="rounded-r-[10px] px-2 text-right whitespace-nowrap group-hover:bg-page">
-        <Button look="link" aria-label={`Edit ${record.name}`} onClick={() => onEdit(record)}>Edit</Button>
-        <Button look="link-danger" className="ml-3" aria-label={`Delete ${record.name}`} onClick={() => onDelete(record)}>Delete</Button>
+        <Button look="link" aria-label={`Edit ${record.name}`} onClick={() => onEdit(record)}>
+          Edit
+        </Button>
+        <Button
+          look="link-danger"
+          className="ml-3"
+          aria-label={`Delete ${record.name}`}
+          onClick={() => onDelete(record)}
+        >
+          Delete
+        </Button>
       </td>
     </tr>
   );

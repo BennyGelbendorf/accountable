@@ -10,8 +10,20 @@ test("money has cents only when there are some", () => {
 });
 
 test.each([
-  ["48000", 4_800_000], ["48,000", 4_800_000], ["$48,000.5", 4_800_050], [" $ 1,234,567.89 ", 123_456_789], ["0", 0], [".5", 50], ["0.29", 29], ["", null],
-  ["-5", undefined], ["4,80", undefined], ["1.234", undefined], ["ten", undefined], ["$", undefined], [".", undefined],
+  ["48000", 4_800_000],
+  ["48,000", 4_800_000],
+  ["$48,000.5", 4_800_050],
+  [" $ 1,234,567.89 ", 123_456_789],
+  ["0", 0],
+  [".5", 50],
+  ["0.29", 29],
+  ["", null],
+  ["-5", undefined],
+  ["4,80", undefined],
+  ["1.234", undefined],
+  ["ten", undefined],
+  ["$", undefined],
+  [".", undefined],
 ])("reads the amount %j", (typed, cents) => {
   expect(parseMoney(typed)).toBe(cents);
 });
@@ -25,7 +37,12 @@ test("short amounts for a chart's axis", () => {
 });
 
 test("counts and lists", () => {
-  expect([plural(1, "deal"), plural(0, "deal"), plural(2, "activity"), plural(1, "activity")]).toEqual(["1 deal", "0 deals", "2 activities", "1 activity"]);
+  expect([plural(1, "deal"), plural(0, "deal"), plural(2, "activity"), plural(1, "activity")]).toEqual([
+    "1 deal",
+    "0 deals",
+    "2 activities",
+    "1 activity",
+  ]);
   expect([listOf(["a"]), listOf(["a", "b"]), listOf(["a", "b", "c"])]).toEqual(["a", "a and b", "a, b and c"]);
 });
 

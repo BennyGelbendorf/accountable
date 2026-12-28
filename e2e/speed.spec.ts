@@ -44,7 +44,10 @@ test("every screen is ready within a second with 500 of each record @speed", asy
   for (const [address, ready, then = ready] of screens) {
     const seen = async () => (await ready(page).isVisible()) && (await then(page).isVisible());
     const start = Date.now();
-    await page.evaluate((to) => { history.pushState(null, "", to); dispatchEvent(new PopStateEvent("popstate")); }, address);
+    await page.evaluate((to) => {
+      history.pushState(null, "", to);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, address);
     await expect.poll(seen, { intervals: [20] }).toBe(true); // looks often, to measure closely
     taken[address] = Date.now() - start;
   }
