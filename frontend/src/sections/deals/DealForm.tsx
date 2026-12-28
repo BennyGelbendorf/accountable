@@ -1,6 +1,7 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useContacts, useOrganizations, useSave } from "../../api/queries";
+import { ApiError } from "../../api/client";
 import type { Deal, Stage } from "../../api/types";
 import { RecordOptions, SelectField, TextField } from "../../shared/fields";
 import { changedValues, FormDialog, Wide } from "../../shared/FormDialog";
@@ -10,7 +11,9 @@ import { Block, Loaded } from "../../shared/states";
 import { changeStage, isOpen, stageInfo, STAGES } from "./stages";
 
 /** Adds a deal at a stage, or changes the one given. */
-export function DealForm({ deal, stage: startStage = "New", onClose }: { deal?: Deal; stage?: Stage; onClose: () => void }) {
+export function DealForm({ deal: given, stage: startStage = "New", onClose }: { deal?: Deal; stage?: Stage; onClose: () => void }) {
+  // As it was when the form opened: the page behind can load a newer one, which must not look like a change made here.
+  const [deal] = useState(given);
   const organizations = useOrganizations();
   const contacts = useContacts();
   const start = deal ?? { stage: startStage, ...changeStage("New", startStage, { probability: stageInfo(startStage).probability, close_date: null, expected_close_date: null }) };
@@ -32,11 +35,13 @@ export function DealForm({ deal, stage: startStage = "New", onClose }: { deal?: 
   const save = useSave<Deal>();
   const showMessage = useMessage();
 
-  function followStage(next: Stage) {
+  function followStage(next: Stage, dateInput: HTMLInputElement) {
     const { stage: before, expected } = shown.current;
+    // A date typed only in part counts as empty, and would replace the one the deal has.
+    const typed = dateInput.validity.badInput ? form.formState.defaultValues?.close_date : form.getValues("close_date");
     const after = changeStage(before, next, {
       probability: Number(form.getValues("probability")),
-      close_date: form.getValues("close_date") || null,
+      close_date: typed || null,
       expected_close_date: expected,
     });
     shown.current = { stage: next, expected: after.expected_close_date };
@@ -48,9 +53,15 @@ export function DealForm({ deal, stage: startStage = "New", onClose }: { deal?: 
     form.clearErrors(["probability", "close_date"]);
   }
 
+  // The organization filled in from a contact. It follows the contact until the owner chooses one:
+  // with the keyboard, every contact on the way to the right one is chosen for a moment.
+  const filled = useRef("");
+
   function fillOrganization(contactId: string) {
+    if (form.getValues("organization_id") !== filled.current) return;
     const contact = contacts.data?.find(({ id }) => id === Number(contactId));
-    if (contact?.organization_id && !form.getValues("organization_id")) form.setValue("organization_id", String(contact.organization_id), { shouldDirty: true });
+    filled.current = String(contact?.organization_id ?? "");
+    form.setValue("organization_id", filled.current, { shouldDirty: true });
   }
 
   return (
@@ -64,9 +75,24 @@ export function DealForm({ deal, stage: startStage = "New", onClose }: { deal?: 
         const closing = stageChanged && !(isOpen(values.stage) && (!deal || isOpen(deal.stage)));
         // With a new stage, the probability and date on screen are the ones the owner chose, even if they match the old ones.
         const body = changedValues(values, dirtyFields, [...(stageChanged ? (["stage", "probability"] as const) : []), ...(closing ? (["close_date"] as const) : [])]);
+        // Left out, an organization set to None would be filled in from the contact. When there is nothing
+        // to fill in, it isn't sent: another window may have chosen one since the form opened.
+        const contact = contacts.data?.find(({ id }) => id === Number(values.contact_id));
+        if (body.contact_id && contact?.organization_id && !values.organization_id) body.organization_id = null;
         for (const name of ["contact_id", "organization_id", "probability"] as const) if (body[name]) body[name] = Number(body[name]);
         if ("value_cents" in body) body.value_cents = parseMoney(values.value_cents);
-        const saved = await save.mutateAsync(deal ? { method: "PATCH", path: `/deals/${deal.id}`, body } : { method: "POST", path: "/deals", body });
+        // An expected date changed before closing the deal is no longer on screen, but it is the one to go back to.
+        const { expected } = shown.current;
+        const expectedBefore = deal ? (isOpen(deal.stage) ? deal.close_date : deal.expected_close_date) : null;
+        const all = !isOpen(values.stage) && expected !== expectedBefore ? { ...body, expected_close_date: expected } : body;
+        const saved = await save.mutateAsync(deal ? { method: "PATCH", path: `/deals/${deal.id}`, body: all } : { method: "POST", path: "/deals", body: all }).catch((error) => {
+          // The date is no longer on screen, so say which one it is and how to get back to it.
+          if (error instanceof ApiError && error.fields.expected_close_date) {
+            const { expected_close_date: _, ...others } = error.fields;
+            throw new ApiError(error.status, "The expected close date you typed isn't valid. Choose an open stage again to correct it.", others);
+          }
+          throw error;
+        });
         showMessage(`${saved.name} ${deal ? "saved" : "added"}`);
         onClose();
       }}
@@ -80,9 +106,9 @@ export function DealForm({ deal, stage: startStage = "New", onClose }: { deal?: 
         )}
       </Loaded>
       <Loaded query={organizations} placeholder={<Block className="h-[66px]" />}>
-        {(all) => <SelectField label="Organization" error={errors.organization_id?.message} {...form.register("organization_id")}><RecordOptions records={all} /></SelectField>}
+        {(all) => <SelectField label="Organization" error={errors.organization_id?.message} {...form.register("organization_id", { onChange: () => { filled.current = ""; } })}><RecordOptions records={all} /></SelectField>}
       </Loaded>
-      <SelectField label="Stage" error={errors.stage?.message} {...form.register("stage", { onChange: (event) => followStage(event.target.value) })}>
+      <SelectField label="Stage" error={errors.stage?.message} {...form.register("stage", { onChange: (event) => followStage(event.target.value, event.target.form.elements.namedItem("close_date")) })}>
         {STAGES.map(({ name }) => <option key={name}>{name}</option>)}
       </SelectField>
       <TextField

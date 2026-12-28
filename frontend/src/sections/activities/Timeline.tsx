@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Link } from "react-router";
 import { useTimeline } from "../../api/queries";
 import type { Activity } from "../../api/types";
@@ -7,6 +7,7 @@ import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
 import { dateAndTime, shortDate } from "../../shared/format";
 import { Panel } from "../../shared/Panel";
 import { Block, EmptyState, Loaded } from "../../shared/states";
+import { useShowRest } from "../../shared/useShowRest";
 import { ActivityForm } from "./ActivityForm";
 import { DueLabel } from "./DueLabel";
 import { TYPE_NAMES } from "./types";
@@ -24,9 +25,7 @@ export function Timeline({ of, id }: { of: "contacts" | "deals"; id: number }) {
       <Loaded query={query} placeholder={<div className="grid gap-5">{Array.from({ length: 4 }, (_, row) => <Block key={row} className="h-12" />)}</div>}>
         {(entries) =>
           entries.length ? (
-            <ul className="grid gap-1">
-              {entries.map((entry) => <Entry key={entry.id} entry={entry} showDeal={of === "contacts"} onEdit={setEditing} onDelete={setDeleting} />)}
-            </ul>
+            <Entries entries={entries} showDeal={of === "contacts"} onEdit={setEditing} onDelete={setDeleting} />
           ) : (
             <EmptyState title="Nothing logged yet" text="Log a note, call or email, and add a follow-up date if something needs doing next." action={log} />
           )
@@ -38,7 +37,26 @@ export function Timeline({ of, id }: { of: "contacts" | "deals"; id: number }) {
   );
 }
 
-function Entry({ entry, showDeal, onEdit, onDelete }: { entry: Activity; showDeal: boolean; onEdit: (entry: Activity) => void; onDelete: (entry: Activity) => void }) {
+type Options = { showDeal: boolean; onEdit: (entry: Activity) => void; onDelete: (entry: Activity) => void };
+
+/** More than fit in a tall window. */
+const FIRST_ENTRIES = 25;
+const ENTRY_HEIGHT = 100; // about as tall as they get
+
+/** Draws the entries that fit in the window at once, and the rest a moment later. */
+function Entries({ entries, ...options }: { entries: Activity[] } & Options) {
+  const shown = useShowRest() ? entries : entries.slice(0, FIRST_ENTRIES);
+  const waiting = entries.length - shown.length;
+  return (
+    <ul className="grid gap-1">
+      {shown.map((entry) => <Entry key={entry.id} entry={entry} {...options} />)}
+      {/* Keeps the page tall enough for going back to return to the same place. */}
+      {waiting > 0 && <li aria-hidden="true" style={{ height: waiting * ENTRY_HEIGHT }} />}
+    </ul>
+  );
+}
+
+const Entry = memo(function Entry({ entry, showDeal, onEdit, onDelete }: { entry: Activity } & Options) {
   const { type, description, occurred_at, follow_up_date, done, deal_id, deal_name } = entry;
   const { mark, isPending } = useMarkDone();
   const written = type === "stage_change"; // by the app, so it can't be changed
@@ -55,7 +73,8 @@ function Entry({ entry, showDeal, onEdit, onDelete }: { entry: Activity; showDea
         {follow_up_date && (
           <p className="mt-1.5 flex items-center gap-3 text-sm">
             {done ? <span className="text-soft">Follow-up for {shortDate(follow_up_date)}, done</span> : <><span className="text-soft">Follow-up</span><DueLabel date={follow_up_date} /></>}
-            <Button look="link" disabled={isPending} onClick={() => mark(entry, !done)}>{done ? "Mark not done" : "Mark done"}</Button>
+            {/* Not disabled while saving, which would lose the keyboard's place. */}
+            <Button look="link" onClick={() => !isPending && mark(entry, !done)}>{done ? "Mark not done" : "Mark done"}</Button>
           </p>
         )}
       </div>
@@ -67,4 +86,4 @@ function Entry({ entry, showDeal, onEdit, onDelete }: { entry: Activity; showDea
       )}
     </li>
   );
-}
+});

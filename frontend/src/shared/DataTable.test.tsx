@@ -53,6 +53,16 @@ test("search ignores case and finds linked names", async () => {
   expect(screen.getByText(/Nothing matches/)).toBeInTheDocument();
 });
 
+test("a search with no matches keeps the sorting", async () => {
+  const user = await showDeals();
+  await user.click(screen.getByRole("button", { name: "Value" }));
+  await user.type(screen.getByRole("searchbox"), "zzz");
+  expect(screen.getByText(/Nothing matches/)).toBeInTheDocument();
+  await user.clear(screen.getByRole("searchbox"));
+  expect(names()).toEqual(["Banners", "Chairs", "awnings"]);
+  expect(screen.getByRole("columnheader", { name: /Value/ })).toHaveAttribute("aria-sort", "ascending");
+});
+
 test("the status filter works together with the search", async () => {
   fakeBackend({
     "GET /contacts": [

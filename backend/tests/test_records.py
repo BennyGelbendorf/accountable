@@ -53,6 +53,11 @@ def test_numbers_out_of_range_are_refused(api):
     assert api.error_for("POST", "/deals", {"name": "D", "probability": -1}) == {"probability": "Enter 0 or more"}
 
 
+def test_the_largest_value_is_given_in_dollars(api):
+    assert api.deal(value_cents=10**13)["value_cents"] == 10**13
+    assert api.error_for("POST", "/deals", {"name": "D", "value_cents": 10**13 + 1}) == {"value_cents": "Enter $100,000,000,000 or less"}
+
+
 def test_money_is_exact_to_the_cent(api):
     organization = api.organization()
     for cents in (10, 20, 999_999_999_99):
@@ -68,6 +73,9 @@ def test_main_contact_fills_an_empty_organization_only(api):
     empty, chosen = api.deal(), api.deal(organization_id=other["id"])
     assert api.patch(f"/deals/{empty['id']}", {"contact_id": ann["id"]})["organization_name"] == "Acme"
     assert api.patch(f"/deals/{chosen['id']}", {"contact_id": ann["id"]})["organization_name"] == "Other"
+    # None chosen together with the contact is kept.
+    assert api.deal(contact_id=ann["id"], organization_id=None)["organization_name"] is None
+    assert api.patch(f"/deals/{api.deal()['id']}", {"contact_id": ann["id"], "organization_id": None})["organization_name"] is None
     # The two aren't forced to match, so it can be emptied again.
     assert api.patch(f"/deals/{empty['id']}", {"organization_id": None})["organization_name"] is None
 
@@ -93,6 +101,31 @@ def test_done_goes_with_a_follow_up_date(api):
     assert (cleared["done"], cleared["follow_up_date"]) == (False, None)
     assert "done" in api.error_for("PATCH", path, {"done": True})
     assert "done" in api.error_for("POST", "/activities", {"type": "note", "description": "x", "contact_id": ann["id"], "done": True})
+
+
+def test_a_done_follow_up_with_a_new_date_is_to_do_again(api):
+    activity = api.activity(contact_id=api.contact()["id"], follow_up_date="2026-01-05", done=True)
+    path = f"/activities/{activity['id']}"
+    assert api.patch(path, {"follow_up_date": "2026-01-05", "description": "Same date"})["done"] is True
+    assert api.patch(path, {"follow_up_date": "2026-02-05"})["done"] is False
+    assert api.patch(path, {"follow_up_date": "2026-03-05", "done": True})["done"] is True
+
+
+def test_a_year_typed_with_two_digits_is_refused(api):
+    message = "Enter a date in 2000 or later, with the year in full"
+    ann = api.contact()
+    assert api.error_for("POST", "/deals", {"name": "D", "close_date": "0026-12-27"}) == {"close_date": message}
+    logged = {"type": "note", "description": "x", "contact_id": ann["id"]}
+    assert api.error_for("POST", "/activities", {**logged, "follow_up_date": "0027-12-30"}) == {"follow_up_date": message}
+    assert api.error_for("POST", "/activities", {**logged, "occurred_at": "0026-12-27T10:00:00Z"}) == {"occurred_at": message}
+    assert api.deal(close_date="2000-01-01")["close_date"] == "2000-01-01"
+
+
+def test_numbers_too_large_for_the_database_are_missing_records(api):
+    huge = 10**20
+    for path in (f"/organizations/{huge}", f"/contacts/{huge}", f"/deals/{huge}", f"/deals/{huge}/timeline", f"/deals/-{huge}"):
+        assert "no longer exists" in api.get(path, 404)["message"]
+    assert "contact_id" in api.error_for("POST", "/deals", {"name": "D", "contact_id": huge})
 
 
 def test_missing_records_give_404(api):

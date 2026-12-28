@@ -31,6 +31,8 @@ test("add, edit and delete a deal without the mouse", async ({ page }) => {
   await page.keyboard.press("Tab");
   await page.keyboard.type("Priya");
   await expect(page.getByLabel("Main contact").locator("option:checked")).toHaveText("Priya Nair");
+  // Typing chose Paul Nowak of Pinecrest Schools on the way
+  await expect(page.getByLabel("Organization").locator("option:checked")).toHaveText("Fenwick Tea");
   await page.keyboard.press("Enter");
   if (await page.getByRole("dialog").isVisible()) { // Enter opens the list in some versions of Chrome
     await page.getByLabel("Name").focus();
@@ -39,6 +41,7 @@ test("add, edit and delete a deal without the mouse", async ({ page }) => {
   await message(page, "AAA first added");
   await expect(page.getByRole("button", { name: "Add deal" })).toBeFocused();
 
+  await expect(row(page, "AAA first")).toBeVisible();
   await tabTo(page, "Edit AAA first");
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("Name")).toBeFocused();
@@ -54,4 +57,11 @@ test("add, edit and delete a deal without the mouse", async ({ page }) => {
   await tabTo(page, "Delete deal");
   await page.keyboard.press("Enter");
   await expect(row(page, "AAA first edited")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Delete Annual service plan" })).toBeFocused(); // the next row
+
+  await page.goto("/deals/1");
+  await page.getByRole("button", { name: "Delete", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Delete deal" }).press("Enter");
+  await expect(page).toHaveURL("/deals");
+  await expect(page.getByRole("main")).toBeFocused();
 });

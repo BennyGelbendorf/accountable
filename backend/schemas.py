@@ -15,6 +15,8 @@ Stage = Literal["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
 Status = Literal["Lead", "Qualified", "Customer"]
 LoggedType = Literal["note", "call", "email"]
 
+_LARGEST_CENTS = 10**13
+_EARLIEST_YEAR = 2000
 _EMAIL = re.compile(r"[^@\s,;<>]+@[^@\s.,;<>]+(\.[^@\s.,;<>]+)+")
 _HOST = re.compile(r"([\w-]+\.)+[^\W\d_][\w-]+")
 _OTHER_SCHEME = re.compile(r"[a-z][a-z0-9+.-]*:(?!\d)", re.IGNORECASE)
@@ -45,6 +47,19 @@ def _check_website(value: str) -> str:
     return value
 
 
+def _check_largest(cents: int) -> int:
+    if cents > _LARGEST_CENTS:
+        raise ValueError(f"Enter ${_LARGEST_CENTS // 100:,} or less")
+    return cents
+
+
+def _check_year(value: date) -> date:
+    """A year typed as 26 arrives as 0026, which would be saved without anyone noticing."""
+    if value.year < _EARLIEST_YEAR:
+        raise ValueError(f"Enter a date in {_EARLIEST_YEAR} or later, with the year in full")
+    return value
+
+
 def _text(limit: int):
     return StringConstraints(strip_whitespace=True, min_length=1, max_length=limit)
 
@@ -55,8 +70,10 @@ ShortText = Annotated[Annotated[str, _text(200)] | None, BeforeValidator(_blank_
 LongText = Annotated[Annotated[str, _text(5000)] | None, BeforeValidator(_blank_is_empty)]
 Email = Annotated[Annotated[str, _text(200), AfterValidator(_check_email)] | None, BeforeValidator(_blank_is_empty)]
 Website = Annotated[Annotated[str, _text(500), AfterValidator(_check_website)] | None, BeforeValidator(_blank_is_empty)]
-Cents = Annotated[int, Field(strict=True, ge=0, le=10**13)]
+Cents = Annotated[int, Field(strict=True, ge=0), AfterValidator(_check_largest)]
 Percent = Annotated[int, Field(strict=True, ge=0, le=100)]
+PlainDate = Annotated[date, AfterValidator(_check_year)]
+Moment = Annotated[AwareDatetime, AfterValidator(_check_year)]
 
 
 class Input(BaseModel):
@@ -98,7 +115,8 @@ class DealUpdate(Input):
     stage: Stage = "New"
     value_cents: Cents | None = None
     probability: Percent = None
-    close_date: date | None = None
+    close_date: PlainDate | None = None
+    expected_close_date: PlainDate | None = None  # the date to restore on reopening; only for a closed deal
 
 
 class DealCreate(DealUpdate):
@@ -113,8 +131,8 @@ class DealMove(Input):
 class ActivityUpdate(Input):
     type: LoggedType = None
     description: Description = None
-    occurred_at: AwareDatetime = None
-    follow_up_date: date | None = None
+    occurred_at: Moment = None
+    follow_up_date: PlainDate | None = None
     done: bool = False
 
 

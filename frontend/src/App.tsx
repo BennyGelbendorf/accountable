@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Route, Routes, useLocation, useNavigationType } from "react-router";
+import { useContacts, useOrganizations } from "./api/queries";
 import { ContactPage } from "./sections/contacts/ContactPage";
 import { ContactsPage } from "./sections/contacts/ContactsPage";
 import { DashboardPage } from "./sections/dashboard/DashboardPage";
@@ -21,12 +22,23 @@ function useStartAtTop() {
   }, [pathname, type]);
 }
 
+/**
+ * Keeps the lists that forms choose from loaded. Otherwise those fields are missing for a moment when a
+ * form opens, and a quick Tab lands on the field after them. Apart from App, so new lists don't draw it again.
+ */
+function FormLists() {
+  useContacts();
+  useOrganizations();
+  return null;
+}
+
 export function App() {
   useStartAtTop();
   return (
     <div className="grid grid-cols-[196px_minmax(0,1fr)]">
+      <FormLists />
       <Navigation><ClearSampleData /></Navigation>
-      <main className="min-w-0 px-6 pt-[26px] pb-[30px]">
+      <main tabIndex={-1} className="min-w-0 outline-none px-6 pt-[26px] pb-[30px]">
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/organizations" element={<OrganizationsPage />} />

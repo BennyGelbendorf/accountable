@@ -5,7 +5,7 @@ import { Button } from "./Button";
 import { DIALOG, OVERLAY } from "./FormDialog";
 import { useReturnFocus } from "./useReturnFocus";
 
-/** Asks before doing something that can't be undone. */
+/** Asks before removing something, which can't be undone. */
 export function Confirmation({ title, action, ready = true, onConfirm, onClose, children }: {
   title: string;
   action: string;
@@ -14,7 +14,7 @@ export function Confirmation({ title, action, ready = true, onConfirm, onClose, 
   onClose: () => void;
   children: ReactNode;
 }) {
-  const returnFocus = useReturnFocus();
+  const { returnFocus, removed } = useReturnFocus();
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState<string>();
 
@@ -23,6 +23,7 @@ export function Confirmation({ title, action, ready = true, onConfirm, onClose, 
     setProblem(undefined);
     try {
       await onConfirm();
+      removed();
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       setProblem(error.message);

@@ -1,10 +1,12 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Route, Routes } from "react-router";
 import { expect, test, vi } from "vitest";
 import type { Deal } from "../../api/types";
 import { isoDate } from "../../shared/format";
 import { fakeBackend, makeContact, makeDeal, makeOrganization, show, type Sent } from "../../test-tools";
 import { DealForm } from "./DealForm";
+import { DealPage } from "./DealPage";
 import { changeStage } from "./stages";
 
 const acme = makeOrganization({ id: 5, name: "Acme" });
@@ -72,6 +74,80 @@ test("choosing a contact fills an empty organization", async () => {
   expect(field("Organization")).toHaveValue("5");
   await submit();
   expect(sent[0]!.body).toEqual({ contact_id: 6, organization_id: 5 });
+});
+
+test("an organization set back to None is sent with the contact", async () => {
+  const { user, sent, submit, field } = await open();
+  await user.type(field(/Name/), "Desks");
+  await user.selectOptions(field("Main contact"), "Ann");
+  await user.selectOptions(field("Organization"), "None");
+  await submit();
+  expect(sent[0]!.body).toMatchObject({ contact_id: 6, organization_id: null });
+});
+
+test("a contact without an organization leaves the deal's organization alone", async () => {
+  const deal = makeDeal();
+  const sent = fakeBackend({ "GET /organizations": [acme], "GET /contacts": [makeContact({ id: 7, name: "Bo" })], [`PATCH /deals/${deal.id}`]: deal });
+  show(<DealForm deal={deal} onClose={() => {}} />);
+  await screen.findByRole("option", { name: "Bo" });
+  const user = userEvent.setup();
+  await user.selectOptions(screen.getByLabelText("Main contact"), "Bo");
+  await user.click(screen.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]!.body).toEqual({ contact_id: 7 });
+});
+
+test("an organization that was filled in follows the contact, but one that was chosen stays", async () => {
+  const other = makeOrganization({ id: 8, name: "Other" });
+  const people = [ann, makeContact({ id: 7, name: "Bo", organization_id: 8 }), makeContact({ id: 9, name: "Cy" })];
+  fakeBackend({ "GET /organizations": [acme, other], "GET /contacts": people });
+  show(<DealForm onClose={() => {}} />);
+  await screen.findByRole("option", { name: "Cy" });
+  const user = userEvent.setup();
+  const [contact, organization] = [screen.getByLabelText("Main contact"), screen.getByLabelText("Organization")];
+  for (const [name, expected] of [["Ann", "Acme"], ["Bo", "Other"], ["Cy", "None"], ["Ann", "Acme"]] as const) {
+    await user.selectOptions(contact, name);
+    expect(organization).toHaveDisplayValue(expected);
+  }
+  await user.selectOptions(organization, "Other");
+  await user.selectOptions(contact, "Bo");
+  await user.selectOptions(contact, "Ann");
+  expect(organization).toHaveDisplayValue("Other");
+});
+
+test("a refused expected date that is no longer on screen is explained", async () => {
+  const { user, submit, field } = await open(makeDeal({ stage: "Proposal" }), () => ({ status: 422, body: { message: "No", fields: { expected_close_date: "Enter a date in 2000 or later" } } }));
+  await user.selectOptions(field("Stage"), "Won");
+  await submit();
+  expect(await screen.findByRole("alert")).toHaveTextContent("The expected close date you typed isn't valid. Choose an open stage again to correct it.");
+});
+
+test("an expected date changed before choosing Won is sent too", async () => {
+  const { user, sent, submit, field } = await open(makeDeal({ stage: "Proposal", close_date: "2027-03-01" }));
+  await user.clear(field("Expected close date"));
+  await user.type(field("Expected close date"), "2027-04-01");
+  await user.selectOptions(field("Stage"), "Won");
+  await submit();
+  expect(sent[0]!.body).toEqual({ stage: "Won", probability: 100, close_date: today, expected_close_date: "2027-04-01" });
+});
+
+test("a stage changed in another window while the form is open isn't undone", async () => {
+  let deal = makeDeal({ id: 900 });
+  const path = "/deals/900";
+  const sent = fakeBackend({
+    "GET /organizations": [acme], "GET /contacts": [ann], [`GET ${path}/timeline`]: [],
+    [`GET ${path}`]: () => ({ body: deal }), [`PATCH ${path}`]: () => ({ body: deal }),
+  });
+  show(<Routes><Route path="/deals/:id" element={<DealPage />} /></Routes>, path);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Edit" }));
+  await screen.findByRole("option", { name: "Acme" });
+  deal = { ...deal, stage: "Won", probability: 100, close_date: today };
+  window.dispatchEvent(new Event("focus"));
+  await screen.findByText("Won", { selector: "span" }); // the page behind the form has the new stage
+  await user.type(screen.getByLabelText(/Value/), "13,000");
+  await user.click(screen.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(sent).toEqual([{ method: "PATCH", path, body: { value_cents: 1_300_000 } }]));
 });
 
 test("changing the stage shows its probability and date, and sends what is shown", async () => {

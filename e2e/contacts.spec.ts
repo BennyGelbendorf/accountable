@@ -39,3 +39,12 @@ test("add, find, sort, edit and delete contacts", async ({ page, backend }) => {
     await expect(row(page, "Priya Nair")).toHaveCount(0);
   }
 });
+
+test("a long table shows every row, and going back returns to the same place", async ({ page }) => {
+  await page.goto("/contacts");
+  await expect.poll(async () => (await rowNames(page)).length).toBe(60);
+  await page.getByRole("link", { name: "Zoe Bennett", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zoe Bennett");
+  await page.goBack();
+  await expect(page.getByRole("link", { name: "Zoe Bennett", exact: true })).toBeInViewport();
+});

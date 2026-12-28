@@ -26,23 +26,26 @@ test("every screen is ready within a second with 500 of each record @speed", asy
   await backend.start();
 
   const link = (name: string) => (on: Page) => on.getByRole("link", { name, exact: true }).first();
-  const screens: [address: string, ready: (on: Page) => Locator][] = [
+  const newest = (on: Page) => on.getByText("Note 1", { exact: true }); // like the tables, the rest follows
+  const heading = (name: string) => (on: Page) => on.getByRole("heading", { level: 1, name, exact: true });
+  // The heading names the record, so the screen before can't be taken for it.
+  const screens: [address: string, ready: (on: Page) => Locator, then?: (on: Page) => Locator][] = [
     ["/", (on) => on.getByRole("region", { name: "Follow-ups", exact: true })],
     ["/organizations", link("Organization 1")],
     ["/contacts", link("Contact 1")],
     ["/deals", link("Deal 1")],
     ["/pipeline", (on) => card(on, "Deal 6")],
-    ["/organizations/1", (on) => on.getByRole("heading", { level: 1 })],
-    ["/contacts/1", (on) => on.getByText("Note 499")],
-    ["/deals/1", (on) => on.getByText("Note 499")],
+    ["/organizations/1", heading("Organization 1")],
+    ["/contacts/1", heading("Contact 1"), newest],
+    ["/deals/1", heading("Deal 1"), newest],
   ];
   await page.goto("/nowhere"); // the app itself is loaded, as when the owner moves between sections
   const taken: Record<string, number> = {};
-  for (const [address, ready] of screens) {
-    const target = ready(page);
+  for (const [address, ready, then = ready] of screens) {
+    const seen = async () => (await ready(page).isVisible()) && (await then(page).isVisible());
     const start = Date.now();
     await page.evaluate((to) => { history.pushState(null, "", to); dispatchEvent(new PopStateEvent("popstate")); }, address);
-    await target.waitFor();
+    await expect.poll(seen, { intervals: [20] }).toBe(true); // looks often, to measure closely
     taken[address] = Date.now() - start;
   }
 

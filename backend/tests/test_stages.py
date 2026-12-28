@@ -70,6 +70,14 @@ def test_editing_the_date_and_stage_together_remembers_the_old_expected_date():
     assert path(closed, "New")["close_date"] == SOON
 
 
+def test_an_expected_date_changed_while_closing_is_restored():
+    later = date(2026, 7, 31)
+    assert path(changed(deal(close_date=SOON), stage="Won", expected_close_date=later), "New")["close_date"] == later
+    assert path(changed(deal(close_date=SOON), stage="Won", expected_close_date=None), "New")["close_date"] is None
+    assert changed(deal(close_date=SOON), expected_close_date=later)["expected_close_date"] is None  # an open deal has none
+    assert "expected_close_date" not in rules.new_deal({"stage": "New", "expected_close_date": later}, TODAY)
+
+
 @pytest.mark.parametrize("stage", ["Won", "Lost"])
 def test_a_deal_created_closed_has_a_date(stage):
     assert rules.new_deal({"stage": stage}, TODAY)["close_date"] == TODAY

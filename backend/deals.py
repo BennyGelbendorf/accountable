@@ -61,8 +61,8 @@ def _place_at_top(connection: Connection, deal_id: int, stage: str) -> None:
 
 
 def _fill_organization(connection: Connection, contact_id: int | None, organization_id: int | None, values: dict) -> None:
-    """Choosing a main contact fills in the organization if it is empty."""
-    if contact_id is not None and organization_id is None:
+    """Choosing a main contact fills in the organization if it is empty, unless it was set to none in the same change."""
+    if contact_id is not None and organization_id is None and "organization_id" not in values:
         values["organization_id"] = connection.scalar(select(contacts.c.organization_id).where(contacts.c.id == contact_id))
 
 

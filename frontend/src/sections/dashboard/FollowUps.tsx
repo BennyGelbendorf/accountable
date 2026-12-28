@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Activity } from "../../api/types";
 import { Button } from "../../shared/Button";
 import { Panel } from "../../shared/Panel";
+import { buttonBeside, focusOrPage } from "../../shared/useReturnFocus";
 import { DueLabel } from "../activities/DueLabel";
 import { useMarkDone } from "../activities/useMarkDone";
 import { ActivityLink } from "./ActivityLink";
@@ -11,6 +12,17 @@ const FIRST = 8;
 export function FollowUps({ followUps, className }: { followUps: Activity[]; className: string }) {
   const [all, setAll] = useState(false);
   const { mark, isPending } = useMarkDone();
+  // The row that is done goes away, so the focus moves to the one beside it, once its button can be used again.
+  const moveFocus = useRef<() => void>(undefined);
+  useEffect(() => {
+    if (isPending) return;
+    moveFocus.current?.();
+    moveFocus.current = undefined;
+  }, [isPending]);
+  const markDone = (activity: Activity, button: HTMLElement) => {
+    const next = buttonBeside(button);
+    mark(activity, true, () => { moveFocus.current = () => focusOrPage(next); });
+  };
   const shown = all ? followUps : followUps.slice(0, FIRST);
 
   return (
@@ -27,7 +39,7 @@ export function FollowUps({ followUps, className }: { followUps: Activity[]; cla
                   {activity.deal_id && activity.contact_name && `, ${activity.contact_name}`}
                 </small>
               </span>
-              <Button look="link" disabled={isPending} aria-label={`Mark done: ${activity.description}`} onClick={() => mark(activity, true)}>Mark done</Button>
+              <Button look="link" disabled={isPending} aria-label={`Mark done: ${activity.description}`} onClick={(event) => markDone(activity, event.currentTarget)}>Mark done</Button>
             </li>
           ))}
         </ul>

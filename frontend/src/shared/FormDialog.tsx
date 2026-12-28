@@ -20,14 +20,20 @@ type Props<Values extends FieldValues> = {
 
 /** A form over the current screen, with the cursor in the first field. */
 export function FormDialog<Values extends FieldValues>({ title, saveLabel, form, onSave, onClose, children }: Props<Values>) {
-  const returnFocus = useReturnFocus();
+  const { returnFocus } = useReturnFocus();
   const content = useRef<HTMLDivElement>(null);
   const { isDirty, isSubmitting, errors } = useFormState({ control: form.control });
+  // The browser gives a date typed only in part as empty, so it would be saved as no date.
+  const unfinishedDates = () => [...(content.current?.querySelectorAll("input") ?? [])].filter((input) => input.validity.badInput).map(({ name }) => name as Path<Values>);
+  const showUnfinished = (names: Path<Values>[], shouldFocus: boolean) =>
+    names.forEach((name, index) => form.setError(name, { message: "Enter a complete date, or clear it" }, { shouldFocus: shouldFocus && index === 0 }));
   const keepChanges = (event: Event) => {
-    if (isDirty || isSubmitting) event.preventDefault();
+    if (isDirty || isSubmitting || unfinishedDates().length) event.preventDefault();
   };
 
   const save = form.handleSubmit(async (values) => {
+    const unfinished = unfinishedDates();
+    if (unfinished.length) return showUnfinished(unfinished, true);
     try {
       await onSave(values);
     } catch (error) {
@@ -36,7 +42,7 @@ export function FormDialog<Values extends FieldValues>({ title, saveLabel, form,
       beside.forEach(([name, message], index) => form.setError(name as Path<Values>, { message }, { shouldFocus: index === 0 }));
       if (!beside.length) form.setError("root", { message: Object.values(error.fields)[0] ?? error.message });
     }
-  });
+  }, (found) => showUnfinished(unfinishedDates().filter((name) => !(name in found)), false));
 
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>

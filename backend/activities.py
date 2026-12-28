@@ -59,6 +59,8 @@ def change(activity_id: int, body: schemas.ActivityUpdate):
     changes = body.sent()
     with database.write() as connection:
         activity = get_logged(connection, activity_id)
+        if changes.get("follow_up_date", activity["follow_up_date"]) != activity["follow_up_date"]:
+            changes.setdefault("done", False)  # a new date is something new to do
         _check_done(changes, changes.get("follow_up_date", activity["follow_up_date"]))
         if changes:
             connection.execute(update(activities).where(activities.c.id == activity_id).values(changes))

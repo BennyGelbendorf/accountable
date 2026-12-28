@@ -1,4 +1,5 @@
 import { expect, test } from "./app";
+import { ORIGIN } from "./settings";
 import { card } from "./tools";
 
 test("opens on the dashboard with sample data on every screen", async ({ page }) => {
@@ -27,4 +28,13 @@ test("an unknown address has a way back", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "We can't find that page" })).toBeVisible();
   await page.getByRole("link", { name: "Go to the dashboard" }).click();
   await expect(page).toHaveURL("/");
+});
+
+test("other websites on this computer can't use the API", async () => {
+  const headers = { Origin: "http://localhost:3000", "Access-Control-Request-Method": "PATCH", "Access-Control-Request-Headers": "content-type" };
+  for (const method of ["GET", "OPTIONS"]) {
+    const response = await fetch(`${ORIGIN}/api/contacts`, { method, headers });
+    expect(response.headers.get("access-control-allow-origin")).toBeNull();
+    expect(response.ok).toBe(method === "GET");
+  }
 });

@@ -1,12 +1,13 @@
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
-import { useState } from "react";
+import { startTransition, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Stage } from "../../api/types";
 import { Button } from "../../shared/Button";
 import { usd } from "../../shared/format";
 import { Block, EmptyState, Loaded } from "../../shared/states";
 import { DealForm } from "../deals/DealForm";
 import { STAGES } from "../deals/stages";
-import { openTotals } from "./board";
+import { openTotals, type Board } from "./board";
 import { Column } from "./Column";
 import { useBoard } from "./useBoard";
 
@@ -42,16 +43,30 @@ export function PipelinePage() {
                 <EmptyState title="Your deals, stage by stage" text="Add a deal here or in any column, then drag its card as the sale moves along." action={add} />
               </div>
             )}
-            <DragDropContext onDragEnd={drop} dragHandleUsageInstructions="Press Enter to open the deal. Press Space to pick up the card, use the arrow keys to move it, and press Space again to drop it or Escape to cancel.">
-              <div className="grid min-h-0 flex-1 grid-cols-6 gap-2">
-                {STAGES.map((stage) => <Column key={stage.name} stage={stage} deals={board![stage.name]} onAdd={() => setAdding(stage.name)} />)}
-              </div>
-            </DragDropContext>
+            <Columns board={board!} onDrop={drop} onAdd={setAdding} />
           </>
         )}
       </Loaded>
       {adding && <DealForm stage={adding} onClose={() => setAdding(undefined)} />}
     </div>
+  );
+}
+
+/** Draws the cards that fit in the window at once, and the rest a moment later. */
+function Columns({ board, onDrop, onAdd }: { board: Board; onDrop: (result: DropResult) => void; onAdd: (stage: Stage) => void }) {
+  const [showAll, setShowAll] = useState(false);
+  useEffect(() => startTransition(() => setShowAll(true)), []);
+  return (
+    <DragDropContext
+      // Cards can't be added during a drag, so any still missing are drawn just before it starts.
+      onBeforeCapture={() => flushSync(() => setShowAll(true))}
+      onDragEnd={onDrop}
+      dragHandleUsageInstructions="Press Enter to open the deal. Press Space to pick up the card, use the arrow keys to move it, and press Space again to drop it or Escape to cancel."
+    >
+      <div className="grid min-h-0 flex-1 grid-cols-6 gap-2">
+        {STAGES.map((stage) => <Column key={stage.name} stage={stage} deals={board[stage.name]} showAll={showAll} onAdd={() => onAdd(stage.name)} />)}
+      </div>
+    </DragDropContext>
   );
 }
 

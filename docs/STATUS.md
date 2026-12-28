@@ -42,6 +42,8 @@ The commands are in `AGENTS.md`. The backend doesn't reload by itself: restart `
 
 Run on 2026-12-27, on Windows 11 with Node.js 26.15 and Chrome 159.
 
+Run again on 2026-12-28, after the fixes below: types, 90 frontend, 120 backend and 35 end-to-end tests pass, including the speed check. In six runs of that check, every screen with 500 records was ready in under 0.7 seconds, and typing 8 letters in the search took under 0.3 seconds. The dashboard is the slowest; the others took under 0.3 seconds.
+
 | Check | Result |
 |---|---|
 | `npm test` | Passes in about 2 minutes: types, 83 frontend, 115 backend and 28 end-to-end tests, including the speed check |
@@ -62,6 +64,48 @@ Run on 2026-12-27, on Windows 11 with Node.js 26.15 and Chrome 159.
 | 7. Looks sharp and on brand | Screenshots compared with the mockup. The owner's opinion is still needed |
 | 8. Used by a person | **Not yet.** Only automated tests and scripts have used it so far |
 | 9. Clear sample data, empty screens | `clear-sample` |
+
+## Issues found in review
+
+Found on 2026-12-28, reviewing the branch against `docs/REVIEW.md`.
+
+| Issue | Status |
+|---|---|
+| Important: saving a deal form left open on the deal's page undid a stage change made in another window | Fixed, with a test |
+| Important: setting a deal's organization to None while choosing a main contact was ignored | Fixed, with tests. R3 in the spec now says so |
+| Nit: a deal value over the limit gave the limit in cents, though the field is in dollars | Fixed, with a test |
+| The speed check failed, on battery and on mains power: screens with 500 records took up to 2.1 seconds, nearly all of it drawing rows | Fixed. Tables and the board draw what fits in the window first, then the rest. Searching no longer draws unchanged rows again |
+| Pressing Tab quickly in a new deal form could skip Main contact, which was still loading, and change the stage instead | Fixed. The lists that forms choose from stay loaded |
+
+Found in a second review on 2026-12-28.
+
+| Issue | Status |
+|---|---|
+| Important: other websites served from this computer could read, change and erase the data, because Vite allowed them through to the backend | Fixed, with a test |
+| Important: a date typed only in part was saved as no date, without a warning. A new follow-up was lost, and a deal's close date erased | Fixed, with a test. The form now asks for a complete date |
+| Important: a search with no matches put a table's sorting back to Name | Fixed, with a test |
+| Nit: `docs/TECH_STACK.md` said any Node.js 24 works, but 24.15 or later is needed | Fixed |
+
+Found in a third review on 2026-12-28.
+
+| Issue | Status |
+|---|---|
+| Important: a year typed with two digits was saved as the first century, such as 0027. A follow-up looked 730,118 days overdue, and a won deal was missing from the charts | Fixed, with tests. Dates before 2000 are refused, and R1 in the spec says so |
+| Important: choosing a main contact who has no organization erased an organization set in another window while the form was open | Fixed, with a test |
+| Important: a contact with a very long timeline could take just over a second to open, so the speed check failed now and then | Fixed. Most of that time belonged to the screens before it: the check took their headings for the new screen's, and looked only every half second. It now waits for each screen's own heading and looks often. Long timelines also draw what fits in the window first |
+| Nit: an expected close date changed together with the stage, to Won or Lost, was lost on reopening the deal | Fixed, with tests. R7 in the spec says so |
+| Nit: a done follow-up given a new date stayed done, so it wasn't on the dashboard | Fixed, with a test. A new date makes it not done, and R4 in the spec says so |
+| Nit: after deleting a row, the keyboard focus went back to the top of the page | Fixed, with a test. It goes to the next row, or to the page when there is none |
+| Nit: a very large number in an address gave a server error instead of the page that says the record is gone | Fixed, with a test |
+
+Found in a fourth review on 2026-12-28.
+
+| Issue | Status |
+|---|---|
+| Important: choosing a main contact with the keyboard could save the wrong organization, because it was filled in from the first contact passed on the way | Fixed, with tests. The organization follows the contact until the owner chooses one, and R3 in the spec says so |
+| Nit: an expected close date with a two-digit year, followed by Won, was refused without saying which date to correct | Fixed, with a test. A date typed only in part before choosing Won no longer replaces the one the deal had either |
+| Nit: after "Mark done" on the dashboard, the keyboard focus went back to the top of the page | Fixed, with tests. It goes to the next follow-up. The timeline had the same problem |
+| The speed check had little room to spare: opening a screen straight after a full pipeline took up to 0.96 seconds of the 1 allowed | Fixed. Page changes no longer wait for the rest of a long list to be drawn, so it takes under 0.1 seconds |
 
 ## Still to do
 

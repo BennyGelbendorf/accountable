@@ -12,11 +12,12 @@ import { memo, useDeferredValue, useMemo, useState, type ReactNode } from "react
 import { Button } from "./Button";
 import { matches } from "./search";
 import { Block, Loaded } from "./states";
+import { useShowRest } from "./useShowRest";
 
 const features = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
-  columnMeta: metaHelper<{ width: string; right?: boolean }>(),
+  columnMeta: metaHelper<{ width: string; right?: boolean; show: (row: any) => ReactNode }>(),
 });
 
 const words = new Intl.Collator("en-US", { sensitivity: "base", numeric: true });
@@ -43,11 +44,10 @@ export function column<T extends Record>() {
     helper.accessor((row) => value(row) ?? undefined, {
       id: title,
       header: title,
-      cell: ({ row }) => (show ? show(row.original) : value(row.original)),
       sortFn: byMeaning,
       sortUndefined: "last",
       sortDescFirst: false,
-      meta: { width, right },
+      meta: { width, right, show: show ?? value },
     });
 }
 
@@ -105,16 +105,20 @@ function Filled<T extends Record>({ rows, label, columns, searched, filter, keep
           <span className="num">{found.length}</span> of <span className="num">{rows.length}</span>
         </p>
       </div>
-      {found.length ? <Rows {...{ rows: found, label, columns, onEdit, onDelete }} /> : <p className="rounded-[18px] bg-white px-6 py-14 text-center text-soft">Nothing matches. Try another search{filter ? " or filter" : ""}.</p>}
+      <Rows {...{ rows: found, label, columns, onEdit, onDelete }} filtered={!!filter} />
     </>
   );
 }
 
-type RowsProps<T extends Record> = { rows: T[] } & Pick<Props<T>, "label" | "columns" | "onEdit" | "onDelete">;
+type RowsProps<T extends Record> = { rows: T[]; filtered: boolean } & Pick<Props<T>, "label" | "columns" | "onEdit" | "onDelete">;
+
+/** More than fit in a tall window. */
+const FIRST_ROWS = 40;
+const ROW_HEIGHT = 44; // the same as h-11 below
 
 const ARROWS = { asc: "↑", desc: "↓" };
 
-const Rows = memo(function Rows<T extends Record>({ rows, label, columns, onEdit, onDelete }: RowsProps<T>) {
+const Rows = memo(function Rows<T extends Record>({ rows, filtered, label, columns, onEdit, onDelete }: RowsProps<T>) {
   const table = useTable({
     features,
     data: rows,
@@ -123,6 +127,13 @@ const Rows = memo(function Rows<T extends Record>({ rows, label, columns, onEdit
     enableSortingRemoval: false,
     initialState: { sorting: [{ id: "Name", desc: false }] },
   });
+
+  const all = table.getRowModel().rows;
+  const shown = useShowRest() ? all : all.slice(0, FIRST_ROWS);
+  const waiting = all.length - shown.length;
+
+  // Said here, not in place of Rows, which would forget how the table was sorted.
+  if (!rows.length) return <p className="rounded-[18px] bg-white px-6 py-14 text-center text-soft">Nothing matches. Try another search{filtered ? " or filter" : ""}.</p>;
 
   return (
     <div className="rounded-[18px] bg-white px-3 pt-1 pb-2">
@@ -148,21 +159,28 @@ const Rows = memo(function Rows<T extends Record>({ rows, label, columns, onEdit
           ))}
         </thead>
         <tbody>
-          {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className="group">
-              {row.getAllCells().map((cell) => (
-                <td key={cell.id} className={`h-11 truncate px-2 group-hover:bg-page first:rounded-l-[10px] ${cell.column.columnDef.meta!.right ? "text-right" : ""}`}>
-                  <table.FlexRender cell={cell} />
-                </td>
-              ))}
-              <td className="rounded-r-[10px] px-2 text-right whitespace-nowrap group-hover:bg-page">
-                <Button look="link" aria-label={`Edit ${row.original.name}`} onClick={() => onEdit(row.original)}>Edit</Button>
-                <Button look="link-danger" className="ml-3" aria-label={`Delete ${row.original.name}`} onClick={() => onDelete(row.original)}>Delete</Button>
-              </td>
-            </tr>
-          ))}
+          {shown.map((row) => <TableRow key={row.id} record={row.original} {...{ columns, onEdit, onDelete }} />)}
+          {/* Keeps the page its full height, so going back returns to the same place. */}
+          {waiting > 0 && <tr aria-hidden="true"><td colSpan={columns.length + 1} style={{ height: waiting * ROW_HEIGHT }} /></tr>}
         </tbody>
       </table>
     </div>
   );
 }) as <T extends Record>(props: RowsProps<T>) => ReactNode;
+
+// Searching and sorting give the same records, so their rows needn't be drawn again.
+const TableRow = memo(function TableRow<T extends Record>({ record, columns, onEdit, onDelete }: { record: T } & Pick<Props<T>, "columns" | "onEdit" | "onDelete">) {
+  return (
+    <tr className="group">
+      {columns.map(({ id, meta }) => (
+        <td key={id} className={`h-11 truncate px-2 group-hover:bg-page first:rounded-l-[10px] ${meta!.right ? "text-right" : ""}`}>
+          {meta!.show(record)}
+        </td>
+      ))}
+      <td className="rounded-r-[10px] px-2 text-right whitespace-nowrap group-hover:bg-page">
+        <Button look="link" aria-label={`Edit ${record.name}`} onClick={() => onEdit(record)}>Edit</Button>
+        <Button look="link-danger" className="ml-3" aria-label={`Delete ${record.name}`} onClick={() => onDelete(record)}>Delete</Button>
+      </td>
+    </tr>
+  );
+}) as <T extends Record>(props: { record: T } & Pick<Props<T>, "columns" | "onEdit" | "onDelete">) => ReactNode;

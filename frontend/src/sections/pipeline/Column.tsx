@@ -6,7 +6,7 @@ import type { StageInfo } from "../deals/stages";
 import { totals } from "./board";
 import { Card } from "./Card";
 
-export function Column({ stage, deals, onAdd }: { stage: StageInfo; deals: Deal[]; onAdd: () => void }) {
+export function Column({ stage, deals, showAll, onAdd }: { stage: StageInfo; deals: Deal[]; showAll: boolean; onAdd: () => void }) {
   const { count, value, expected } = totals(deals);
   return (
     <section aria-label={stage.name} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[18px]" style={{ background: `${stage.fill}33` }}>
@@ -23,7 +23,7 @@ export function Column({ stage, deals, onAdd }: { stage: StageInfo; deals: Deal[
       <Droppable droppableId={stage.name}>
         {(provided, { isDraggingOver }) => (
           <div ref={provided.innerRef} {...provided.droppableProps} className={`min-h-0 flex-1 overflow-y-auto px-[7px] pb-2 [scrollbar-width:none] ${isDraggingOver ? "bg-white/40" : ""}`}>
-            <Cards deals={deals} />
+            <Cards deals={showAll ? deals : deals.slice(0, FIRST_CARDS)} />
             {provided.placeholder}
           </div>
         )}
@@ -34,3 +34,6 @@ export function Column({ stage, deals, onAdd }: { stage: StageInfo; deals: Deal[
 
 // Cards don't change while another is dragged over them, so there is no need to draw them again.
 const Cards = memo(({ deals }: { deals: Deal[] }) => deals.map((deal, index) => <Card key={deal.id} deal={deal} index={index} />));
+
+/** More than fit in a tall window. */
+const FIRST_CARDS = 15;

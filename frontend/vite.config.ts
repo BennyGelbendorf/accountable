@@ -13,6 +13,7 @@ export default defineConfig({
     host: "127.0.0.1",
     port: frontendPort,
     strictPort: true,
+    cors: false, // by default Vite lets any website served from this computer use the API
     proxy: { "/api": `http://127.0.0.1:${backendPort}` },
   },
   test: {

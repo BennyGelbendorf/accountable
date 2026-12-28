@@ -53,6 +53,11 @@ test("show all follow-ups and mark one done", async ({ page }) => {
   await followUps.getByRole("button", { name: "Mark done: Send the revised quote" }).click();
   await expect(followUps.getByRole("listitem")).toHaveCount(13);
   await expect(section(page, "Overdue follow-ups")).toContainText("3Oldest is 6 days overdue");
+  // With the keyboard, the focus moves on to the next one
+  const [, first, second] = await followUps.getByRole("button", { name: /^Mark done/ }).evaluateAll((all) => all.map((button) => button.getAttribute("aria-label")!));
+  await followUps.getByRole("button", { name: first, exact: true }).press("Enter");
+  await expect(followUps.getByRole("listitem")).toHaveCount(12);
+  await expect(followUps.getByRole("button", { name: second, exact: true })).toBeFocused();
   await followUps.getByRole("link", { name: "Print management" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Print management");
 });

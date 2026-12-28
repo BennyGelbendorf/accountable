@@ -41,6 +41,8 @@ def new_deal(values: dict, today: date) -> dict:
     deal = {**values, "stage": stage, "probability": _probability(stage, values.get("probability"))}
     if not is_open(stage):
         deal["close_date"] = values.get("close_date") or today
+    else:
+        deal.pop("expected_close_date", None)
     return deal
 
 
@@ -59,11 +61,13 @@ def change_deal(deal: dict, changes: dict, today: date) -> dict:
         else:
             result.setdefault("close_date", today)
             if is_open(before):
-                result["expected_close_date"] = deal["close_date"]
+                result.setdefault("expected_close_date", deal["close_date"])
                 result["lost_from_stage"] = before
     elif "probability" in changes:
         result["probability"] = _probability(after, changes["probability"])
 
+    if is_open(after) and is_open(before):
+        result.pop("expected_close_date", None)  # an open deal has only its close date
     if not is_open(after) and "close_date" in result and result["close_date"] is None:
         raise FieldError("close_date", f"A {after.lower()} deal needs a close date")
     return result

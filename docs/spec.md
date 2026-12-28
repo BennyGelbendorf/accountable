@@ -40,16 +40,16 @@ Only the fields marked * are required. Names don't have to be unique.
 | Deal | Name*, organization, main contact, stage* (starts as New), value in US dollars, probability* (0 to 100%), close date |
 | Activity | Type* (Note, Call, Email), the one contact or deal it is logged on*, description*, when it happened* (starts as now), follow-up date, done |
 
-- **R1.** Text is trimmed, and a blank name is refused. Emails and websites must be valid if given. A website without `http://` or `https://` gets `https://`; no other kind of link is accepted. Values can't be negative.
+- **R1.** Text is trimmed, and a blank name is refused. Emails and websites must be valid if given. A website without `http://` or `https://` gets `https://`; no other kind of link is accepted. Values can't be negative. Dates can't be before 2000, so a year typed with two digits is refused.
 - **R2.** A deal with no value counts as $0 in totals and shows "No value".
-- **R3.** Choosing a main contact fills in the deal's organization if it is empty. The two aren't forced to match.
-- **R4.** "Done" applies only to an activity with a follow-up date. Removing the date clears it.
+- **R3.** Choosing a main contact fills in the deal's organization if it is empty, unless the same edit sets it to none. In the form, an organization filled in this way follows the contact until another is chosen. The two aren't forced to match.
+- **R4.** "Done" applies only to an activity with a follow-up date. Removing the date clears it, and so does changing it to another date.
 
 ### Deals and stages
 
 - **R5.** The stages, in order, are New, Qualified, Proposal, Negotiation, Won and Lost. The first four are open.
 - **R6.** When the stage changes, the probability becomes the new stage's usual one. A probability set by hand stays until the next stage change. In the edit form, changing the stage updates the probability field, which can then be changed before saving. Won is always 100% and Lost always 0%.
-- **R7.** Moving to Won or Lost sets the close date to today, unless the same edit gives another date. A closed deal must have a close date. Reopening it restores the expected date it had before, or leaves the date empty if it had none.
+- **R7.** Moving to Won or Lost sets the close date to today, unless the same edit gives another date. A closed deal must have a close date. Reopening it restores the expected date it had before, including one changed in the same edit that closed it, or leaves the date empty if it had none.
 - **R8.** A deal created as Won or Lost uses the close date entered, or today.
 - **R9.** Every stage change, from the board or a form, adds an entry such as "Moved from Proposal to Negotiation". Creating a deal, or moving it within its column, adds none.
 - **R10.** A deal is late when it is open and its close date is before today. A deal due today isn't late.

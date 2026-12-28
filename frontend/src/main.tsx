@@ -11,7 +11,8 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={createQueryClient()}>
       <MessageProvider>
-        <BrowserRouter>
+        {/* Otherwise a new page waits until a long list on the page before it is fully drawn. */}
+        <BrowserRouter useTransitions={false}>
           <App />
         </BrowserRouter>
       </MessageProvider>
