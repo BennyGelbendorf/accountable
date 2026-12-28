@@ -9,9 +9,9 @@ Part of the [spec](../spec.md). The rules for stages, late deals and expected re
 - **R28. Deals won:** bar chart of the count, over the same months. A deal counts in the month of its close date, and months with no wins show as zero.
 - **R29. Open pipeline:** number of deals, value and expected revenue for each open stage. Each stage links to the pipeline.
 - **R30. Sales funnel:** the value that reached New, Qualified, Proposal, Negotiation and Won, with a sentence saying how much of the value that entered the pipeline has been won. A deal counts in its current stage and every one before it; a lost deal counts up to the stage it was lost from, or New if it was created as Lost. It covers open deals and those closed in the same 12 months as the charts.
-- **R31. Follow-ups:** everything not done, overdue first, then by date. It shows the first 8 and a "Show all" control. Each links to its record and can be marked done there. One due today is "Due today", not overdue.
-- **R32. Recent activity:** the latest 10 entries that have already happened, including stage changes, each linked to its record.
-- **R33.** Tooltips on the charts, the open pipeline and the funnel give exact figures. The dashboard is up to date each time it is opened or the window regains focus, and so is every other screen.
+- **R31. Follow-ups:** everything not done, whoever added it, overdue first, then by date. It shows the first 8 and a "Show all" control. Each links to its record and can be marked done there. One due today is "Due today", not overdue.
+- **R32. Recent activity:** the latest 10 entries that have already happened, including stage changes, each linked to its record and with the name of who added it.
+- **R33.** The figures cover the whole team. Tooltips on the charts, the open pipeline and the funnel give exact figures. The dashboard is up to date each time it is opened or the window regains focus, and so is every other screen.
 
 ## Look
 

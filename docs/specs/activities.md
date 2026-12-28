@@ -12,7 +12,7 @@ Part of the [spec](../spec.md). Fields marked * are required. The rules shared b
 
 ## Timelines
 
-- **R20.** Timelines run newest first. From a contact or deal you can log an activity, edit or delete it, and mark its follow-up done or not done.
+- **R20.** Timelines run newest first, and each entry shows who added it. From a contact or deal you can log an activity, edit or delete it, and mark its follow-up done or not done, whoever added it.
 
 ## Deleting
 

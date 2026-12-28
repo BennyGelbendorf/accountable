@@ -18,7 +18,7 @@ Part of the [spec](../spec.md). Fields marked * are required. The rules shared b
 
 ## Record page
 
-- **R18.** Contact: details, status, organization, deals and timeline. The timeline has everything logged on the contact, plus everything in the timelines of deals where they are the main contact, labelled with the deal and linked to it.
+- **R18.** Contact: details, status, organization, deals, timeline and who added it. The timeline has everything logged on the contact, plus everything in the timelines of deals where they are the main contact, labelled with the deal and linked to it.
 
 ## Deleting
 

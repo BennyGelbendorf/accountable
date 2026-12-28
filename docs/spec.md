@@ -10,9 +10,9 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## Product
 
-Accountable is a business management system. Today it is a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday essentials really well. It will grow into a full Business OS, including ERP.
+Accountable is a business management system. Today it is a complete sales CRM that a small team shares on the web: a private Salesforce that does the everyday essentials really well. Everyone signs in and works on the same records, and each record shows who added it. It will grow into a full Business OS, including ERP.
 
-**Who it's for:** the owner of a small business who also does the selling, and uses Accountable every day in place of a spreadsheet. They are busy and not technical, so adding a record is quick and what needs doing next is easy to see.
+**Who it's for:** the owner of a small business and the few people who sell with them, who use Accountable every day in place of a spreadsheet. They are busy and not technical, so adding a record is quick and what needs doing next is easy to see.
 
 **Five sections:**
 
@@ -22,20 +22,25 @@ Accountable is a business management system. Today it is a complete sales CRM fo
 - **Deals**: the potential sales, with their stage, value and close date.
 - **Pipeline**: the deals as cards on a board, one column per stage.
 
+On every page, a search box in the top bar finds any organization, contact or deal, and a menu under the person's initials holds the theme and signing out.
+
 It should feel sharp, modern and professional. The dashboard and the pipeline get the most polish; the other sections are complete and solid.
 
 ### Not included
 
-- Sign-in, user accounts, several users, or a record of who did what
-- Use from another computer
+- Roles and permissions: everyone who signs in can do everything
+- A sign-up page, a password reset, magic links, or signing in with Google. People are added in Supabase's dashboard
+- A full history of changes. A record keeps who added it and who last changed it, and no more
+- Use without the internet
+- Moving records from the SQLite file of the earlier, one-person version
+- A separate database for development. The app on this computer and on Render share one Supabase project
 - A layout for phones
-- Following the computer's own light or dark setting
 - AI features
 - Email, calendar or phone integrations. Email addresses and phone numbers are links that open the computer's own apps
 - Currencies other than US dollars
 - Reports beyond the dashboard
 - Tags, custom fields, or changing the pipeline stages
-- Importing or exporting data, or a backup feature. The owner backs up by copying the database file
+- Importing or exporting data, or backups. Nothing keeps a second copy of the records
 
 ## Index
 
@@ -43,17 +48,19 @@ Read the files for the areas you are working on.
 
 | File | What it covers | Requirements |
 |---|---|---|
-| [records.md](specs/records.md) | What all records share: checks on what is entered, what "today" means, forms, tables, search and sorting, deleting | R1, R12 to R15, R21 |
+| [sign-in.md](specs/sign-in.md) | Signing in and out, the user menu, people and their names | R43 to R46 |
+| [search.md](specs/search.md) | The search box in the top bar | R48, R49 |
+| [records.md](specs/records.md) | What all records share: checks on what is entered, what "today" means, who added a record, forms, tables, searching and sorting a table, deleting | R1, R12 to R15, R21, R47 |
 | [organizations.md](specs/organizations.md) | Organizations: fields, table, record page, deleting | R17 |
 | [contacts.md](specs/contacts.md) | Contacts: fields, status filter, table, record page and what its timeline includes, deleting | R16, R18 |
 | [deals.md](specs/deals.md) | Deals: fields, stages, probability, close dates, late deals, expected revenue, table, record page, deleting | R2, R3, R5 to R11, R19 |
 | [activities.md](specs/activities.md) | Notes, calls and emails, timelines, marking follow-ups done | R4, R20 |
 | [pipeline.md](specs/pipeline.md) | The board: columns, cards, moving them, totals, look | R22 to R25 |
 | [dashboard.md](specs/dashboard.md) | Headline figures, charts, funnel, follow-ups, recent activity, look | R26 to R33 |
-| [sample-data.md](specs/sample-data.md) | Sample data, clearing it, `npm run seed`, backing up | R34 to R36, R38 |
-| [app.md](specs/app.md) | Every screen: addresses, navigation, messages, loading, empty states, speed, browser, keyboard | R37, R39 to R41 |
-| [look-and-feel.md](specs/look-and-feel.md) | Type, surfaces, colors, words, light and dark mode | R42 |
-| [architecture.md](specs/architecture.md) | How the parts fit together, starting the app, database, API, frontend libraries | None |
+| [sample-data.md](specs/sample-data.md) | Sample data, clearing it, `npm run seed`, what `docs/STATUS.md` explains | R34 to R36, R38 |
+| [app.md](specs/app.md) | Every screen: addresses, navigation, top bar, messages, loading, empty states, speed, browser, keyboard | R37, R39 to R41 |
+| [look-and-feel.md](specs/look-and-feel.md) | Type, surfaces, colors, words, light and dark mode, following the device | R42 |
+| [architecture.md](specs/architecture.md) | How the parts fit together, settings, starting the app, running on Render, database, API and its safety, frontend libraries | None |
 | [testing.md](specs/testing.md) | The kinds of test, which tests cover which requirements, and the check by hand | None |
 
 Each requirement keeps its number. New ones continue from the last.

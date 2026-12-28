@@ -4,7 +4,10 @@ Part of the [spec](../spec.md). The layouts of the [dashboard](dashboard.md) and
 
 For a laptop or desktop screen, in light mode or dark mode. Both have the same layout, type and words, and differ only in color. The look follows the brand skill (`.claude/skills/brand/SKILL.md`), which takes priority over any general design guidance. The dashboard and pipeline were built from mockup 3, `docs/mockups/3-color.html`. Where the mockup and the spec differ, the spec counts.
 
-- **Navigation:** a rounded Sea Green panel on the left, with the current section in Midnight. There is no logo: the name is set in Instrument Sans. The "Dark mode" switch is at the bottom, just above "Clear sample data" while that is shown. The panel looks the same in both modes.
+- **Navigation:** a rounded Sea Green panel on the left, with the current section in Midnight. There is no logo: the name is set in Instrument Sans. "Clear sample data" is at the bottom while it is shown. The panel looks the same in both modes.
+- **Top bar:** on the page background, with no panel and no line under it. The search box is a rounded panel color field at the left. The user menu's button is a circle at the right with the person's initials, in the main button colors.
+- **Search results and user menu:** a rounded panel that opens under its control, with a soft shadow and no outline. It is white in light mode and `#0B3442` in dark mode, so its edge shows over the black panels. The highlighted row has the page color behind it. The chosen theme has a tick as well as a color.
+- **Sign-in screen:** the Sea Green panel on the left with only the name in it, and the form in a panel in the middle of the rest. It has two fields and one main button, "Sign in".
 
 **Type:** Instrument Sans for headings and body. JetBrains Mono for money, percentages, dates and counts. Instrument Serif for one accent line on the dashboard and in empty states.
 
@@ -52,5 +55,5 @@ For a laptop or desktop screen, in light mode or dark mode. Both have the same l
 
 ## Light and dark mode
 
-- **R42.** A "Dark mode" switch at the bottom of the navigation, on every page, changes the whole app at once, including charts, dialogs, tooltips and messages. Light mode is the default. The choice is remembered after a reload and a restart, and the app opens in it without first showing the other mode.
-- **Light or dark mode:** the choice is kept in the browser, not the database, so `npm run seed`, clearing the sample data and restoring a backup leave it alone. Each mode gives the same tokens its own values, and components use only the tokens.
+- **R42.** The user menu, on every page, has the theme: Light, Dark or System. The choice changes the whole app at once, including charts, dialogs, tooltips and messages. System follows the device's setting, and changes with it while the app is open. Light is used until someone chooses. The choice is remembered after a reload, a restart and signing out, and the app opens in the right mode without first showing the other one. The sign-in screen follows it too.
+- **Light or dark mode:** the choice is kept in the browser, not the database, so it belongs to the browser and not to the person. `npm run seed` and clearing the sample data leave it alone. A choice of dark made with the earlier switch still counts. Each mode gives the same tokens its own values, and components use only the tokens.

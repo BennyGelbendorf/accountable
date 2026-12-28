@@ -28,6 +28,8 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 - **Names:** worked out from the email address, so jane.smith@acme.com shows as "Jane Smith", with the initials JS. There is nothing to set up and no screen for changing a name.
 - **Today:** each person's own date. The browser sends its time zone with each request, and the backend uses it for late deals, follow-ups, close dates and the monthly figures. People in different time zones can briefly see different figures.
 - **`npm run seed` on Supabase:** always asks first. It says that it erases the shared database for everyone, gives the number of records people have added, and needs a typed "yes". On SQLite it works as it does now.
+- **One Supabase project:** development and the app on Render share it. There is no separate one for development.
+- **Backups:** none for now.
 
 ## Not in this change
 
