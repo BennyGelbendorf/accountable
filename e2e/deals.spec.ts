@@ -1,6 +1,25 @@
 import { expect, test } from "./app";
 import { message, row, rowNames, search } from "./tools";
 
+test("stages, values and late dates fit in the table at the smallest window", async ({ page }) => {
+  await page.setViewportSize({ width: 1265, height: 720 }); // 1280 less the scrollbar, which the tests' Chrome hides
+  await page.goto("/deals");
+  await page.getByRole("button", { name: "Add deal" }).click();
+  await page.getByLabel("Name").fill("Largest with cents");
+  await page.getByLabel("Value").fill("9,999,999.99");
+  await page.getByRole("dialog").getByRole("button", { name: "Add deal" }).click();
+  await expect(row(page, "Largest with cents")).toContainText("$9,999,999.99");
+  await expect(page.getByRole("cell", { name: "Negotiation" }).first()).toBeVisible();
+  await expect(page.getByRole("cell", { name: /^Late/ }).first()).toBeVisible();
+
+  const cutOff = await page
+    .locator("td:nth-child(4), td:nth-child(5), td:nth-child(7)")
+    .evaluateAll((cells) =>
+      cells.filter((cell) => cell.scrollWidth > cell.clientWidth).map((cell) => cell.textContent),
+    );
+  expect(cutOff).toEqual([]);
+});
+
 test("add, find, sort, edit and delete deals", async ({ page, backend }) => {
   await page.goto("/deals");
   await page.getByRole("button", { name: "Add deal" }).click();

@@ -1,6 +1,10 @@
+from io import StringIO
+
 import pytest
 from alembic.autogenerate import compare_metadata
+from alembic.operations import Operations
 from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
 from sqlalchemy import BigInteger, inspect, text
 from sqlalchemy.exc import OperationalError
 
@@ -16,6 +20,16 @@ def test_the_migrations_make_the_tables_the_code_expects():
             kept = {check["name"] for check in inspect(connection).get_check_constraints(table.name)}
             wanted = {check.name for check in table.constraints if type(check).__name__ == "CheckConstraint"}
             assert kept == wanted, table.name
+
+
+def test_every_table_on_postgres_has_row_level_security():
+    written = StringIO()  # the SQL for Postgres, without needing one
+    context = MigrationContext.configure(dialect_name="postgresql", opts={"as_sql": True, "output_buffer": written})
+    with Operations.context(context):
+        for script in reversed(list(ScriptDirectory(str(database._MIGRATIONS)).walk_revisions())):
+            script.module.upgrade()
+    for table in [*database.metadata.tables, "alembic_version"]:
+        assert f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY" in written.getvalue(), table
 
 
 def test_starting_again_changes_nothing(api):

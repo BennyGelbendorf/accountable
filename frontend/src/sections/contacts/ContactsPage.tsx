@@ -16,7 +16,10 @@ const columns = [
     width: "16%",
     show: (row) => <RecordLink to={`/contacts/${row.id}`} name={row.name} />,
   }),
-  make("Job title", (row) => row.job_title, { width: "16.5%", show: (row) => row.job_title ?? <Dash /> }),
+  make("Job title", (row) => row.job_title, {
+    width: "16.5%",
+    show: (row) => (row.job_title ? <span title={row.job_title}>{row.job_title}</span> : <Dash />),
+  }),
   make("Organization", (row) => row.organization_name, {
     width: "17%",
     show: (row) => <RecordLink to={`/organizations/${row.organization_id}`} name={row.organization_name} />,

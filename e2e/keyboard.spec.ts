@@ -65,6 +65,7 @@ test("add, edit and delete a deal without the mouse", async ({ page }) => {
 
   await page.goto("/deals/1");
   await page.getByRole("button", { name: "Delete", exact: true }).press("Enter");
+  await expect(page.getByRole("button", { name: "Delete deal" })).toBeEnabled(); // until then, Enter would press Cancel
   await page.getByRole("button", { name: "Delete deal" }).press("Enter");
   await expect(page).toHaveURL("/deals");
   await expect(page.getByRole("main")).toBeFocused();

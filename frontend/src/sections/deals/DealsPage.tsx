@@ -4,7 +4,7 @@ import type { Deal } from "../../api/types";
 import { Button } from "../../shared/Button";
 import { column, DataTable } from "../../shared/DataTable";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
-import { fullDate, money } from "../../shared/format";
+import { fullDate, isLong, money } from "../../shared/format";
 import { Dash, PageHeading, RecordLink } from "../../shared/page";
 import { EmptyState } from "../../shared/states";
 import { DealForm } from "./DealForm";
@@ -26,12 +26,14 @@ const columns = [
     width: "14%",
     show: (row) => <RecordLink to={`/contacts/${row.contact_id}`} name={row.contact_name} />,
   }),
-  make("Stage", (row) => stageOrder(row.stage), { width: "11%", show: (row) => <StageLabel stage={row.stage} /> }),
+  make("Stage", (row) => stageOrder(row.stage), { width: "11.6%", show: (row) => <StageLabel stage={row.stage} /> }),
   make("Value", (row) => row.value_cents, {
-    width: "13.5%",
+    width: "12%",
     right: true,
     show: (row) => (
-      <span className={`num text-[13.5px] ${row.value_cents === null ? "text-soft" : ""}`}>
+      <span
+        className={`num ${isLong(money(row.value_cents)) ? "text-[11.5px]" : "text-[13.5px]"} ${row.value_cents === null ? "text-soft" : ""}`}
+      >
         {money(row.value_cents)}
       </span>
     ),
@@ -42,7 +44,7 @@ const columns = [
     show: (row) => <span className="num">{row.probability}%</span>,
   }),
   make("Close date", (row) => row.close_date, {
-    width: "17%",
+    width: "17.9%",
     right: true,
     show: (row) =>
       row.close_date ? (

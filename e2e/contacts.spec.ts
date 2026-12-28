@@ -3,6 +3,11 @@ import { message, row, rowNames, search } from "./tools";
 
 test.use({ allowedErrors: [/422/] }); // from the field that is wrong at first
 
+test("a job title too long for the table is shown in full on hover", async ({ page }) => {
+  await page.goto("/contacts");
+  await expect(row(page, "Aaron Cole").getByTitle("Training coordinator", { exact: true })).toBeVisible();
+});
+
 test("add, find, sort, edit and delete contacts", async ({ page, backend }) => {
   await page.goto("/contacts");
   await page.getByRole("button", { name: "Add contact" }).click();

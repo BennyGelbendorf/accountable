@@ -71,7 +71,7 @@ The commands are in `AGENTS.md`. The backend doesn't reload by itself: restart `
 - The tests use their own databases and ports, so they can run while the app is open. The end-to-end tests need Google Chrome.
 - `E2E_SLOT=1` (or 2, 3, 4) gives an end-to-end run its own ports and files, so several can run at once, each with some of the test files.
 - `E2E_TRACE=1` records a trace of each end-to-end test that fails.
-- A change to the tables needs a new file in `backend/migrations/versions/`, written like the one before it. A test fails if the migrations and `backend/database.py` don't make the same tables. `npm run dev` on that branch upgrades the team's database, so try it with `npm run dev:test` first.
+- A change to the tables needs a new file in `backend/migrations/versions/`, written like the one before it. A test fails if the migrations and `backend/database.py` don't make the same tables, or if a table is left without row-level security. `npm run dev` on that branch upgrades the team's database, so try it with `npm run dev:test` first.
 - The tests run on SQLite. After changing a query, a migration or the lock, try it on Supabase too.
 
 ## Checks
@@ -82,8 +82,8 @@ The first two rows are from 2026-12-28, on the `multi-user` branch.
 
 | Check | Result |
 |---|---|
-| `npm run check` | Every part passes except the speed check, run side by side: formatting, linting, types and secrets, then 248 frontend, 182 backend and 53 end-to-end tests. Unit tests cover 90% or more of the frontend by every measure, and 99% of the backend |
-| `npm run test:speed` | **Failed on battery power, so run it again on mains power.** The dashboard took 1.4 to 1.5 seconds of the 1 allowed. The code from before this change took the same in the same conditions, and 0.7 seconds on an earlier day |
+| `npm run check` | Every part passes, run side by side to save time: formatting, linting, types and secrets, then 248 frontend, 183 backend and 55 end-to-end tests, and the speed check on its own. Unit tests cover 90% or more of the frontend by every measure, and 99% of the backend |
+| `npm run test:speed` | Passes on mains power. On battery power it failed earlier the same day: the dashboard took 1.4 to 1.5 seconds of the 1 allowed |
 | A fresh copy of the project | Starts with the one command in 25 seconds, including downloads. Later starts take 2 to 4 seconds |
 | Ctrl+C | Leaves no process or port in use |
 | By eye | Screenshots: the dashboard and pipeline against the mockup at 1280 and 1440 pixels wide, with fonts, colors and positions measured, and the other main screens and dialogs. Also empty screens, long names and amounts of $9,999,999 |
@@ -119,7 +119,7 @@ Run on 2026-12-28, on the same computer.
 
 | Success criterion in `docs/changes/multi-user/intent.md` | Checked by |
 |---|---|
-| 1. `npm run check` passes and never touches Supabase | Every part but the speed check, above, with the three settings pointing at an address that doesn't exist |
+| 1. `npm run check` passes and never touches Supabase | Every part, above. All but the speed check were also run with the three settings pointing at an address that doesn't exist |
 | 2. Signed out, everything refuses | `test_signing_in.py`, which asks every route there is; `sign-in` |
 | 3. Every record and activity shows who added it | `test_records.py`, `sign-in` with two people |
 | 4. Search | `test_search.py`, `search` |
@@ -183,6 +183,9 @@ Found on 2026-12-28 by the `ui-check` and `reviewer` subagents.
 |---|---|
 | Nit: follow-up dates, deal counts, and figures in the dashboard's tooltips, notes and "Show all" button weren't in JetBrains Mono | Fixed, with a test |
 | Nit: `docs/IMPROVE.md` didn't say where in this file to record a mistake that has happened once | Fixed |
+| In the Deals table at 1280 pixels wide, a late deal's close date lost part of its year | Fixed, with a test |
+| Nit: in the same table, "Negotiation" was slightly too wide for its column, which left a stray mark in dark mode | Fixed, with a test |
+| Nit: a long job title in the Contacts table was cut off, with no way to see the rest | Fixed, with a test. It shows in full on hover |
 
 Found on 2026-12-28 while building the `multi-user` branch, by its own tests.
 
@@ -190,6 +193,8 @@ Found on 2026-12-28 while building the `multi-user` branch, by its own tests.
 |---|---|
 | The tick in the theme menu stayed on the earlier choice until the page was reloaded | Fixed, with a test |
 | After a session ended, the browser still sent requests without a token | Fixed, with a test |
+| Supabase's table list warned that row-level security was off. Its public roles had no access to the tables, so nothing was exposed | Switched on by migration `0002`, with a test. Also tried on a temporary Postgres. The team's database gets it the next time the app starts on this branch |
+| The keyboard test failed now and then: it pressed Enter before "Delete deal" was ready, which pressed Cancel | Fixed in the test. The app was right |
 
 ## Documents
 
@@ -200,7 +205,6 @@ The spec was split by area on 2026-12-28, without changing what it says. `docs/s
 ## Still to do
 
 - Try the `multi-user` branch on Supabase, then on Render, with the by-hand list under "Proof" in `docs/changes/multi-user/plan.md`.
-- Run `npm run test:speed` again on mains power.
 - Someone uses every section and action by hand in Chrome, with the console open (criterion 8).
 - Someone uses dark mode by hand in Chrome, including the date picker and the lists in forms, which screenshots don't show open.
 - Mac and Linux haven't been tested.

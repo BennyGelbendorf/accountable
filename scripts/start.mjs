@@ -7,7 +7,7 @@ import { fail, needSettings, needUv } from "./settings.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const isOnRender = !!process.env.RENDER;
 const host = isOnRender ? "0.0.0.0" : "127.0.0.1";
-const port = isOnRender ? process.env.PORT : "8000";
+const port = isOnRender ? process.env.PORT : "8009"; // the same address as npm run dev
 
 needSettings("DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY");
 needUv();

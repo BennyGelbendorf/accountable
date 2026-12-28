@@ -28,7 +28,7 @@ No other Supabase key is used or needed.
 
 `render.yaml` describes one web service on the free plan, at its own `onrender.com` address, with the three settings left for the person to enter in Render. FastAPI serves the built frontend and the API from that address, as one process. An address that is neither a file nor under `/api` gets the app's page, so that links and reloads work. When it starts, it brings the tables up to date and adds the sample data to a new database. Render uses `GET /api/health` to tell whether it is running.
 
-`npm run build` builds the frontend and `npm start` runs the app as Render does, so it can be tried on this computer first.
+`npm run build` builds the frontend and `npm start` runs the app as Render does, so it can be tried on this computer first, at `http://127.0.0.1:8009`.
 
 ## Database
 
@@ -36,7 +36,7 @@ Postgres on Supabase, through SQLAlchemy Core, over an encrypted connection. The
 
 Each change is one transaction. Changes happen one at a time, even when the app runs in two places at once, such as on Render and on this computer.
 
-The tables are in a schema of their own, `accountable`, and not in `public`. Supabase offers everything in `public` through its own API to anyone with the publishable key, which would let them past the backend and its checks.
+The tables are in a schema of their own, `accountable`, and not in `public`. Supabase offers everything in `public` through its own API to anyone with the publishable key, which would let them past the backend and its checks. As a second barrier, row-level security is on for every table, with no policies. That leaves the tables to their owner, which is the backend, even if someone gives Supabase's public roles access by mistake.
 
 | Table | Columns |
 |---|---|
