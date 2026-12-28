@@ -147,3 +147,4 @@ Reorganized on 2026-12-28, ready for future changes. `docs/spec.md` describes th
 
 - Revenue won chart: fill the area under the line in green.
 - Contacts table: show Edit and Delete on each row as icons instead of text.
+- Dark mode: show the toggle as a moon icon instead of a regular switch.
