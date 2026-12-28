@@ -10,6 +10,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands: the prob
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding standards. Follow them whenever you write or change code
 - `docs/STATUS.md`: what's done so far, and how to run, reset and back up the app
+- `docs/IMPROVE.md`: how to improve the harness. Follow it at Deploy, after the review fixes and before the merge
 
 Update `docs/STATUS.md` when you finish a piece of work
 
