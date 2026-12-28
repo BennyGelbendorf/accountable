@@ -31,6 +31,27 @@ test("opens on the dashboard with sample data on every screen", async ({ page })
   await expect(card(page, "Multi-site rollout")).toBeVisible();
 });
 
+test("the top bar stays in view, and never covers what has the focus", async ({ page }) => {
+  await page.goto("/deals");
+  const deal = page.getByRole("table").getByRole("link", { name: "Annual service plan", exact: true });
+  await expect(deal).toBeVisible();
+  // Leaves the deal's name behind the top bar
+  await deal.evaluate((link) => window.scrollBy(0, link.getBoundingClientRect().top - 20));
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await expect(page.getByRole("combobox")).toBeInViewport({ ratio: 1 });
+
+  await deal.focus();
+  const bar = (await page.getByRole("banner").boundingBox())!;
+  expect(bar.y).toBe(0);
+  expect((await deal.boundingBox())!.y).toBeGreaterThanOrEqual(bar.height);
+
+  await page.mouse.move(700, 400);
+  await page.mouse.wheel(0, 5000);
+  await expect(deal).not.toBeInViewport();
+  await page.getByRole("banner").getByRole("button", { name: /Jane/ }).click();
+  await expect(page.getByRole("menu")).toBeInViewport({ ratio: 1 });
+});
+
 test("an unknown address has a way back", async ({ page }) => {
   await page.goto("/nowhere");
   await expect(page.getByRole("heading", { name: "We can't find that page" })).toBeVisible();

@@ -63,6 +63,10 @@
 }
 
 @layer base {
+  /* Keeps what gets the keyboard focus out from under the top bar, which is 58px high */
+  html {
+    scroll-padding-top: 70px;
+  }
   body {
     @apply bg-page font-sans text-[15px] leading-[1.45] text-ink;
     min-width: 1180px;

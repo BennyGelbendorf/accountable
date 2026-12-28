@@ -82,7 +82,7 @@ The first two rows are from 2026-12-28, on the `multi-user` branch.
 
 | Check | Result |
 |---|---|
-| `npm run check` | Every part passes, run side by side to save time: formatting, linting, types and secrets, then 248 frontend, 183 backend and 55 end-to-end tests, and the speed check on its own. Unit tests cover 90% or more of the frontend by every measure, and 99% of the backend |
+| `npm run check` | Every part passes, run side by side to save time: formatting, linting, types and secrets, then 248 frontend, 187 backend and 56 end-to-end tests, and the speed check on its own. Unit tests cover 90% or more of the frontend by every measure, and 99% of the backend |
 | `npm run test:speed` | Passes on mains power. On battery power it failed earlier the same day: the dashboard took 1.4 to 1.5 seconds of the 1 allowed |
 | A fresh copy of the project | Starts with the one command in 25 seconds, including downloads. Later starts take 2 to 4 seconds |
 | Ctrl+C | Leaves no process or port in use |
@@ -195,6 +195,17 @@ Found on 2026-12-28 while building the `multi-user` branch, by its own tests.
 | After a session ended, the browser still sent requests without a token | Fixed, with a test |
 | Supabase's table list warned that row-level security was off. Its public roles had no access to the tables, so nothing was exposed | Switched on by migration `0002`, with a test. Also tried on a temporary Postgres. The team's database gets it the next time the app starts on this branch |
 | The keyboard test failed now and then: it pressed Enter before "Delete deal" was ready, which pressed Cancel | Fixed in the test. The app was right |
+
+Found on 2026-12-28 by the `reviewer` subagent, on the `multi-user` branch.
+
+| Issue | Status |
+|---|---|
+| Important: the top bar scrolled out of view on long pages | Fixed, with a test. What gets the keyboard focus stays clear of it too |
+| Important: on Windows, an address such as `//host/share` made the file server look for a file on another computer, without signing in | Fixed, with a test |
+| Nit: `npm run seed` upgrades the tables before it asks for "yes", so answering "no" can still change them | Open |
+| Nit: `.vscode/settings.json` can put `.env` into VS Code's terminals, and isn't in the plan or the spec | Open |
+| Nit: if the Supabase project signs tokens with the older shared secret (HS256), people are signed out as soon as they sign in, with no message | Open. Check which signing keys the project uses |
+| Nit: on Windows, time zones need `tzdata`, which is installed only because `psycopg` needs it | Open |
 
 ## Documents
 
