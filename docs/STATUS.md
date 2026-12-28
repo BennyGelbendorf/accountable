@@ -1,6 +1,6 @@
 # Status
 
-The MVP in `docs/spec.md` is built. All seven phases of `docs/plan.md` are done, except the check by a person listed under "Still to do".
+The MVP is built, and `docs/spec.md` describes it. All seven phases of `docs/changes/mvp/plan.md` are done, except the check by a person listed under "Still to do".
 
 ## Using Accountable
 
@@ -53,7 +53,7 @@ Run again on 2026-12-28, after the fixes below: types, 90 frontend, 120 backend 
 | Offline | Starts with downloads blocked, and the tests fail on any request to the internet. Not tried with the computer's network switched off |
 | By eye | Screenshots: the dashboard and pipeline against the mockup at 1280 and 1440 pixels wide, with fonts, colors and positions measured, and the other main screens and dialogs. Also empty screens, long names and amounts of $9,999,999 |
 
-| Success criterion in `docs/intent.md` | Checked by |
+| Success criterion in `docs/changes/mvp/intent.md` | Checked by |
 |---|---|
 | 1. Starts with one command, sample data on every screen | Fresh copy; `start` |
 | 2. Add, find, sort, edit, delete, keep, reset | `organizations`, `contacts`, `deals`, `seed` |
@@ -107,7 +107,16 @@ Found in a fourth review on 2026-12-28.
 | Nit: after "Mark done" on the dashboard, the keyboard focus went back to the top of the page | Fixed, with tests. It goes to the next follow-up. The timeline had the same problem |
 | The speed check had little room to spare: opening a screen straight after a full pipeline took up to 0.96 seconds of the 1 allowed | Fixed. Page changes no longer wait for the rest of a long list to be drawn, so it takes under 0.1 seconds |
 
+## Documents
+
+Reorganized on 2026-12-28, ready for future changes. `docs/spec.md` describes the whole product, checked against the code, and each change has its own folder in `docs/changes/`. No code changed.
+
 ## Still to do
 
 - Someone uses every section and action by hand in Chrome, with the console open (criterion 8).
 - Mac and Linux haven't been tested.
+
+## Ideas for later
+
+- Revenue won chart: fill the area under the line in green.
+- Contacts table: show Edit and Delete on each row as icons instead of text.

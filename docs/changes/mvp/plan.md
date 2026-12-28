@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-How to build what `docs/spec.md` describes. R1 to R41 are its requirements, and success criteria 1 to 9 are those in `docs/intent.md`. The look is mockup 3, `docs/mockups/3-color.html`. Use the brand skill for all screen work.
+How to build what `docs/spec.md` describes. R1 to R41 are its requirements, and success criteria 1 to 9 are those in `docs/changes/mvp/intent.md`. The look is mockup 3, `docs/mockups/3-color.html`. Use the brand skill for all screen work.
 
 No application code exists yet. The spec wins if this plan disagrees with it, except for the choices listed here.
 
