@@ -4,6 +4,7 @@ import { useOrganization } from "../../api/queries";
 import type { OrganizationPage as Organization } from "../../api/types";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
 import { plural, usd } from "../../shared/format";
+import { Numbers } from "../../shared/Numbers";
 import { Details, OutsideLink, RecordHeading, RecordLink } from "../../shared/page";
 import { Panel } from "../../shared/Panel";
 import { Loaded, RecordPlaceholder } from "../../shared/states";
@@ -44,7 +45,7 @@ function Content({ organization }: { organization: Organization }) {
                 "Open deals",
                 <>
                   <span className="num">{usd(organization.open_value_cents)}</span> in{" "}
-                  {plural(organization.open_deal_count, "deal")}
+                  <Numbers text={plural(organization.open_deal_count, "deal")} />
                 </>,
               ],
               ["Industry", industry],

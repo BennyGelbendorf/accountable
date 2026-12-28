@@ -2,6 +2,7 @@ import { Droppable } from "@hello-pangea/dnd";
 import { memo } from "react";
 import type { Deal } from "../../api/types";
 import { isLong, plural, usd } from "../../shared/format";
+import { Numbers } from "../../shared/Numbers";
 import type { StageInfo } from "../deals/stages";
 import { totals } from "./board";
 import { Card } from "./Card";
@@ -44,7 +45,7 @@ export function Column({
         </button>
       </header>
       <p className="px-3.5 pt-[9px] pb-2 text-[13px] leading-[1.4]">
-        {plural(count, "deal")}
+        <Numbers text={plural(count, "deal")} />
         <br />
         <span className="num">{usd(expected)}</span> expected
       </p>

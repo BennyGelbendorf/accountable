@@ -1,4 +1,5 @@
 import { daysBetween, dueText, isoDate } from "../../shared/format";
+import { Numbers } from "../../shared/Numbers";
 
 /** When a follow-up is due. Overdue ones say so, as well as being red. */
 export function DueLabel({ date, className = "" }: { date: string; className?: string }) {
@@ -8,7 +9,7 @@ export function DueLabel({ date, className = "" }: { date: string; className?: s
     <span
       className={`inline-block rounded-[7px] px-2 py-1 text-center text-[12.5px] font-semibold whitespace-nowrap ${look} ${className}`}
     >
-      {dueText(date)}
+      {ahead > 0 ? <span className="num">{dueText(date)}</span> : <Numbers text={dueText(date)} />}
     </span>
   );
 }

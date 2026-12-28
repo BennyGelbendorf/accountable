@@ -40,6 +40,8 @@ The commands are in `AGENTS.md`. The backend doesn't reload by itself: restart `
 - `npm install` sets up the lefthook pre-commit hook, which takes about 8 seconds. `git commit --no-verify` skips it once.
 - Claude Code's hook at the end of each turn takes up to a minute. It sends a failure back to Claude once, and writes the full output to `.cache/check-on-stop.log`. Other coding agents don't run it.
 - Claude Code's hook for `.env` blocks its editing tools, and the usual shell commands that would change the file. It can't see a change made inside a script.
+- The `reviewer` subagent's hook, `scripts/hooks/read-only.mjs`, has a list of the commands it may run. To allow another, add it there, with a check that its options can't write. The hook runs only once Claude Code trusts this folder.
+- The `ui-check` subagent uses whatever the app is showing, which may be your own records. It is told never to save or delete, but nothing enforces that. To be safe, set `ACCOUNTABLE_DB` to another file before `npm run dev`.
 - The tests use their own databases and ports, so they can run while the app is open. The end-to-end tests need Google Chrome.
 - `E2E_SLOT=1` (or 2, 3) gives an end-to-end run its own ports and files, so several can run at once, each with some of the test files.
 - `E2E_TRACE=1` records a trace of each end-to-end test that fails.
@@ -132,6 +134,13 @@ Dark mode, reviewed on 2026-12-28. Nothing Important was found.
 | Issue | Status |
 |---|---|
 | Nit: a card being dragged in dark mode is `#0B3442`, but the spec says cards are white or black | Open. `docs/spec.md` needs to say so |
+
+Found on 2026-12-28 by the `ui-check` and `reviewer` subagents.
+
+| Issue | Status |
+|---|---|
+| Nit: follow-up dates, deal counts, and figures in the dashboard's tooltips, notes and "Show all" button weren't in JetBrains Mono | Fixed, with a test |
+| Nit: `docs/IMPROVE.md` didn't say where in this file to record a mistake that has happened once | Fixed |
 
 ## Documents
 

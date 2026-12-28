@@ -14,6 +14,7 @@ import {
 import type { Dashboard } from "../../api/types";
 import { fullMonth, monthName, plural, shortUsd, usd } from "../../shared/format";
 import { Panel } from "../../shared/Panel";
+import { Numbers } from "../../shared/Numbers";
 import { TIP } from "./Tip";
 
 type Month = Dashboard["months"][number];
@@ -31,7 +32,7 @@ const tip =
     const month = payload?.[0]?.payload;
     return active && month ? (
       <div className={TIP}>
-        {fullMonth(month.month)}: {say(month)}
+        <span className="num">{fullMonth(month.month)}</span>: <Numbers text={say(month)} />
       </div>
     ) : null;
   };

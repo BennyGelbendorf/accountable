@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Activity } from "../../api/types";
 import { Button } from "../../shared/Button";
+import { Numbers } from "../../shared/Numbers";
 import { Panel } from "../../shared/Panel";
 import { buttonBeside, focusOrPage } from "../../shared/useReturnFocus";
 import { DueLabel } from "../activities/DueLabel";
@@ -61,7 +62,7 @@ export function FollowUps({ followUps, className }: { followUps: Activity[]; cla
       )}
       {followUps.length > FIRST && (
         <Button look="link" className="mt-2.5" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? `Show the first ${FIRST}` : `Show all ${followUps.length}`}
+          <Numbers text={all ? `Show the first ${FIRST}` : `Show all ${followUps.length}`} />
         </Button>
       )}
     </Panel>

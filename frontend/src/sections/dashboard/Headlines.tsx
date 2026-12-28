@@ -1,5 +1,6 @@
 import type { Dashboard } from "../../api/types";
 import { dueText, isLong, usd } from "../../shared/format";
+import { Numbers } from "../../shared/Numbers";
 
 /** Compares this month with last month. */
 export function comparison(now: number, before: number) {
@@ -41,6 +42,8 @@ const Figure = ({ name, value, note, alert }: { name: string; value: string; not
   <section aria-label={name}>
     <h2 className="text-[15px] font-normal tracking-normal">{name}</h2>
     <b className={`num block text-[25px] font-semibold tracking-[-0.05em] ${alert ? "text-alert" : ""}`}>{value}</b>
-    <small className="block text-[13.5px] text-soft">{note}</small>
+    <small className="block text-[13.5px] text-soft">
+      <Numbers text={note} />
+    </small>
   </section>
 );

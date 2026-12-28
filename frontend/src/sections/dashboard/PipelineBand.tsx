@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { Dashboard } from "../../api/types";
 import { plural, usd } from "../../shared/format";
+import { Numbers } from "../../shared/Numbers";
 import { stageInfo } from "../deals/stages";
 import { bandShares } from "./shapes";
 import { Tip } from "./Tip";
@@ -27,7 +28,7 @@ export function PipelineBand({ pipeline }: { pipeline: Dashboard["pipeline"] }) 
                 <span className="num text-[23px] tracking-[-0.05em]">{usd(value_cents)}</span>
               </div>
               <small className="block pt-2 pl-4 text-[13.5px] text-soft">
-                {plural(count, "deal")}
+                <Numbers text={plural(count, "deal")} />
                 <br />
                 <span className="num">{usd(expected_cents)}</span> expected
               </small>

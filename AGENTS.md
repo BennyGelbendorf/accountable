@@ -31,3 +31,10 @@ Before a change to the screens is merged, ask the person to use it by hand in Ch
 
 - Each commit formats the staged files, then runs the linting, types and secrets checks (`lefthook.yml`)
 - In Claude Code, `npm run check:quick` runs when you finish a turn, and edits to `.env` are blocked (`.claude/settings.json` and `scripts/hooks/`)
+
+## Subagents
+
+In Claude Code, in `.claude/agents/`. Neither changes any code
+
+- `reviewer`: reviews a branch with `docs/REVIEW.md`. A hook lets it run only commands that read
+- `ui-check`: checks the running app in the browser against the brand skill and the spec. Start the app first
