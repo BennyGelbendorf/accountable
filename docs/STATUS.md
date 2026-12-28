@@ -109,7 +109,7 @@ Found in a fourth review on 2026-12-28.
 
 ## Documents
 
-Reorganized on 2026-12-28, ready for future changes. `docs/spec.md` describes the whole product, checked against the code, and each change has its own folder in `docs/changes/`. No code changed.
+Reorganized on 2026-12-28, ready for future changes. `docs/spec.md` describes the whole product, checked against the code, and each change has its own folder in `docs/changes/`. No code changed. The coding standards are in `docs/STANDARDS.md`, and `AGENTS.md` and `docs/REVIEW.md` point to them.
 
 ## Still to do
 

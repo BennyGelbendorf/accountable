@@ -8,6 +8,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands: the prob
 
 - `docs/changes/<branch name>/`: one folder for each change, with its `intent.md` (what we want and why) and `plan.md` (how to build it). Read only the folder for the current branch, if it has one. The others are history, and may be out of date
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: the coding standards. Follow them whenever you write or change code
 - `docs/STATUS.md`: what's done so far, and how to run, reset and back up the app
 
 Update `docs/STATUS.md` when you finish a piece of work
