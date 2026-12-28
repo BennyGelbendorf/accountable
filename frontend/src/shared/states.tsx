@@ -16,7 +16,7 @@ export function EmptyState({ title, text, action }: { title: string; text: strin
 
 export function FailedState({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   return (
-    <div role="alert" className="grid justify-items-center rounded-[18px] bg-white px-6 py-14 text-center">
+    <div role="alert" className="grid justify-items-center rounded-[18px] bg-panel px-6 py-14 text-center">
       <p className="text-[19px] font-semibold">This couldn't be loaded</p>
       <p className="mt-1.5 mb-5 max-w-[52ch] text-soft">
         {error instanceof Error ? error.message : "Something went wrong."}

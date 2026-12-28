@@ -4,7 +4,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first. It describes the whole product as it stands: the problem, the requirements (R1 to R41) and the design.
+Read `docs/spec.md` first. It describes the whole product as it stands: the problem, the requirements (R1 to R42) and the design.
 
 - `docs/changes/<branch name>/`: one folder for each change, with its `intent.md` (what we want and why) and `plan.md` (how to build it). Read only the folder for the current branch, if it has one. The others are history, and may be out of date
 - `docs/TECH_STACK.md`: the stack

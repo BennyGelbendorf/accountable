@@ -28,10 +28,10 @@ export function MessageProvider({ children }: { children: ReactNode }) {
             duration={failed ? 10_000 : 4_000}
             type={failed ? "foreground" : "background"}
             onOpenChange={(open) => !open && setMessages((all) => all.filter((message) => message.id !== id))}
-            className={`flex items-center gap-4 rounded-xl px-4 py-3 font-semibold text-white shadow-lg ${failed ? "bg-alert" : "bg-ink"}`}
+            className={`flex items-center gap-4 rounded-xl px-4 py-3 font-semibold shadow-lg ${failed ? "bg-alert-fill text-white" : "bg-ink text-on-ink"}`}
           >
             <Toast.Description>{text}</Toast.Description>
-            <Toast.Close className="ml-auto rounded text-sm font-normal underline outline-white!">Close</Toast.Close>
+            <Toast.Close className="ml-auto rounded text-sm font-normal underline outline-current!">Close</Toast.Close>
           </Toast.Root>
         ))}
         <Toast.Viewport

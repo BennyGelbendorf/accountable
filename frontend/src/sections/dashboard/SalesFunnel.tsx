@@ -29,7 +29,7 @@ export function SalesFunnel({ funnel, className }: { funnel: Dashboard["funnel"]
         {entered > 0 && (
           <ol className="-mt-9 grid gap-[3px]">
             {funnel.map(({ stage, value_cents }, index) => {
-              const { fill, light } = stageInfo(stage);
+              const { fill, text } = stageInfo(stage);
               const { top, bottom, label } = shapes[index]!;
               const [t, b] = [50 - top / 2, 50 - bottom / 2];
               const beside = label === "beside";
@@ -48,7 +48,7 @@ export function SalesFunnel({ funnel, className }: { funnel: Dashboard["funnel"]
                         }}
                       />
                       <span
-                        className={`absolute inset-y-0 flex gap-3 whitespace-nowrap ${LABEL[label]} ${beside && top - bottom > 10 ? "items-end! pb-1" : ""} ${light && !beside ? "text-white" : ""}`}
+                        className={`absolute inset-y-0 flex gap-3 whitespace-nowrap ${LABEL[label]} ${beside && top - bottom > 10 ? "items-end! pb-1" : ""} ${beside ? "" : text}`}
                         style={beside ? { left: `${50 + (top + bottom) / 4}%` } : undefined}
                       >
                         {stage} <span className="num tracking-[-0.05em]">{usd(value_cents)}</span>

@@ -80,8 +80,8 @@ export function RevenueWon({ months, className }: { months: Month[]; className: 
               stroke="var(--color-cerulean)"
               strokeWidth={2.5}
               isAnimationActive={false}
-              dot={{ r: 4.5, fill: "var(--color-cerulean)", stroke: "#fff", strokeWidth: 2 }}
-              activeDot={{ r: 6.5, fill: "var(--color-cerulean)", stroke: "#fff", strokeWidth: 2 }}
+              dot={{ r: 4.5, fill: "var(--color-cerulean)", stroke: "var(--color-panel)", strokeWidth: 2 }}
+              activeDot={{ r: 6.5, fill: "var(--color-cerulean)", stroke: "var(--color-panel)", strokeWidth: 2 }}
             >
               <LabelList
                 dataKey="revenue_cents"

@@ -11,7 +11,7 @@ export function PipelineBand({ pipeline }: { pipeline: Dashboard["pipeline"] }) 
   return (
     <section aria-label="Open pipeline by stage" className="flex gap-[3px]">
       {pipeline.map(({ stage, count, value_cents, expected_cents }, index) => {
-        const { fill, light } = stageInfo(stage);
+        const { fill, text } = stageInfo(stage);
         const corners = index === 0 ? "rounded-l-[18px]" : index === pipeline.length - 1 ? "rounded-r-[18px]" : "";
         return (
           <Tip
@@ -20,7 +20,7 @@ export function PipelineBand({ pipeline }: { pipeline: Dashboard["pipeline"] }) 
           >
             <Link to="/pipeline" className="min-w-[178px] rounded-[18px]" style={{ flex: `${shares[index]} 0 0` }}>
               <div
-                className={`flex h-[118px] flex-col justify-between px-4 py-3.5 text-[19px] font-bold tracking-[-0.02em] ${corners} ${light ? "text-white" : ""}`}
+                className={`flex h-[118px] flex-col justify-between px-4 py-3.5 text-[19px] font-bold tracking-[-0.02em] ${corners} ${text}`}
                 style={{ background: fill }}
               >
                 <span>{stage}</span>

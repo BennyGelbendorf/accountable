@@ -279,7 +279,7 @@ For a laptop or desktop screen, in light mode or dark mode. Both have the same l
 | Lost | Grey `#4A6B78` | White | `#9FB3BA` |
 | Late, overdue, delete | Raspberry `#EF476F` | White, large and bold only | `#F7819C` |
 
-- Body text is Sea Mist, and secondary text is `#9FB3BA`. Every shade in the last column has a contrast of at least 5:1 on both black and the page background.
+- Body text is Sea Mist. Secondary text, and the example text in an empty field, is `#9FB3BA`. Every shade in the last column has a contrast of at least 5:1 on both black and the page background.
 - Small labels and buttons with white text use the same darker fills as in light mode, `#0D6F90` and `#C2264C`. A message that something failed also stays `#C2264C` with white text.
 - Contact statuses, the revenue line, the deals-won bars and the focus outline keep their light mode colors.
 

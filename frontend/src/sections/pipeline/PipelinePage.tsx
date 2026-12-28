@@ -55,7 +55,7 @@ export function PipelinePage() {
         {(deals) => (
           <>
             {!deals.length && (
-              <div className="mb-3.5 rounded-[18px] bg-white">
+              <div className="mb-3.5 rounded-[18px] bg-panel">
                 <EmptyState
                   title="Your deals, stage by stage"
                   text="Add a deal here or in any column, then drag its card as the sale moves along."

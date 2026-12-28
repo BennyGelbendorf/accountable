@@ -18,7 +18,7 @@ export function Card({ deal, index }: { deal: Deal; index: number }) {
           role="group"
           aria-roledescription="Deal card"
           aria-label={deal.name}
-          className={`relative mb-[7px] rounded-xl bg-white px-3 py-[11px] has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-cerulean ${isDragging ? "shadow-xl" : ""}`}
+          className={`relative mb-[7px] rounded-xl px-3 py-[11px] has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-cerulean ${isDragging ? "bg-lifted shadow-xl" : "bg-panel"}`}
         >
           <strong
             className={`num mb-[5px] flex h-[23px] items-center font-semibold tracking-[-0.05em] ${isLong(money(deal.value_cents)) ? "text-[15px]" : "text-[19px]"}`}

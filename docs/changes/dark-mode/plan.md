@@ -27,7 +27,8 @@ Today Midnight (`ink`) is used for text, for fills and for text on bright fills.
 | `lost` (new) | Fill of the Lost stage | `#4A6B78` | the same |
 | `link`, `alert` | Small text only | `#0D6F90`, `#C2264C` | `#3FB4DB`, `#F7819C` |
 | `link-fill`, `alert-fill` (new) | Fills under small white text | `#0D6F90`, `#C2264C` | the same |
-| `overlay` (new) | What lies behind a dialog | Midnight at 45% | Sea Mist at 30%, adjusted by eye |
+| `overlay` (new) | What lies behind a dialog | Midnight at 45% | Sea Mist at 20%, chosen by eye |
+| `example` (new) | Example text in an empty field | Midnight at 50%, the browser's default | `#9FB3BA` |
 | `green-dark`, `marigold-dark`, `coral-dark` | Small text in those colors | As today | The spec's shades for dark mode |
 
 `green`, `marigold`, `coral`, `cerulean` and `raspberry` are the same in both modes. `text-white` stays where the fill is the same in both modes.

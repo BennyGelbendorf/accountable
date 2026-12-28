@@ -27,7 +27,7 @@ function Content({ data }: { data: Dashboard }) {
     <Tooltip.Provider delayDuration={100}>
       <Headlines data={data} />
       {noOpenDeals ? (
-        <div className="rounded-[18px] bg-white">
+        <div className="rounded-[18px] bg-panel">
           <EmptyState
             title="No open deals"
             text="Add a deal to see what's in your pipeline, and how much of it to expect."

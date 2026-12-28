@@ -6,8 +6,8 @@ import { Button } from "./Button";
 import { useReturnFocus } from "./useReturnFocus";
 
 export const DIALOG =
-  "fixed top-1/2 left-1/2 z-40 max-h-[92vh] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] bg-white p-7 shadow-2xl outline-none!";
-export const OVERLAY = "fixed inset-0 z-30 bg-ink/45";
+  "fixed top-1/2 left-1/2 z-40 max-h-[92vh] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] bg-panel p-7 shadow-2xl outline-none!";
+export const OVERLAY = "fixed inset-0 z-30 bg-overlay";
 
 type Props<Values extends FieldValues> = {
   title: string;

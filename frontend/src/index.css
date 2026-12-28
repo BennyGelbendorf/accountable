@@ -13,17 +13,53 @@
   --color-coral: #f78c6b;
   --color-cerulean: #118ab2;
   --color-raspberry: #ef476f;
+  --color-midnight: #073b4c;
+  --color-lost: #4a6b78;
+
+  /* Text, and what it sits on. `ink` is also the fill of main buttons, tooltips, messages and Won. */
   --color-ink: #073b4c;
+  --color-on-ink: #ffffff;
   --color-soft: #4a6b78;
   --color-page: #f0f4f5;
+  --color-panel: #ffffff;
+  --color-lifted: #ffffff;
   --color-field: #e3eaec;
+  --color-field-hover: #d5dfe2;
+  --color-field-invalid: #fbe9ee;
+  --color-example: color-mix(in oklab, var(--color-ink) 50%, transparent); /* in an empty field, such as 48,000 */
+  --color-overlay: rgb(7 59 76 / 45%);
 
-  /* Darker shades, for small text on white or as a fill under small white text */
+  /* Shades for small text */
   --color-green-dark: #04745a;
   --color-marigold-dark: #8a5a00;
   --color-coral-dark: #a8432a;
   --color-link: #0d6f90;
   --color-alert: #c2264c;
+
+  /* Darker fills, under small white text */
+  --color-link-fill: #0d6f90;
+  --color-alert-fill: #c2264c;
+}
+
+/* Dark mode: the same tokens with other values. The ones left out are the same in both modes. */
+[data-theme="dark"] {
+  --color-ink: #cdd8db;
+  --color-on-ink: #073b4c;
+  --color-soft: #9fb3ba;
+  --color-page: #04232e;
+  --color-panel: #000000;
+  --color-lifted: #0b3442;
+  --color-field: #0b3442;
+  --color-field-hover: #12455a;
+  --color-field-invalid: #3d1420;
+  --color-example: #9fb3ba;
+  --color-overlay: rgb(205 216 219 / 20%);
+
+  --color-green-dark: #06d6a0;
+  --color-marigold-dark: #ffc145;
+  --color-coral-dark: #f78c6b;
+  --color-link: #3fb4db;
+  --color-alert: #f7819c;
 }
 
 @layer base {
@@ -51,7 +87,7 @@
   }
   /* Cerulean is hard to see on the green navigation */
   .on-green :focus-visible {
-    outline-color: var(--color-ink);
+    outline-color: var(--color-midnight);
   }
 }
 

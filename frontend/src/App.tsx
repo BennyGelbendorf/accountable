@@ -12,6 +12,7 @@ import { ClearSampleData } from "./shared/ClearSampleData";
 import { Navigation } from "./shared/Navigation";
 import { PipelinePage } from "./sections/pipeline/PipelinePage";
 import { NotFound } from "./shared/NotFound";
+import { ThemeSwitch } from "./shared/ThemeSwitch";
 
 /** Opens each page at its top. Going back is left to the browser, which returns to where the owner was. */
 function useStartAtTop() {
@@ -38,6 +39,7 @@ export function App() {
     <div className="grid grid-cols-[196px_minmax(0,1fr)]">
       <FormLists />
       <Navigation>
+        <ThemeSwitch />
         <ClearSampleData />
       </Navigation>
       <main tabIndex={-1} className="min-w-0 outline-none px-6 pt-[26px] pb-[30px]">

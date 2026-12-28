@@ -13,7 +13,7 @@ const LINKS = [
 export function Navigation({ children }: { children?: ReactNode }) {
   return (
     <aside className="on-green sticky top-0 h-screen py-3 pl-3">
-      <div className="flex h-full flex-col rounded-[20px] bg-green px-2.5 pt-[22px] pb-3.5">
+      <div className="flex h-full flex-col rounded-[20px] bg-green text-midnight px-2.5 pt-[22px] pb-3.5">
         <div className="px-2.5 pb-[26px] text-[22px] font-bold tracking-[-0.03em]">Accountable</div>
         <nav aria-label="Main">
           {LINKS.map(({ to, name, icon }) => (
@@ -22,7 +22,7 @@ export function Navigation({ children }: { children?: ReactNode }) {
               to={to}
               end={to === "/"}
               className={({ isActive }) =>
-                `flex items-center gap-2.5 rounded-[10px] p-2.5 font-semibold ${isActive ? "bg-ink text-white" : "hover:bg-ink/10"}`
+                `flex items-center gap-2.5 rounded-[10px] p-2.5 font-semibold ${isActive ? "bg-midnight text-white" : "hover:bg-midnight/10"}`
               }
             >
               <svg

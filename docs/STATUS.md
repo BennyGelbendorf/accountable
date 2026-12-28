@@ -2,6 +2,8 @@
 
 The MVP is built, and `docs/spec.md` describes it. All seven phases of `docs/changes/mvp/plan.md` are done, except the check by a person listed under "Still to do".
 
+Dark mode (R42) is built on the `dark-mode` branch, following `docs/changes/dark-mode/plan.md`. It is ready for review.
+
 ## Using Accountable
 
 **Before the first start**, install [Node.js](https://nodejs.org) 24.15 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/). The first start needs the internet to download packages. After that it works offline.
@@ -71,6 +73,19 @@ Run again on 2026-12-28, after the fixes below: types, 90 frontend, 120 backend 
 | 8. Used by a person | **Not yet.** Only automated tests and scripts have used it so far |
 | 9. Clear sample data, empty screens | `clear-sample` |
 
+### Dark mode
+
+Run on 2026-12-28, on the same computer.
+
+| Success criterion in `docs/changes/dark-mode/intent.md` | Checked by |
+|---|---|
+| 1. `npm run check` passes | Every part of it passes, run side by side to save time, with the speed check on its own: formatting, linting, types and secrets, then 194 frontend, 120 backend and 43 end-to-end tests |
+| 2. The toggle works and is remembered after a reload | `dark-mode`, which also checks a new tab, a restart of the backend, opening without a white page, and the contrast of text |
+| 3. Screenshots in both modes | `docs/changes/dark-mode/`, taken with the sample data |
+
+- **Light mode is unchanged:** 25 screenshots of the screens, dialogs and messages at 1280 pixels wide, from before and after, are the same in every pixel apart from the switch.
+- **Dark mode by eye:** the main screens, dialogs, messages, and empty, loading and failed states, from screenshots at 1280 pixels wide, with some at 1440. Nobody has used it by hand yet.
+
 ## Issues found in review
 
 Found on 2026-12-28, reviewing the branch against `docs/REVIEW.md`.
@@ -120,6 +135,7 @@ Reorganized on 2026-12-28, ready for future changes. `docs/spec.md` describes th
 ## Still to do
 
 - Someone uses every section and action by hand in Chrome, with the console open (criterion 8).
+- Someone uses dark mode by hand in Chrome, including the date picker and the lists in forms, which screenshots don't show open.
 - Mac and Linux haven't been tested.
 
 ## Ideas for later

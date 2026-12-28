@@ -22,10 +22,10 @@ export function Column({
     <section
       aria-label={stage.name}
       className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[18px]"
-      style={{ background: `${stage.fill}33` }}
+      style={{ background: `color-mix(in srgb, ${stage.fill} 20%, transparent)` }}
     >
       <header
-        className={`relative px-3.5 pt-3.5 pb-3 text-[19px] font-bold tracking-[-0.02em] ${stage.light ? "text-white" : ""}`}
+        className={`relative px-3.5 pt-3.5 pb-3 text-[19px] font-bold tracking-[-0.02em] ${stage.text}`}
         style={{ background: stage.fill }}
       >
         <h2 className="mb-1 font-bold">{stage.name}</h2>
@@ -38,7 +38,7 @@ export function Column({
           type="button"
           onClick={onAdd}
           aria-label={`Add deal to ${stage.name}`}
-          className="absolute top-2.5 right-2.5 size-[30px] rounded-[9px] bg-white text-xl leading-none font-semibold text-ink hover:bg-page"
+          className="absolute top-2.5 right-2.5 size-[30px] rounded-[9px] bg-panel text-xl leading-none font-semibold text-ink hover:bg-page"
         >
           +
         </button>
@@ -53,7 +53,7 @@ export function Column({
           <div
             ref={provided.innerRef}
             {...provided.droppableProps}
-            className={`min-h-0 flex-1 overflow-y-auto px-[7px] pb-2 [scrollbar-width:none] ${isDraggingOver ? "bg-white/40" : ""}`}
+            className={`min-h-0 flex-1 overflow-y-auto px-[7px] pb-2 [scrollbar-width:none] ${isDraggingOver ? "bg-panel/40" : ""}`}
           >
             <Cards deals={showAll ? deals : deals.slice(0, FIRST_CARDS)} />
             {provided.placeholder}

@@ -15,7 +15,7 @@ export function ClearSampleData() {
       <button
         type="button"
         onClick={() => setAsking(true)}
-        className="w-full rounded-[10px] p-2.5 text-left text-sm font-semibold hover:bg-ink/10"
+        className="w-full rounded-[10px] p-2.5 text-left text-sm font-semibold hover:bg-midnight/10"
       >
         Clear sample data
       </button>

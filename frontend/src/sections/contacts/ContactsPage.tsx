@@ -72,7 +72,7 @@ export function ContactsPage() {
                 type="button"
                 aria-pressed={status === name}
                 onClick={() => setStatus(name)}
-                className={`rounded-[7px] px-3 py-1.5 text-sm font-semibold ${status === name ? "bg-ink text-white" : "hover:bg-white/60"}`}
+                className={`rounded-[7px] px-3 py-1.5 text-sm font-semibold ${status === name ? "bg-ink text-on-ink" : "hover:bg-panel/60"}`}
               >
                 {name}
               </button>

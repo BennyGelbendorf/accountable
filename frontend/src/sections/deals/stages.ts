@@ -6,16 +6,17 @@ type Look = {
   fill: string;
   /** For a small label, where white text needs a darker shade. */
   label: string;
-  light: boolean;
+  /** The class for text on either of them. */
+  text: string;
 };
 
 const LOOKS: Record<Stage, Look> = {
-  New: { fill: "#06D6A0", label: "#06D6A0", light: false },
-  Qualified: { fill: "#FFC145", label: "#FFC145", light: false },
-  Proposal: { fill: "#F78C6B", label: "#F78C6B", light: false },
-  Negotiation: { fill: "#118AB2", label: "#0D6F90", light: true },
-  Won: { fill: "#073B4C", label: "#073B4C", light: true },
-  Lost: { fill: "#4A6B78", label: "#4A6B78", light: true },
+  New: { fill: "var(--color-green)", label: "var(--color-green)", text: "text-midnight" },
+  Qualified: { fill: "var(--color-marigold)", label: "var(--color-marigold)", text: "text-midnight" },
+  Proposal: { fill: "var(--color-coral)", label: "var(--color-coral)", text: "text-midnight" },
+  Negotiation: { fill: "var(--color-cerulean)", label: "var(--color-link-fill)", text: "text-white" },
+  Won: { fill: "var(--color-ink)", label: "var(--color-ink)", text: "text-on-ink" },
+  Lost: { fill: "var(--color-lost)", label: "var(--color-lost)", text: "text-white" },
 };
 
 export type StageInfo = { name: Stage; probability: number; open: boolean } & Look;

@@ -1,6 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 
-const CONTROL = "w-full rounded-[9px] bg-page px-3 py-2 aria-invalid:bg-[#fbe9ee] disabled:text-soft";
+const CONTROL =
+  "w-full rounded-[9px] bg-page px-3 py-2 aria-invalid:bg-field-invalid placeholder:text-example disabled:text-soft";
 
 type Common = { label: string; error?: string; hint?: string };
 

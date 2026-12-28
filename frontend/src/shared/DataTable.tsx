@@ -71,7 +71,7 @@ export function DataTable<T extends Record>({ query, ...props }: Props<T>) {
   return (
     <Loaded query={query} placeholder={<TablePlaceholder />}>
       {(rows) =>
-        rows.length ? <Filled rows={rows} {...props} /> : <div className="rounded-[18px] bg-white">{props.empty}</div>
+        rows.length ? <Filled rows={rows} {...props} /> : <div className="rounded-[18px] bg-panel">{props.empty}</div>
       }
     </Loaded>
   );
@@ -80,7 +80,7 @@ export function DataTable<T extends Record>({ query, ...props }: Props<T>) {
 const TablePlaceholder = () => (
   <>
     <Block className="mb-3.5 h-10 w-72" />
-    <div className="grid gap-4 rounded-[18px] bg-white p-6">
+    <div className="grid gap-4 rounded-[18px] bg-panel p-6">
       {Array.from({ length: 10 }, (_, row) => (
         <Block key={row} className="h-6" />
       ))}
@@ -118,7 +118,7 @@ function Filled<T extends Record>({
           placeholder="Search"
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
-          className="w-72 rounded-[9px] bg-white px-3.5 py-2.5 placeholder:text-soft"
+          className="w-72 rounded-[9px] bg-panel px-3.5 py-2.5 placeholder:text-soft"
         />
         {filter}
         <p role="status" className="ml-auto text-sm text-soft">
@@ -158,13 +158,13 @@ const Rows = memo(function Rows<T extends Record>({ rows, filtered, label, colum
   // Said here, not in place of Rows, which would forget how the table was sorted.
   if (!rows.length)
     return (
-      <p className="rounded-[18px] bg-white px-6 py-14 text-center text-soft">
+      <p className="rounded-[18px] bg-panel px-6 py-14 text-center text-soft">
         Nothing matches. Try another search{filtered ? " or filter" : ""}.
       </p>
     );
 
   return (
-    <div className="rounded-[18px] bg-white px-3 pt-1 pb-2">
+    <div className="rounded-[18px] bg-panel px-3 pt-1 pb-2">
       <table aria-label={label} className="w-full table-fixed border-separate border-spacing-0">
         <thead>
           {table.getHeaderGroups().map((group) => (
