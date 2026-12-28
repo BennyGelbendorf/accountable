@@ -1,4 +1,4 @@
-# Runs every check on every push. `npm run check` does the same on your own computer.
+# Runs every check except the end-to-end tests on every push. `npm run check` on your own computer has those too.
 name: CI
 
 on:
@@ -35,13 +35,4 @@ jobs:
 
       - run: npm ci
 
-      # The end-to-end tests use the Google Chrome already on the runner.
-      - run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore # an earlier check failed, so there is no report
+      - run: npm run check:quick

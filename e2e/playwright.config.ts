@@ -11,10 +11,7 @@ export default defineConfig({
   forbidOnly: true, // a leftover test.only would skip the rest without failing
   timeout: 45_000,
   expect: { timeout: 7_000 },
-  // GitHub sets CI. Its workflow uploads the report when a test fails.
-  reporter: process.env.CI
-    ? [["list"], ["html", { open: "never", outputFolder: `${root}/playwright-report` }]]
-    : "list",
+  reporter: "list",
   use: {
     baseURL: ORIGIN,
     channel: "chrome",

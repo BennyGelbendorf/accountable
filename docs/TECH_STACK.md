@@ -24,7 +24,7 @@ The checks are:
 - Backend: ruff for formatting and linting, and ty for types
 - Both: a cyclomatic complexity of at most 15 for each function, and unit tests that cover at least 80%
 - Secrets: gitleaks, over the git history and the files
-- On every push: GitHub Actions runs gitleaks, then `npm run check`
+- On every push: GitHub Actions runs gitleaks, then `npm run check:quick`, which leaves out the end-to-end tests
 - Before each commit: lefthook runs the formatting, linting, types and secrets checks, without the tests
 
 typescript-eslint doesn't work with TypeScript 7 yet, so `package.json` has two versions: `@typescript/native` is TypeScript 7 and provides `tsc`, and `typescript` is version 6, used only by ESLint.

@@ -36,7 +36,7 @@ The sample data's dates are set on the day it is created, so after a few weeks m
 The commands are in `AGENTS.md`. The backend doesn't reload by itself: restart `npm run dev` after changing it.
 
 - The first `npm run check` downloads gitleaks from GitHub into `.cache/`, and checks its checksum. After that it works offline.
-- GitHub runs `npm run check` on every push to any branch, after looking for secrets (`.github/workflows/ci.yml`). If an end-to-end test fails, the run's page has the Playwright report to download.
+- GitHub runs `npm run check:quick` on every push to any branch, after looking for secrets (`.github/workflows/ci.yml`). It leaves out the end-to-end tests, so run `npm run check` yourself before a merge.
 - `npm install` sets up the lefthook pre-commit hook, which takes about 8 seconds. `git commit --no-verify` skips it once.
 - Claude Code's hook at the end of each turn takes up to a minute. It sends a failure back to Claude once, and writes the full output to `.cache/check-on-stop.log`. Other coding agents don't run it.
 - Claude Code's hook for `.env` blocks its editing tools, and the usual shell commands that would change the file. It can't see a change made inside a script.
