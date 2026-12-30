@@ -18,7 +18,7 @@ Accountable is a business management system. Today it is a complete sales CRM th
 
 - **Dashboard**, the landing page: how sales are going, and what needs doing next.
 - **Organizations**: the companies we do business with.
-- **Contacts**: the people we deal with. A lead is a contact with the Lead status, so there is no separate list of leads.
+- **Contacts**: the people we deal with. A lead is a contact with the Lead status, so there is no separate list of leads. Each has a picture, or their initials, to make them easy to recognize.
 - **Deals**: the potential sales, with their stage, value and close date.
 - **Pipeline**: the deals as cards on a board, one column per stage.
 
@@ -53,6 +53,7 @@ Read the files for the areas you are working on.
 | [records.md](specs/records.md) | What all records share: checks on what is entered, what "today" means, who added a record, forms, tables, searching and sorting a table, deleting | R1, R12 to R15, R21, R47 |
 | [organizations.md](specs/organizations.md) | Organizations: fields, table, record page, deleting | R17 |
 | [contacts.md](specs/contacts.md) | Contacts: fields, status filter, table, record page and what its timeline includes, deleting | R16, R18 |
+| [avatars.md](specs/avatars.md) | Pictures of contacts: adding, checking and removing them, the initials used without one, where they appear | R50 to R53 |
 | [deals.md](specs/deals.md) | Deals: fields, stages, probability, close dates, late deals, expected revenue, table, record page, deleting | R2, R3, R5 to R11, R19 |
 | [activities.md](specs/activities.md) | Notes, calls and emails, timelines, marking follow-ups done | R4, R20 |
 | [pipeline.md](specs/pipeline.md) | The board: columns, cards, moving them, totals, look | R22 to R25 |

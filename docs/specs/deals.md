@@ -25,11 +25,11 @@ Part of the [spec](../spec.md). Fields marked * are required. The rules shared b
 
 | Table | Columns |
 |---|---|
-| Deals | Name, organization, main contact, stage, value, probability, close date (marked if late) |
+| Deals | Name, organization, main contact (with their picture or initials), stage, value, probability, close date (marked if late) |
 
 ## Record page
 
-- **R19.** Deal: details, stage, organization, main contact, timeline and who added it. A late deal is marked.
+- **R19.** Deal: details, stage, organization, main contact with their picture or initials ([avatars.md](avatars.md)), timeline and who added it. A late deal is marked.
 
 ## Deleting
 

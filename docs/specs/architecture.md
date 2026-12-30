@@ -42,12 +42,14 @@ The tables are in a schema of their own, `accountable`, and not in `public`. Sup
 |---|---|
 | `organizations` | id, name, website, industry, notes, is_sample, created_at, created_by, updated_by |
 | `contacts` | id, name, email, phone, job_title, organization_id, status, is_sample, created_at, created_by, updated_by |
+| `contact_avatars` | contact_id, avatar, thumbnail, version |
 | `deals` | id, name, organization_id, contact_id, stage, value_cents, probability, close_date, expected_close_date, lost_from_stage, position, is_sample, created_at, created_by, updated_by |
 | `activities` | id, type, contact_id, deal_id, description, occurred_at, follow_up_date, done, is_sample, created_at, created_by, updated_by |
 | `people` | id, email |
 | `app_meta` | key, value |
 
 - `type` is `note`, `call`, `email` or `stage_change`. Exactly one of `contact_id` and `deal_id` is set, enforced by a check constraint.
+- `contact_avatars` has a row only for a contact with a picture, which is deleted with the contact. `avatar` and `thumbnail` hold the two images themselves, as WebP. They have a table of their own so that lists of contacts are read without them. `version` is new each time the picture changes. Like every table, it has row-level security on, with no policies.
 - `people` has a row for each person who has used the app, with the id Supabase gives them. It is added, or its email updated, when they open the app. Rows are never deleted, so a record can always say who added it. Passwords stay in Supabase.
 - `created_by` and `updated_by` point to `people`. `created_by` is empty for sample records, and `updated_by` until someone changes the record.
 - Money is whole cents, in a column big enough for the largest value allowed, so totals are exact. It is shown as `$48,000`, with cents only when there are some.
@@ -68,6 +70,7 @@ JSON under `/api`. Every route except `/health` needs a signed-in person. Lists 
 |---|---|
 | `GET, POST /organizations`, `/contacts`, `/deals` | List, create |
 | `GET, PATCH, DELETE /organizations/{id}`, `/contacts/{id}`, `/deals/{id}` | Read, change, delete. Organizations and contacts come with their linked records |
+| `GET /contacts/{id}/avatar`, `/contacts/{id}/thumbnail` | The contact's picture in each size, or 404 if there is none |
 | `GET /organizations/{id}/delete-impact`, and the same for contacts and deals | Counts for the delete confirmation |
 | `POST /deals/{id}/move` | `{stage, before_deal_id}`; null means the end of the column |
 | `GET /contacts/{id}/timeline`, `/deals/{id}/timeline` | Timeline entries |
@@ -79,6 +82,8 @@ JSON under `/api`. Every route except `/health` needs a signed-in person. Lists 
 | `GET /health` | Says the backend is running, for the start script, the tests and Render. It says nothing else, and is the only route open to everyone |
 
 - A `PATCH` changes only the fields it is sent. Unknown fields are refused.
+- **Pictures** are sent as text (base64) in the `avatar` field when creating or changing a contact, so they are saved with the other fields in one transaction, and changes are still only ever sent as JSON. Leaving the field out keeps the picture, and null removes it. The backend checks and saves the picture again with Pillow, by the rules in [avatars.md](avatars.md).
+- Wherever the API names a contact, it also gives the `version` of their picture, or null if there is none, but never the picture itself. The browser gets pictures separately, with the token, for the contacts in view. It keeps them in memory until the version changes or the person signs out. They are sent with `Cache-Control: no-store`, so that none are left on the computer after signing out, and as `image/webp` with `X-Content-Type-Options: nosniff`, so that the browser never treats one as anything but an image.
 - Every error has the same shape: a message, and one for each field that needs another look, shown beside it.
 - Invalid input returns 422, and a missing record 404. Changing or deleting a stage-change entry returns 409, and so does moving a deal before one that is no longer in that column.
 - Deals include `is_late`, worked out by the backend. Records and activities include the names of who added them and who last changed them.

@@ -16,7 +16,7 @@ Part of the [spec](../spec.md). Fields marked * are required. The rules shared b
 
 ## Record page
 
-- **R17.** Organization: details, notes, the number and value of its open deals, its contacts and its deals, and who added it.
+- **R17.** Organization: details, notes, the number and value of its open deals, its contacts, with their pictures or initials ([avatars.md](avatars.md)), its deals, and who added it.
 
 ## Deleting
 

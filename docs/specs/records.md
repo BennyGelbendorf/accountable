@@ -10,6 +10,7 @@ Only the fields marked * are required, so a record is quick to add. Names don't 
   - Text is trimmed, and a blank name or description is refused. Descriptions and notes hold up to 5,000 characters, websites 500, and other text 200.
   - Emails and websites must be valid if given. A website without `http://` or `https://` gets `https://`; no other kind of link is accepted.
   - A value can be typed as `48000`, `48,000.50` or `$48,000`. It can't be negative or over $100,000,000,000. A probability is a whole number.
+  - Pictures have checks of their own, in [avatars.md](avatars.md).
   - Dates can't be before 2000, so a year typed with two digits is refused. A date typed only in part is refused, not saved as empty.
 
 "Today" is always the date where the person using Accountable is, from their browser's time zone. It decides late deals, follow-ups, close dates and the monthly figures, so people in different time zones can briefly see different figures.
@@ -30,7 +31,7 @@ Only the fields marked * are required, so a record is quick to add. Names don't 
 ## Tables: organizations, contacts and deals
 
 - **R13.** Each has a search box, sortable headings, an Add button, and Edit and Delete on each row. Clicking a name opens the record. The table says how many of its records are shown.
-- **R14.** This search is for one table, apart from the one in the top bar ([search.md](search.md)). It is case-insensitive and filters as you type. It finds the records that contain every word typed, in any of the text columns, including stage, status and the linked organization and contact names.
+- **R14.** This search is for one table, apart from the one in the top bar ([search.md](search.md)). It is case-insensitive and filters as you type. It finds the records that contain every word typed, in any of the text columns, including stage, status and the linked organization and contact names. Pictures of contacts, and the initials shown in their place, aren't searched.
 - **R15.** Tables start sorted by name. Sorting goes by meaning: stages in pipeline order, statuses from Lead to Customer, money and dates by value, empty cells last in both directions.
 
 ## Record pages

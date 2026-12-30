@@ -10,8 +10,8 @@ They set all three settings themselves: a SQLite file, and a small stand-in for 
 
 Every unit test, frontend and backend, takes less than a second on this computer, because GitHub's computers are much slower.
 
-- **Backend (pytest, `backend/tests/`):** every rule in R1 to R12, dashboard figures against a small data set worked out by hand, month and "today" boundaries, clearing, seeding and restarting, search, names, who added each record, time zones, and every route refusing a missing, expired, altered or foreign token.
-- **Frontend (Vitest, beside the code):** search, sort and filter, board totals, forms and their errors, money and date formats, empty states, the sign-in screen, the user menu and the search box.
+- **Backend (pytest, `backend/tests/`):** every rule in R1 to R12, dashboard figures against a small data set worked out by hand, month and "today" boundaries, clearing, seeding and restarting, search, names, who added each record, time zones, pictures (each limit, files that only claim to be images, hidden details removed, and the old one deleted), and every route refusing a missing, expired, altered or foreign token.
+- **Frontend (Vitest, beside the code):** search, sort and filter, board totals, forms and their errors, money and date formats, empty states, the sign-in screen, the user menu, the search box, and contacts' pictures and initials.
 - **End to end (Playwright, in Chrome, `e2e/`):** the journeys below, signed in as a made-up person, failing on any console error or outside request.
 
 | Area | Requirements | End-to-end tests |
@@ -19,11 +19,12 @@ Every unit test, frontend and backend, takes less than a second on this computer
 | Starting, the top bar staying in view, and safety from other websites | R34, R40 | `start` |
 | Tables, forms and deleting | R1, R12 to R16 | `organizations`, `contacts`, `deals`, `records` |
 | Record pages | R17 to R19, R21 | `records` |
+| Pictures and initials of contacts | R50 to R53 | `avatars` |
 | Pipeline | R5 to R11, R22 to R25 | `pipeline`, `pipeline-failure` |
 | Activities and follow-ups | R4, R9, R18, R20, R31 | `activities` |
 | Dashboard | R26 to R33 | `dashboard` |
 | Sample data, reset and empty screens | R35 to R37 | `clear-sample`, `seed` |
-| Speed, with 500 of each record | R39 | `speed` |
+| Speed, with 500 of each record and a picture for every contact | R39 | `speed` |
 | Keyboard | R41 | `keyboard`, `pipeline` |
 | Theme and user menu | R42, R45 | `user-menu` |
 | Signing in and out, names, who added each record | R43, R44, R46, R47 | `sign-in` |
