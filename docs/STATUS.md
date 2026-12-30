@@ -84,7 +84,7 @@ The first two rows are from 2026-12-30, on the `avatar` branch.
 
 | Check | Result |
 |---|---|
-| `npm run check` | Passed: formatting, linting, types and secrets, then 296 frontend, 249 backend and 68 end-to-end tests, and the speed check. After the review fixes every part passed again, but not in one go: it ran on battery power, where one of the 68 end-to-end tests failed for being too slow, and passed when run again. Unit tests cover about 90% of the frontend or more by every measure, and 99% of the backend |
+| `npm run check` | Passed on mains power after the review fixes: formatting, linting, types and secrets, then 296 frontend, 249 backend and 68 end-to-end tests, and the speed check. Unit tests cover about 90% of the frontend or more by every measure, and 99% of the backend |
 | `npm run test:speed` | Passes on mains power. On battery power it has failed twice: the dashboard took 1.4 to 1.5 seconds of the 1 allowed |
 | A fresh copy of the project | Starts with the one command in 25 seconds, including downloads. Later starts take 2 to 4 seconds |
 | Ctrl+C | Leaves no process or port in use |
@@ -258,7 +258,6 @@ The spec was split by area on 2026-12-28, without changing what it says. `docs/s
 
 ## Still to do
 
-- Run `npm run check` on mains power before merging the `avatar` branch, because its last full run was before the review fixes.
 - Try signing in, the shared database and search on Supabase, then on Render, with the by-hand list under "Proof" in `docs/changes/multi-user/plan.md`.
 - Try the `avatar` branch by hand, with the two lists under "By hand" in `docs/changes/avatar/plan.md`. The second is on Supabase and upgrades the team's database, so merge straight after it: until then the app on Render can't start again.
 - Someone uses every section and action by hand in Chrome, with the console open (criterion 8).
