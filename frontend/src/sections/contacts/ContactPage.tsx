@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router";
 import { useContact } from "../../api/queries";
 import type { ContactPage as Contact } from "../../api/types";
 import { AddedBy } from "../../shared/AddedBy";
+import { Avatar } from "../../shared/Avatar";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
 import { Details, RecordHeading, RecordLink } from "../../shared/page";
 import { Panel } from "../../shared/Panel";
@@ -36,6 +37,7 @@ function Content({ contact }: { contact: Contact }) {
   return (
     <>
       <RecordHeading
+        picture={<Avatar id={id} name={name} version={contact.avatar_version} size="page" />}
         name={name}
         labels={<StatusLabel status={contact.status} />}
         back={BACK}

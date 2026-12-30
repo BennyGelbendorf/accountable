@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDeals } from "../../api/queries";
 import type { Deal } from "../../api/types";
+import { ContactLink } from "../../shared/Avatar";
 import { Button } from "../../shared/Button";
 import { column, DataTable } from "../../shared/DataTable";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
@@ -15,16 +16,16 @@ const make = column<Deal>();
 
 const columns = [
   make("Name", (row) => row.name, {
-    width: "18%",
+    width: "16.6%",
     show: (row) => <RecordLink to={`/deals/${row.id}`} name={row.name} />,
   }),
   make("Organization", (row) => row.organization_name, {
-    width: "16.5%",
+    width: "15.1%",
     show: (row) => <RecordLink to={`/organizations/${row.organization_id}`} name={row.organization_name} />,
   }),
   make("Main contact", (row) => row.contact_name, {
-    width: "14%",
-    show: (row) => <RecordLink to={`/contacts/${row.contact_id}`} name={row.contact_name} />,
+    width: "17%",
+    show: (row) => <ContactLink id={row.contact_id} name={row.contact_name} version={row.contact_avatar_version} />,
   }),
   make("Stage", (row) => stageOrder(row.stage), { width: "11.6%", show: (row) => <StageLabel stage={row.stage} /> }),
   make("Value", (row) => row.value_cents, {
@@ -39,7 +40,7 @@ const columns = [
     ),
   }),
   make("Probability", (row) => row.probability, {
-    width: "10%",
+    width: "9.8%",
     right: true,
     show: (row) => <span className="num">{row.probability}%</span>,
   }),

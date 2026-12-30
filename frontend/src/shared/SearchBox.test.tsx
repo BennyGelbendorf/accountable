@@ -16,7 +16,7 @@ const answer = (values: Partial<SearchResults>) => ({
 });
 const acme = answer({
   organizations: group([{ id: 1, name: "Acme" }], 13),
-  contacts: group([{ id: 2, name: "Ann Acmeson", organization_name: "Bolt" }]),
+  contacts: group([{ id: 2, name: "Ann Acmeson", organization_name: "Bolt", avatar_version: null }]),
   deals: group([{ id: 3, name: "Acme desks", organization_name: "Acme", stage: "Won" }]),
 });
 
@@ -38,11 +38,19 @@ function open(answers: Record<string, unknown>) {
 test("shows the results in groups, with what tells them apart and how many more there are", async () => {
   const user = open({ acme });
   await user.type(box(), "acme");
-  await waitFor(() => expect(options()).toEqual(["Acme", "Ann AcmesonBolt", "Acme desksAcmeWon"]));
+  await waitFor(() => expect(options()).toEqual(["Acme", "AAAnn AcmesonBolt", "Acme desksAcmeWon"]));
   expect(screen.getAllByRole("group").map((part) => part.getAttribute("aria-labelledby"))).toHaveLength(3);
   const [organizations, contacts] = screen.getAllByRole("group");
   expect(within(organizations!).getByText(/more/)).toHaveTextContent("12 more");
   expect(contacts).not.toHaveTextContent("more");
+});
+
+test("only a contact has a picture or initials", async () => {
+  const user = open({ acme });
+  await user.type(box(), "acme");
+  const all = await screen.findAllByRole("option");
+  expect(all.map((option) => option.querySelector("[aria-hidden]")?.textContent)).toEqual([undefined, "AA", undefined]);
+  expect(all[1]).toHaveAccessibleName(/^Ann Acmeson/);
 });
 
 test("the arrow keys move through every group, and Enter opens the highlighted result", async () => {
@@ -95,16 +103,16 @@ test("says so when the search fails", async () => {
 test("a late answer to earlier text is never shown", async () => {
   let finish: (answer: { body: unknown }) => void = () => {};
   const late = new Promise<{ body: unknown }>((resolve) => (finish = resolve));
-  const bolt = answer({ contacts: group([{ id: 9, name: "Bo Bolt", organization_name: null }]) });
+  const bolt = answer({ contacts: group([{ id: 9, name: "Bo Bolt", organization_name: null, avatar_version: null }]) });
   const user = open({ ac: () => late, bo: bolt });
   await user.type(box(), "ac");
   await new Promise((resolve) => setTimeout(resolve, 200)); // it has been asked for
   await user.clear(box());
   await user.type(box(), "bo");
-  await waitFor(() => expect(options()).toEqual(["Bo Bolt"]));
+  await waitFor(() => expect(options()).toEqual(["BBBo Bolt"]));
   finish({ body: acme });
   await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(options()).toEqual(["Bo Bolt"]);
+  expect(options()).toEqual(["BBBo Bolt"]);
 });
 
 test("while waiting, only what still fits the text can be opened", async () => {

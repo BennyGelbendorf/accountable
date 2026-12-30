@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { useSearch } from "../api/queries";
 import type { Found, SearchResults } from "../api/types";
 import { StageLabel } from "../sections/deals/labels";
+import { Avatar } from "./Avatar";
 import { Numbers } from "./Numbers";
 import { matches } from "./search";
 
@@ -167,6 +168,9 @@ function Results({
           onMouseMove={() => row !== current && onHighlight(row)}
           className="flex items-center gap-3 rounded-[9px] px-2.5 py-1.5 aria-selected:bg-page"
         >
+          {row.avatar_version !== undefined && (
+            <Avatar id={row.id} name={row.name} version={row.avatar_version} size="list" />
+          )}
           <span className="max-w-[60%] shrink-0 truncate font-semibold">{row.name}</span>
           <span className="min-w-0 flex-1 truncate text-[13.5px] text-soft">{row.organization_name}</span>
           {row.stage && <StageLabel stage={row.stage} />}

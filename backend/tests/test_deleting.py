@@ -2,6 +2,7 @@ from sqlalchemy import event, insert, update
 
 from backend import database
 from backend.database import activities, contacts, deals, organizations
+from backend.tests.conftest import count_pictures, make_picture
 
 
 def impact(api, path):
@@ -30,6 +31,15 @@ def test_contact(api):
     api.delete(path, 204)
     assert api.get(f"/deals/{deal['id']}")["contact_id"] is None
     assert [e["description"] for e in api.get(f"/deals/{deal['id']}/timeline")] == ["On the deal"]
+
+
+def test_a_contacts_picture_goes_with_it(api):
+    ann, bob = api.contact(avatar=make_picture()), api.contact(avatar=make_picture())
+    api.delete(f"/contacts/{ann['id']}", 204)
+    assert count_pictures() == 1
+    mark_as_sample((contacts, bob))
+    api.post("/sample-data/clear", {})
+    assert count_pictures() == 0
 
 
 def test_deal_with_a_main_contact(api):

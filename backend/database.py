@@ -28,6 +28,7 @@ from sqlalchemy import (
     Engine,
     ForeignKey,
     Integer,
+    LargeBinary,
     MetaData,
     String,
     Table,
@@ -108,6 +109,15 @@ contacts = Table(
     *_record_columns(),
 )
 contacts.append_constraint(CheckConstraint(contacts.c.status.in_(CONTACT_STATUSES), name="known_status"))
+
+contact_avatars = Table(  # apart from the contacts, so that lists are read without the images
+    "contact_avatars",
+    metadata,
+    Column("contact_id", ForeignKey("contacts.id", ondelete="CASCADE"), primary_key=True),
+    Column("avatar", LargeBinary, nullable=False),
+    Column("thumbnail", LargeBinary, nullable=False),
+    Column("version", String, nullable=False),  # new each time the picture changes
+)
 
 deals = Table(
     "deals",

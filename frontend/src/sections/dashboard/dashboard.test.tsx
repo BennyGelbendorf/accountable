@@ -1,7 +1,7 @@
-import { act, screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
-import { emptyDashboard, fakeBackend, makeActivity, show } from "../../test-tools";
+import { addressOf, emptyDashboard, fakeBackend, makeActivity, show } from "../../test-tools";
 import { DashboardPage } from "./DashboardPage";
 import { comparison } from "./Headlines";
 import { bandShares, funnelShapes } from "./shapes";
@@ -72,6 +72,27 @@ test("follow-ups and recent activity say who added them", async () => {
     const [item] = within(await screen.findByRole("region", { name })).getAllByRole("listitem");
     expect(item).toHaveTextContent(", added by Omar Reyes");
   }
+});
+
+test("a contact has their picture or initials, also when named after a deal", async () => {
+  const due = { follow_up_date: "2026-01-01" };
+  const onAnn = makeActivity({ ...due, contact_id: 6, with_contact_id: 6, contact_avatar_version: "v1" });
+  const deal = { contact_id: null, deal_id: 3, deal_name: "Desks" };
+  const onDeal = makeActivity({ ...due, ...deal, with_contact_id: 7, contact_name: "Bo Lee" });
+  const onNobody = makeActivity({ ...due, ...deal, with_contact_id: null, contact_name: null });
+  const all = [onAnn, onDeal, onNobody];
+  fakeBackend({
+    "GET /dashboard": { ...emptyDashboard, follow_ups: all, recent: all },
+    "GET /contacts/6/thumbnail": "Ann's picture",
+  });
+  show(<DashboardPage />);
+  const followUps = within(await screen.findByRole("region", { name: "Follow-ups" })).getAllByRole("listitem");
+  expect(followUps[1]).toHaveTextContent("Desks, BLBo Lee, added by");
+  expect(followUps[2]).toHaveTextContent("Desks, added by");
+  const recent = within(screen.getByRole("region", { name: "Recent activity" })).getAllByRole("listitem");
+  expect(recent[1]).toHaveTextContent("Note on Desks,"); // names only the deal
+  for (const item of [followUps[0]!, recent[0]!])
+    await waitFor(() => expect(item.querySelector("img")).toHaveAttribute("src", addressOf("Ann's picture")));
 });
 
 test("with no data, every panel says so", async () => {

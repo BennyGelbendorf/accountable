@@ -7,6 +7,8 @@ The frontend gets its data from the backend's JSON API. The backend keeps the da
 
 Prefer popular, well-supported libraries to custom code, such as for the data tables, the charts and the drag-and-drop pipeline. Don't hand-roll what a mature library does well.
 
+Pillow checks, crops and saves the pictures of contacts. Keep it up to date (`uv lock --upgrade-package pillow`), because it reads files that may be malicious.
+
 Supabase provides sign-in and the database. The browser signs in with `@supabase/supabase-js`, and the backend checks the token with PyJWT. One Supabase project is used for development and for the app on Render, which `render.yaml` describes.
 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:

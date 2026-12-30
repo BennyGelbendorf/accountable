@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { FILLS, NOT_SAVED_FILL } from "./shared/Avatar";
 
 const styles = readFileSync(join(import.meta.dirname, "index.css"), "utf8");
 
@@ -89,6 +90,15 @@ test.each(Object.entries(modes))("the menu and the search results are easy to re
     for (const fill of ["lifted", "page"])
       // the page color marks the highlighted row
       expect(contrast(colors[text!]!, colors[fill]!), `${text} on ${fill}`).toBeGreaterThanOrEqual(5);
+});
+
+test("initials are easy to read, and the same in both modes", () => {
+  const fills = [...FILLS, NOT_SAVED_FILL].map((look) => /^bg-([\w-]+) text-([\w-]+)$/.exec(look)!.slice(1));
+  expect(fills).toHaveLength(5);
+  for (const [fill, text] of fills) {
+    expect(contrast(light[text!] ?? "#ffffff", light[fill!]!), `${text} on ${fill}`).toBeGreaterThanOrEqual(4.5);
+    expect([fill, text].filter((name) => name! in changes)).toEqual([]);
+  }
 });
 
 test("body text is easy to read on the other dark surfaces", () => {

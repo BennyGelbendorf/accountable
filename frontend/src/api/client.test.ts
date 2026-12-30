@@ -2,7 +2,7 @@ import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
 import { renderHook } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { auth, sessionOf, tell } from "../test-session";
-import { request } from "./client";
+import { request, requestPicture } from "./client";
 import { useSignedIn } from "./session";
 
 const isSignedIn = () => renderHook(useSignedIn).result.current !== null;
@@ -28,6 +28,15 @@ test("a refused token is renewed once, and the request sent again", async () => 
   expect(await request("POST", "/deals", { name: "A" })).toBe("saved");
   expect(tokens()).toEqual(["Bearer token-of-jane", "Bearer renewed"]);
   expect(isSignedIn()).toBe(true);
+});
+
+test("a picture is asked for with the token, which is renewed once", async () => {
+  fetched.mockResolvedValueOnce(answer(401)).mockResolvedValueOnce(new Response(new Uint8Array([255, 0, 7])));
+  expect(await requestPicture("/contacts/6/avatar")).toBe(`data:image/webp;base64,${btoa("\xff\0\x07")}`);
+  expect(fetched.mock.calls.map(([url]) => url)).toEqual(Array(2).fill("/api/contacts/6/avatar"));
+  expect(tokens()).toEqual(["Bearer token-of-jane", "Bearer renewed"]);
+  fetched.mockResolvedValue(answer(404, { message: "This contact has no picture" }));
+  await expect(requestPicture("/contacts/6/avatar")).rejects.toMatchObject({ status: 404 });
 });
 
 test("a token another request has renewed is used as it is", async () => {

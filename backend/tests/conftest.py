@@ -1,10 +1,12 @@
 """Every test gets a SQLite database of its own, and keys of its own to sign people in with."""
 
+import base64
 import json
 import os
 import shutil
 import time as clock_time
 from datetime import UTC, date, datetime, time
+from io import BytesIO
 from typing import Any
 
 import jwt
@@ -12,7 +14,8 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 from jwt.algorithms import ECAlgorithm
-from sqlalchemy import Engine, event
+from PIL import Image
+from sqlalchemy import Engine, event, func, select
 
 from backend import clock, database, signing_in
 
@@ -55,6 +58,22 @@ def database_file(tmp_path, monkeypatch, ready_made):
     address = database.url()
     yield file
     database._engine(address).dispose()
+
+
+def encode(file: bytes) -> str:
+    """A file as the app sends it."""
+    return base64.b64encode(file).decode()
+
+
+def make_picture(size=(200, 200), color=(6, 214, 160), kind="PNG") -> str:
+    file = BytesIO()
+    Image.new("RGB", size, color).save(file, kind)
+    return encode(file.getvalue())
+
+
+def count_pictures() -> int:
+    with database.read() as connection:
+        return connection.execute(select(func.count()).select_from(database.contact_avatars)).scalar_one()
 
 
 class Keys:

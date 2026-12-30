@@ -26,7 +26,10 @@ def test_a_contact_has_the_entries_of_their_deals(api):
     assert seen(bob) == []
     assert [e["description"] for e in api.get(f"/deals/{deal['id']}/timeline")] == ["Moved from New to Won", "On Desks"]
 
+    assert {e["with_contact_id"] for e in api.get(f"/contacts/{ann['id']}/timeline")} == {ann["id"]}
+
     api.patch(f"/deals/{deal['id']}", {"contact_id": bob["id"]})
+    assert {e["with_contact_id"] for e in api.get(f"/deals/{deal['id']}/timeline")} == {bob["id"]}
     assert (seen(ann), seen(bob)) == ([("On Ann", None)], of_deal)
 
 

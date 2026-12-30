@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useContacts } from "../../api/queries";
 import type { Contact, Status } from "../../api/types";
+import { ContactLink } from "../../shared/Avatar";
 import { Button } from "../../shared/Button";
 import { column, DataTable } from "../../shared/DataTable";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
@@ -13,8 +14,8 @@ const make = column<Contact>();
 
 const columns = [
   make("Name", (row) => row.name, {
-    width: "16%",
-    show: (row) => <RecordLink to={`/contacts/${row.id}`} name={row.name} />,
+    width: "20%",
+    show: (row) => <ContactLink id={row.id} name={row.name} version={row.avatar_version} />,
   }),
   make("Job title", (row) => row.job_title, {
     width: "16.5%",
@@ -25,7 +26,7 @@ const columns = [
     show: (row) => <RecordLink to={`/organizations/${row.organization_id}`} name={row.organization_name} />,
   }),
   make("Email", (row) => row.email, {
-    width: "23.5%",
+    width: "21.5%",
     show: (row) =>
       row.email ? (
         <a href={`mailto:${row.email}`} title={row.email} className="text-sm text-link hover:underline">
@@ -36,12 +37,12 @@ const columns = [
       ),
   }),
   make("Phone", (row) => row.phone, {
-    width: "15%",
+    width: "14.4%",
     show: (row) => (row.phone ? <span className="num text-[13px]">{row.phone}</span> : <Dash />),
   }),
   // Lead, Qualified, Customer: the order a contact goes through them
   make("Status", (row) => STATUSES.indexOf(row.status), {
-    width: "12%",
+    width: "10.6%",
     show: (row) => <StatusLabel status={row.status} />,
   }),
 ];

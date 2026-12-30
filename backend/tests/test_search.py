@@ -1,5 +1,7 @@
 import pytest
 
+from backend.tests.conftest import make_picture
+
 
 @pytest.fixture
 def found(api):
@@ -49,11 +51,13 @@ def test_shows_the_first_five_and_how_many_there_are(api):
 
 def test_says_what_tells_records_with_the_same_name_apart(api):
     acme = api.organization("Acme")
-    api.contact("Ann", organization_id=acme["id"])
+    ann = api.contact("Ann", organization_id=acme["id"], avatar=make_picture())
     api.deal("Ann's desks", organization_id=acme["id"], stage="Won")
     api.deal("Annex")
     answer = api.get("/search?q=ann")
     assert answer["contacts"]["results"][0]["organization_name"] == "Acme"
+    assert answer["contacts"]["results"][0]["avatar_version"] == ann["avatar_version"]
+    assert not any("avatar_version" in deal for deal in answer["deals"]["results"])  # they don't name a contact
     assert [(deal["organization_name"], deal["stage"]) for deal in answer["deals"]["results"]] == [
         ("Acme", "Won"),
         (None, "New"),

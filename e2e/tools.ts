@@ -11,8 +11,39 @@ export function day(offset = 0) {
 export const row = (page: Page, name: string) =>
   page.getByRole("row").filter({ has: page.getByRole("link", { name, exact: true }) });
 
-/** The first cell of every row in a table, from the top. */
-export const rowNames = (page: Page) => page.getByRole("row").locator("td:first-child").allInnerTexts();
+/** The name in every row of a table, from the top. It is the link: a contact's initials are beside it. */
+export const rowNames = (page: Page) => page.getByRole("row").locator("td:first-child a").allInnerTexts();
+
+type Look = { color?: string; width?: number; height?: number; type?: "image/png" | "image/jpeg" | "image/webp" };
+
+/** Draws a picture in the browser, as a file to choose in a form. */
+export async function makePicture(page: Page, look: Look = {}) {
+  const { color = "red", width = 300, height = 200, type = "image/png" } = look;
+  const base64 = await page.evaluate(
+    ([color, width, height, type]) => {
+      const canvas = Object.assign(document.createElement("canvas"), { width, height });
+      const pen = canvas.getContext("2d")!;
+      pen.fillStyle = color;
+      pen.fillRect(0, 0, width, height);
+      return canvas.toDataURL(type).split(",")[1]!;
+    },
+    [color, width, height, type] as const,
+  );
+  return { name: "picture", mimeType: type, buffer: Buffer.from(base64, "base64"), base64 };
+}
+
+/** The color in the middle of the picture shown somewhere, once it has loaded: "red", "blue" or neither. */
+export const pictureColor = async (place: Locator) => {
+  if ((await place.locator("img").count()) !== 1) return "no picture";
+  return place.locator("img").evaluate(async (image: HTMLImageElement) => {
+    await image.decode();
+    const pen = new OffscreenCanvas(image.naturalWidth, image.naturalHeight).getContext("2d")!;
+    pen.drawImage(image, 0, 0);
+    const middle = pen.getImageData(image.naturalWidth / 2, image.naturalHeight / 2, 1, 1).data;
+    const [red, , blue] = middle;
+    return red! > 200 && blue! < 60 ? "red" : blue! > 200 && red! < 60 ? "blue" : `other: ${middle.join()}`;
+  });
+};
 
 export async function search(page: Page, text: string) {
   await page.getByRole("searchbox").fill(text);

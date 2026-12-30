@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from sqlalchemy import select
 
 from backend import database, schemas
-from backend.database import contacts, deals, organizations
+from backend.database import contact_avatars, contacts, deals, organizations
 from backend.records import by_name
 
 router = APIRouter(prefix="/api/search", tags=["search"])
@@ -13,9 +13,14 @@ _MOST_SHOWN = 5
 
 _QUERIES = {
     "organizations": select(organizations.c.id, organizations.c.name),
-    "contacts": select(contacts.c.id, contacts.c.name, organizations.c.name.label("organization_name")).outerjoin(
-        organizations, organizations.c.id == contacts.c.organization_id
-    ),
+    "contacts": select(
+        contacts.c.id,
+        contacts.c.name,
+        organizations.c.name.label("organization_name"),
+        contact_avatars.c.version.label("avatar_version"),
+    )
+    .outerjoin(organizations, organizations.c.id == contacts.c.organization_id)
+    .outerjoin(contact_avatars, contact_avatars.c.contact_id == contacts.c.id),
     "deals": select(deals.c.id, deals.c.name, deals.c.stage, organizations.c.name.label("organization_name")).outerjoin(
         organizations, organizations.c.id == deals.c.organization_id
     ),

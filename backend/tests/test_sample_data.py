@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 
 from backend import database, rules, sample_data, seed
+from backend.tests.conftest import count_pictures, make_picture
 
 DAYS = [
     date(2026, 12, 27),
@@ -139,6 +140,15 @@ def test_seed_asks_before_erasing_the_owners_records(start_app, run_seed):
     assert len(api.get("/contacts")) == 61
     run_seed("yes")
     assert len(api.get("/contacts")) == 60
+
+
+def test_sample_contacts_have_no_picture_and_seed_leaves_none(start_app, run_seed):
+    api = start_app()
+    assert {contact["avatar_version"] for contact in api.get("/contacts")} == {None}
+    api.patch(f"/contacts/{api.get('/contacts')[0]['id']}", {"avatar": make_picture()})  # still a sample record
+    assert count_pictures() == 1
+    run_seed()
+    assert count_pictures() == 0
 
 
 def test_seed_always_asks_on_the_shared_database(start_app, run_seed, monkeypatch):

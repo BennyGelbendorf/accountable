@@ -7,7 +7,7 @@ import { Panel } from "../../shared/Panel";
 import { buttonBeside, focusOrPage } from "../../shared/useReturnFocus";
 import { DueLabel } from "../activities/DueLabel";
 import { useMarkDone } from "../activities/useMarkDone";
-import { ActivityLink } from "./ActivityLink";
+import { ActivityLink, ContactThumbnail } from "./ActivityLink";
 
 const FIRST = 8;
 
@@ -43,7 +43,12 @@ export function FollowUps({ followUps, className }: { followUps: Activity[]; cla
                 <small className="flex text-[13.5px] text-soft">
                   <span className="truncate">
                     <ActivityLink activity={activity} />
-                    {activity.deal_id && activity.contact_name && `, ${activity.contact_name}`}
+                    {activity.deal_id && activity.contact_name && (
+                      <>
+                        , <ContactThumbnail activity={activity} />
+                        {activity.contact_name}
+                      </>
+                    )}
                   </span>
                   <span className="max-w-1/2 shrink-0 truncate whitespace-pre">, {addedBy(activity)}</span>
                 </small>

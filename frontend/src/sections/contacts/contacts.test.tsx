@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { expect, test } from "vitest";
-import { fakeBackend, makeContact, makeDeal, makeOrganization, show } from "../../test-tools";
+import { addressOf, fakeBackend, makeContact, makeDeal, makeOrganization, show } from "../../test-tools";
 import { ContactPage } from "./ContactPage";
 import { ContactsPage } from "./ContactsPage";
 
@@ -35,6 +35,29 @@ test("a contact's page shows their details and deals", async () => {
   expect(screen.getByRole("region", { name: "Details" })).toHaveTextContent("Added by Jane Smith on Mar 3, 2026.");
   const deals = within(screen.getByRole("region", { name: "Deals" }));
   expect(deals.getByRole("listitem")).toHaveTextContent("Desks$500WonMar 5, 2026");
+});
+
+test("the table and the page have the contact's picture, and searching for initials finds nothing", async () => {
+  const zoe = makeContact({ id: 8, name: "Zoe Quinn" });
+  const pictured = { ...ann, avatar_version: "v1" };
+  fakeBackend({
+    "GET /contacts": [pictured, zoe],
+    "GET /contacts/6": { ...pictured, deals: [] },
+    "GET /contacts/6/timeline": [],
+    "GET /contacts/6/thumbnail": "small",
+    "GET /contacts/6/avatar": "large",
+  });
+  show(pages, "/contacts");
+  const user = userEvent.setup();
+  const [, first, second] = await screen.findAllByRole("row");
+  await waitFor(() => expect(first!.querySelector("img")).toHaveAttribute("src", addressOf("small")));
+  expect(within(second!).getAllByRole("cell")[0]).toHaveTextContent("ZQZoe Quinn");
+  await user.type(screen.getByRole("searchbox"), "zq");
+  expect(await screen.findByText(/Nothing matches/)).toBeInTheDocument();
+  await user.clear(screen.getByRole("searchbox"));
+  await user.click(await screen.findByRole("link", { name: "Ann" }));
+  await screen.findByRole("heading", { level: 1, name: "Ann" });
+  await waitFor(() => expect(document.querySelector("img")).toHaveAttribute("src", addressOf("large")));
 });
 
 test("a contact that is gone has a way back to the list", async () => {

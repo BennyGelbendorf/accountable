@@ -20,20 +20,18 @@ function Field({
         {required && <span className="font-normal text-soft"> (needed)</span>}
       </label>
       {children}
-      {error ? (
-        <p id={`${id}-note`} className="text-[13.5px] font-semibold text-alert">
-          {error}
-        </p>
-      ) : (
-        hint && (
-          <p id={`${id}-note`} className="text-[13.5px] text-soft">
-            {hint}
-          </p>
-        )
-      )}
+      <Note {...{ id, error, hint }} />
     </div>
   );
 }
+
+/** What is wrong with a field, or otherwise its hint. */
+export const Note = ({ id, error, hint }: { id: string; error?: string; hint?: string }) =>
+  (error || hint) && (
+    <p id={`${id}-note`} className={`text-[13.5px] ${error ? "font-semibold text-alert" : "text-soft"}`}>
+      {error || hint}
+    </p>
+  );
 
 function useField({ error, hint }: Common) {
   const id = useId();

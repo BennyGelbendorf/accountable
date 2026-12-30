@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router";
 import { useDeal } from "../../api/queries";
 import type { Deal } from "../../api/types";
 import { AddedBy } from "../../shared/AddedBy";
+import { ContactLink } from "../../shared/Avatar";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
 import { fullDate, money } from "../../shared/format";
 import { Details, RecordHeading, RecordLink } from "../../shared/page";
@@ -69,7 +70,7 @@ function Content({ deal }: { deal: Deal }) {
               ],
               [
                 "Main contact",
-                deal.contact_id && <RecordLink to={`/contacts/${deal.contact_id}`} name={deal.contact_name} />,
+                <ContactLink id={deal.contact_id} name={deal.contact_name} version={deal.contact_avatar_version} />,
               ],
             ]}
           />

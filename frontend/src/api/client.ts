@@ -1,3 +1,4 @@
+import { base64Of } from "./files";
 import { currentToken, NoConnection, renewedToken, signOut } from "./session";
 
 /** A request that failed, with a message for the person and one for each field that needs another look. */
@@ -17,7 +18,8 @@ const SIGN_IN = "Sign in to use Accountable";
 
 export type Method = "GET" | "POST" | "PATCH" | "DELETE";
 
-export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+/** Sends a request as the person signed in, and gives the answer if it worked. */
+async function ask(method: Method, path: string, body?: unknown): Promise<Response> {
   const send = (token: string) =>
     fetch(`/api${path}`, {
       method,
@@ -47,8 +49,17 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
     if (error instanceof NoConnection || error instanceof TypeError) throw new ApiError(0, NO_ANSWER);
     throw error;
   }
-  if (response.status === 204) return undefined as T;
+  if (response.ok) return response;
   const answer = await response.json().catch(() => null);
-  if (response.ok) return answer as T;
   throw new ApiError(response.status, answer?.message ?? NO_ANSWER, answer?.fields);
+}
+
+export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  const response = await ask(method, path, body);
+  return response.status === 204 ? (undefined as T) : response.json().catch(() => null);
+}
+
+/** Gets a picture as an address for the page. A plain link to it wouldn't send the token. */
+export async function requestPicture(path: string): Promise<string> {
+  return `data:image/webp;base64,${await base64Of(await ask("GET", path))}`;
 }

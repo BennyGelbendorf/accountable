@@ -118,6 +118,7 @@ class ContactUpdate(Input):
     job_title: ShortText = None
     organization_id: int | None = None
     status: Status = "Lead"
+    avatar: str | None = None  # a picture's file as base64. Checked in avatars.py
 
 
 class ContactCreate(ContactUpdate):
@@ -190,6 +191,7 @@ class Contact(Record):
     organization_id: int | None
     organization_name: str | None
     status: Status
+    avatar_version: str | None  # null when there is no picture
 
 
 class Deal(Record):
@@ -199,6 +201,7 @@ class Deal(Record):
     organization_name: str | None
     contact_id: int | None
     contact_name: str | None
+    contact_avatar_version: str | None
     stage: Stage
     value_cents: int | None
     probability: int
@@ -227,7 +230,10 @@ class Activity(Record):
     contact_id: int | None
     deal_id: int | None
     deal_name: str | None
-    contact_name: str | None  # who it is with: the contact, or the deal's main contact
+    # Who it is with: the contact, or the deal's main contact
+    with_contact_id: int | None
+    contact_name: str | None
+    contact_avatar_version: str | None
 
 
 class DeleteImpact(BaseModel):
@@ -262,9 +268,11 @@ class FoundOrganization(BaseModel):
 
 class FoundContact(FoundOrganization):
     organization_name: str | None
+    avatar_version: str | None
 
 
-class FoundDeal(FoundContact):
+class FoundDeal(FoundOrganization):
+    organization_name: str | None
     stage: Stage
 
 

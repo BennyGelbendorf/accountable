@@ -6,7 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { ApiError, request, type Method } from "./client";
+import { ApiError, request, requestPicture, type Method } from "./client";
 import type {
   Activity,
   Contact,
@@ -82,6 +82,28 @@ export const useSearch = (text: string) =>
     gcTime: 0,
   });
 
+const PICTURE = "picture";
+export type PictureSize = "avatar" | "thumbnail";
+
+/**
+ * A contact's picture, kept until its version changes or the person signs out. It never goes out of date:
+ * a changed picture has a new version, so it is asked for as another one.
+ */
+export function usePicture(id: number, version: string, size: PictureSize, enabled: boolean) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: [PICTURE, id, size, version],
+    queryFn: async () => {
+      const picture = await requestPicture(`/contacts/${id}/${size}`);
+      client.removeQueries({ queryKey: [PICTURE, id, size], predicate: ({ queryKey }) => queryKey[3] !== version });
+      return picture;
+    },
+    enabled,
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
+}
+
 type Change = { method: Exclude<Method, "GET">; path: string; body?: unknown };
 
 /** Saves a change, then refreshes whatever is on screen: records are linked, so most changes show in several places. */
@@ -94,7 +116,7 @@ export function useSave<T = unknown>() {
       // A deleted record may still be on screen for a moment. Asking for it again would fail.
       const isGone = (key: readonly unknown[]) => method === "DELETE" && key[0] === kind && key[1] === id;
       void client.invalidateQueries({
-        predicate: (query) => query.queryKey[0] !== "delete-impact" && !isGone(query.queryKey),
+        predicate: ({ queryKey }) => !["delete-impact", PICTURE].includes(String(queryKey[0])) && !isGone(queryKey),
       });
       void client.invalidateQueries({ predicate: (query) => isGone(query.queryKey), refetchType: "none" });
     },

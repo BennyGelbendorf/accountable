@@ -27,6 +27,9 @@ export function fakeBackend(answers: Record<string, unknown | (() => Answer | Pr
   return sent;
 }
 
+/** The address on the page of a picture that `fakeBackend` answers with. */
+export const addressOf = (picture: unknown) => `data:image/webp;base64,${btoa(JSON.stringify(picture))}`;
+
 export function show(content: ReactNode, at = "/") {
   return render(
     <QueryClientProvider client={createQueryClient()}>
@@ -61,6 +64,7 @@ export const makeContact = (values: Partial<Contact> = {}): Contact => ({
   organization_id: null,
   organization_name: null,
   status: "Lead",
+  avatar_version: null,
   ...added,
   ...values,
 });
@@ -72,6 +76,7 @@ export const makeDeal = (values: Partial<Deal> = {}): Deal => ({
   organization_name: null,
   contact_id: null,
   contact_name: null,
+  contact_avatar_version: null,
   stage: "New",
   value_cents: null,
   probability: 10,
@@ -93,7 +98,9 @@ export const makeActivity = (values: Partial<Activity> = {}): Activity => ({
   contact_id: 1,
   deal_id: null,
   deal_name: null,
+  with_contact_id: 1,
   contact_name: "Ann",
+  contact_avatar_version: null,
   ...added,
   ...values,
 });

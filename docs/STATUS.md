@@ -6,6 +6,8 @@ Dark mode (R42) is built and merged, following `docs/changes/dark-mode/plan.md`.
 
 Signing in, the shared database, search and the user menu (R42 to R49) are built on the `multi-user` branch, following `docs/changes/multi-user/plan.md`. They haven't been tried on Supabase or Render yet: see "Still to do".
 
+Pictures of contacts (R50 to R53) are built on the `avatar` branch, following `docs/changes/avatar/plan.md`. Nobody has used them by hand yet, and they haven't been tried on Supabase: see "Still to do".
+
 ## Setting it up
 
 Install [Node.js](https://nodejs.org) 24.15 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -129,6 +131,21 @@ Run on 2026-12-28, on the same computer.
 - **Postgres:** the backend tests also passed on a temporary Postgres on this computer, apart from four that check SQLite, the encrypted connection or that the tests refuse Postgres. Four copies of the app starting at once on a new database added the sample data once.
 - **By eye:** screenshots at 1280 × 720 of the sign-in screen, a contact, the dashboard and search results in light mode, and the pipeline, menu and search results in dark mode.
 
+### Pictures of contacts
+
+Run on 2026-12-30, on the same computer.
+
+| Success criterion in `docs/changes/avatar/intent.md` | Checked by |
+|---|---|
+| 1. `npm run check` passes and never touches Supabase | Every part of it passes, run one after another: formatting, linting, types and secrets, then 294 frontend, 236 backend and 65 end-to-end tests, and the speed check with a picture for all 500 contacts. The tests set their own database and refuse any other |
+| 2. Pictures wherever a contact appears | `avatars`, `Avatar.test.tsx`, and the tests of each screen |
+| 3. Initials for a contact without one | The same tests, and `test_sample_data.py` |
+| 4. The built app runs here as on Render | **Not yet.** It upgrades the team's database, so it is the last step before the merge |
+
+- **By eye:** screenshots of every screen that names a contact, at 1280 × 720 less the scrollbar, in both modes, with a long name.
+- **Damaged files:** about 3,400 JPEG, PNG and WebP files damaged at random were each accepted or refused with a message. None caused an error.
+- **Memory:** the largest picture allowed, 6,000 × 6,000, takes the backend to about 280 MB as a JPEG or PNG. As a WebP it takes about 630 MB: see below.
+
 ## Issues found in review
 
 Found on 2026-12-28, reviewing the branch against `docs/REVIEW.md`.
@@ -209,6 +226,14 @@ Found on 2026-12-28 by the `reviewer` subagent, on the `multi-user` branch.
 | Nit: if the Supabase project signs tokens with the older shared secret (HS256), people are signed out as soon as they sign in, with no message | Open. Check which signing keys the project uses |
 | Nit: on Windows, time zones need `tzdata`, which is installed only because `psycopg` needs it | Open |
 
+Found on 2026-12-30 while building the `avatar` branch.
+
+| Issue | Status |
+|---|---|
+| Important: a WebP picture close to 6,000 × 6,000 pixels takes about 630 MB to unpack, and Render's free plan has 512 MB, so it could stop the app there. The file itself can be under 100 KB. The plan expected 150 MB, which is right only for the picture itself: Pillow's WebP reader keeps several copies | Open. It needs a lower limit for WebP, such as 4,000 pixels, which changes R51 |
+| A picture changed in another window while the contact's form was open showed as initials in the form | Fixed, with a test |
+| 16-bit grey PNGs turned white, because Pillow cuts off the lighter shades when it converts them | Fixed, with a test |
+
 ## Documents
 
 Reorganized on 2026-12-28, ready for future changes. `docs/spec.md` describes the whole product, checked against the code, and each change has its own folder in `docs/changes/`. No code changed. The coding standards are in `docs/STANDARDS.md`, and `AGENTS.md` and `docs/REVIEW.md` point to them.
@@ -219,6 +244,8 @@ The spec was split by area on 2026-12-28, without changing what it says. `docs/s
 
 - Run `npm run check` once on mains power, now that it runs the end-to-end tests in three parts.
 - Try the `multi-user` branch on Supabase, then on Render, with the by-hand list under "Proof" in `docs/changes/multi-user/plan.md`.
+- Try the `avatar` branch by hand, with the two lists under "By hand" in `docs/changes/avatar/plan.md`. The second is on Supabase and upgrades the team's database, so merge straight after it: until then the app on Render can't start again.
+- Decide the size limit for WebP pictures, under "Issues found in review".
 - Someone uses every section and action by hand in Chrome, with the console open (criterion 8).
 - Someone uses dark mode by hand in Chrome, including the date picker and the lists in forms, which screenshots don't show open.
 - Mac and Linux haven't been tested.

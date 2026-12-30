@@ -3,7 +3,7 @@ from sqlalchemy import Connection, case, func, select, update
 
 from backend import clock, database, rules, schemas
 from backend.activities import timeline
-from backend.database import activities, contacts, deals, organizations
+from backend.database import activities, contact_avatars, contacts, deals, organizations
 from backend.people import named, with_people
 from backend.records import add, check_link, get_or_404
 from backend.records import change as save_change
@@ -18,9 +18,15 @@ def list_deals(connection: Connection, *where) -> list[dict]:
     """Deals in the order of the board: by stage, then by place in the column."""
     today = clock.today()
     query = (
-        select(deals, organizations.c.name.label("organization_name"), contacts.c.name.label("contact_name"))
+        select(
+            deals,
+            organizations.c.name.label("organization_name"),
+            contacts.c.name.label("contact_name"),
+            contact_avatars.c.version.label("contact_avatar_version"),
+        )
         .outerjoin(organizations, organizations.c.id == deals.c.organization_id)
         .outerjoin(contacts, contacts.c.id == deals.c.contact_id)
+        .outerjoin(contact_avatars, contact_avatars.c.contact_id == contacts.c.id)
         .where(*where)
         .order_by(_stage_order, deals.c.position)
     )

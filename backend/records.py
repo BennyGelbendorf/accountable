@@ -15,9 +15,13 @@ def by_name(record: dict) -> tuple[str, int]:
     return record["name"].casefold(), record["id"]
 
 
+def can_exist(record_id: int) -> bool:
+    return abs(record_id) <= _LARGEST_ID
+
+
 def get_or_404(connection: Connection, table: Table, record_id: int) -> dict:
     row = None
-    if abs(record_id) <= _LARGEST_ID:
+    if can_exist(record_id):
         row = connection.execute(select(table).where(table.c.id == record_id)).mappings().one_or_none()
     if row is None:
         raise HTTPException(
@@ -44,5 +48,5 @@ def check_link(connection: Connection, table: Table, field: str, values: dict) -
     linked = values.get(field)
     if linked is None:
         return
-    if abs(linked) > _LARGEST_ID or connection.scalar(select(table.c.id).where(table.c.id == linked)) is None:
+    if not can_exist(linked) or connection.scalar(select(table.c.id).where(table.c.id == linked)) is None:
         raise FieldError(field, f"This {field.removesuffix('_id')} no longer exists")

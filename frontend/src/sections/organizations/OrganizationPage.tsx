@@ -3,10 +3,11 @@ import { useNavigate, useParams } from "react-router";
 import { useOrganization } from "../../api/queries";
 import type { OrganizationPage as Organization } from "../../api/types";
 import { AddedBy } from "../../shared/AddedBy";
+import { ContactLink } from "../../shared/Avatar";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
 import { plural, usd } from "../../shared/format";
 import { Numbers } from "../../shared/Numbers";
-import { Details, OutsideLink, RecordHeading, RecordLink } from "../../shared/page";
+import { Details, OutsideLink, RecordHeading } from "../../shared/page";
 import { Panel } from "../../shared/Panel";
 import { Loaded, RecordPlaceholder } from "../../shared/states";
 import { StatusLabel } from "../contacts/StatusLabel";
@@ -61,9 +62,12 @@ function Content({ organization }: { organization: Organization }) {
             {contacts.length ? (
               <ul className="grid gap-1">
                 {contacts.map((contact) => (
-                  <li key={contact.id} className="grid min-h-10 grid-cols-[1fr_1fr_90px] items-center gap-4">
-                    <span className="truncate">
-                      <RecordLink to={`/contacts/${contact.id}`} name={contact.name} />
+                  <li
+                    key={contact.id}
+                    className="grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_90px] items-center gap-4"
+                  >
+                    <span className="min-w-0 whitespace-nowrap">
+                      <ContactLink id={contact.id} name={contact.name} version={contact.avatar_version} />
                     </span>
                     <span className="truncate text-soft">{contact.job_title}</span>
                     <span className="text-right">

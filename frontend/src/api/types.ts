@@ -25,6 +25,8 @@ export type Contact = Authorship & {
   organization_id: number | null;
   organization_name: string | null;
   status: Status;
+  /** New each time the picture changes, and null when there is none. */
+  avatar_version: string | null;
 };
 
 /** Dates are plain, such as "2026-12-27". */
@@ -35,6 +37,7 @@ export type Deal = Authorship & {
   organization_name: string | null;
   contact_id: number | null;
   contact_name: string | null;
+  contact_avatar_version: string | null;
   stage: Stage;
   value_cents: number | null;
   probability: number;
@@ -57,7 +60,10 @@ export type Activity = Authorship & {
   contact_id: number | null;
   deal_id: number | null;
   deal_name: string | null;
+  /** Who it is with: the contact, or the deal's main contact. */
+  with_contact_id: number | null;
   contact_name: string | null;
+  contact_avatar_version: string | null;
 };
 
 export type Me = { name: string; initials: string; email: string };
@@ -92,6 +98,12 @@ export type Dashboard = {
   recent: Activity[];
 };
 
-/** A search result. A contact also has its organization, and a deal its organization and stage. */
-export type Found = { id: number; name: string; organization_name?: string | null; stage?: Stage };
+/** A search result. A contact also has its organization and picture, and a deal its organization and stage. */
+export type Found = {
+  id: number;
+  name: string;
+  organization_name?: string | null;
+  avatar_version?: string | null;
+  stage?: Stage;
+};
 export type SearchResults = Record<"organizations" | "contacts" | "deals", { total: number; results: Found[] }>;

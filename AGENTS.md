@@ -4,7 +4,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first. It is a short summary of the whole product as it stands, with an index of the area files in `docs/specs/`, which hold the requirements (R1 to R49) and the design. Then read only the area files that the current change touches.
+Read `docs/spec.md` first. It is a short summary of the whole product as it stands, with an index of the area files in `docs/specs/`, which hold the requirements (R1 to R53) and the design. Then read only the area files that the current change touches.
 
 Keep the spec up to date: when a change affects what an area file says, update that file in the same change, and `docs/spec.md` too if its summary or index is affected.
 

@@ -14,12 +14,14 @@ export function PageHeading({ title, children }: { title: string; children?: Rea
 
 /** The heading of a record's page, with a way back to its table. */
 export function RecordHeading({
+  picture,
   name,
   labels,
   back,
   onEdit,
   onDelete,
 }: {
+  picture?: ReactNode;
   name: string;
   labels?: ReactNode;
   back: { to: string; name: string };
@@ -32,9 +34,12 @@ export function RecordHeading({
         ← {back.name}
       </Link>
       <div className="mt-1 flex items-start justify-between gap-6">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-          <h1 className="min-w-0 text-[34px] tracking-[-0.03em] wrap-anywhere">{name}</h1>
-          {labels}
+        <div className="flex min-w-0 items-center gap-5">
+          {picture}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+            <h1 className="min-w-0 text-[34px] tracking-[-0.03em] wrap-anywhere">{name}</h1>
+            {labels}
+          </div>
         </div>
         <div className="flex gap-2.5">
           <Button onClick={onEdit}>Edit</Button>
@@ -69,11 +74,11 @@ export const Dash = () => (
 );
 
 /** A link to another record, or a dash. */
-export const RecordLink = ({ to, name }: { to: string; name: string | null }) =>
+export const RecordLink = ({ to, name, className = "" }: { to: string; name: string | null; className?: string }) =>
   name === null ? (
     <Dash />
   ) : (
-    <Link to={to} title={name} className="font-semibold text-link hover:underline">
+    <Link to={to} title={name} className={`font-semibold text-link hover:underline ${className}`}>
       {name}
     </Link>
   );

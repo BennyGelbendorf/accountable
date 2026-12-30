@@ -11,6 +11,7 @@ from starlette.exceptions import HTTPException
 
 from backend import (
     activities,
+    avatars,
     clock,
     contacts,
     dashboard,
@@ -42,7 +43,7 @@ async def lifespan(_app: FastAPI):
 # Its own documentation pages are off: they would describe the API to anyone.
 app = FastAPI(title="Accountable", lifespan=lifespan, openapi_url=None)
 
-for module in (organizations, contacts, deals, activities, deleting, dashboard, search, people):
+for module in (organizations, contacts, avatars, deals, activities, deleting, dashboard, search, people):
     app.include_router(module.router)
 
 

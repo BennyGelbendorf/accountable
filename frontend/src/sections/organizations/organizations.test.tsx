@@ -1,8 +1,8 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { expect, test } from "vitest";
-import { fakeBackend, makeContact, makeDeal, makeOrganization, show } from "../../test-tools";
+import { addressOf, fakeBackend, makeContact, makeDeal, makeOrganization, show } from "../../test-tools";
 import { OrganizationPage } from "./OrganizationPage";
 import { OrganizationsPage, websiteName } from "./OrganizationsPage";
 
@@ -37,15 +37,22 @@ test("the table shows each organization, with a dash for what is empty", async (
 });
 
 test("an organization's page shows its details, contacts and deals", async () => {
-  const contacts = [makeContact({ name: "Ann", job_title: "Buyer" })];
-  fakeBackend({ "GET /organizations/5": { ...acme, contacts, deals: [makeDeal({ name: "Desks", is_late: true })] } });
+  const contacts = [
+    makeContact({ id: 6, name: "Ann", job_title: "Buyer", avatar_version: "v1" }),
+    makeContact({ name: "Bo Lee" }),
+  ];
+  fakeBackend({
+    "GET /organizations/5": { ...acme, contacts, deals: [makeDeal({ name: "Desks", is_late: true })] },
+    "GET /contacts/6/thumbnail": "Ann's picture",
+  });
   show(pages, "/organizations/5");
   expect(await screen.findByRole("heading", { level: 1, name: "Acme" })).toBeInTheDocument();
   expect(screen.getByRole("region", { name: "Details" })).toHaveTextContent("$12,500 in 2 deals");
   expect(screen.getByRole("region", { name: "Details" })).toHaveTextContent("Added by Jane Smith on Mar 3, 2026.");
-  expect(within(screen.getByRole("region", { name: "Contacts" })).getByRole("listitem")).toHaveTextContent(
-    "AnnBuyerLead",
-  );
+  const [ann, bo] = within(screen.getByRole("region", { name: "Contacts" })).getAllByRole("listitem");
+  expect(ann).toHaveTextContent("AnnBuyerLead");
+  await waitFor(() => expect(ann!.querySelector("img")).toHaveAttribute("src", addressOf("Ann's picture")));
+  expect(bo).toHaveTextContent("BLBo LeeLead");
   expect(within(screen.getByRole("region", { name: "Deals" })).getByRole("listitem")).toHaveTextContent("Late");
 });
 

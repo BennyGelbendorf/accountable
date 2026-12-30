@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import Connection, func, select
 
 from backend import clock, database, schemas
-from backend.database import activities, contacts, deals
+from backend.database import activities, contact_avatars, contacts, deals
 from backend.people import named, with_people
 from backend.records import add, check_link, get_or_404
 from backend.records import change as save_change
@@ -20,9 +20,16 @@ _NEWEST_FIRST = (activities.c.occurred_at.desc(), activities.c.id.desc())
 def timeline(connection: Connection, *where, order_by=_NEWEST_FIRST, limit: int | None = None) -> list[dict]:
     """Activities with the names of what they are linked to, newest first unless told otherwise."""
     query = (
-        select(activities, deals.c.name.label("deal_name"), contacts.c.name.label("contact_name"))
+        select(
+            activities,
+            deals.c.name.label("deal_name"),
+            contacts.c.id.label("with_contact_id"),
+            contacts.c.name.label("contact_name"),
+            contact_avatars.c.version.label("contact_avatar_version"),
+        )
         .outerjoin(deals, deals.c.id == activities.c.deal_id)
         .outerjoin(contacts, contacts.c.id == func.coalesce(activities.c.contact_id, deals.c.contact_id))
+        .outerjoin(contact_avatars, contact_avatars.c.contact_id == contacts.c.id)
         .where(*where)
         .order_by(*order_by)
         .limit(limit)
