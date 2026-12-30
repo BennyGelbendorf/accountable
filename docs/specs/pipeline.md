@@ -12,4 +12,4 @@ Part of the [spec](../spec.md). The rules for stages, late deals and expected re
 
 ## Look
 
-- **Pipeline:** six equal columns. Each has a solid heading in the stage color with its name, value and an Add button, then its count and expected revenue on a light tint. Cards are the panel color, white or black, with the value first.
+- **Pipeline:** six equal columns. Each has a solid heading in the stage color with its name, value and an Add button, then its count and expected revenue on a light tint. Cards are the panel color, white or black, with the value first. A column value too long for the usual size is smaller, on the darker shade that small labels of the stage have. When a card's close date, late mark and probability don't fit on one line, they take two.

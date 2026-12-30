@@ -16,7 +16,7 @@ export function RecentActivity({ activities, className }: { activities: Activity
                 {activity.description}
               </b>
               <small className="flex text-[13.5px] text-soft">
-                <span className="truncate">
+                <span className="-my-1 truncate py-1">
                   {TYPE_NAMES[activity.type]} on <ActivityLink activity={activity} />
                 </span>
                 <span className="max-w-2/3 shrink-0 truncate whitespace-pre">

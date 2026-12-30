@@ -1,5 +1,31 @@
 import { expect, test } from "./app";
-import { card, cardLink, cardNames, column, drag, message, row } from "./tools";
+import { card, cardLink, cardNames, column, cutOff, day, drag, message, row } from "./tools";
+
+test("large amounts and late dates in another year fit, and are easy to read", async ({ page, backend }) => {
+  const late = { stage: "Negotiation", value_cents: 999_999_999, close_date: day(-400) };
+  await backend.api("POST", "/deals", { name: "Late and large", ...late });
+  await page.goto("/pipeline");
+  const total = column(page, "Negotiation").getByText("$10,127,799.99", { exact: true });
+  await expect(total).toHaveCSS("background-color", "rgb(13, 111, 144)"); // the darker shade, under small white text
+  expect(await cutOff(total)).toEqual([]);
+
+  // No date is broken over two lines, and nothing touches what is beside it
+  const details = page.getByTestId("Card details");
+  await expect(details.filter({ hasText: "Late" }).first()).toBeVisible();
+  const problems = await details.evaluateAll((all) =>
+    all
+      .filter((line) => {
+        const parts = [...line.children].map((part) => part.getBoundingClientRect());
+        return parts.some((part, index) => {
+          const next = parts[index + 1];
+          const isTouching = next && Math.abs(next.y - part.y) < 5 && next.left - part.right < 4;
+          return part.height > 22 || isTouching || part.right > line.getBoundingClientRect().right + 1;
+        });
+      })
+      .map((line) => line.textContent),
+  );
+  expect(problems).toEqual([]);
+});
 
 test("drag a card to another column with the mouse", async ({ page, backend }) => {
   await page.goto("/pipeline");

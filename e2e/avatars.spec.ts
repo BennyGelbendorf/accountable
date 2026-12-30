@@ -293,3 +293,48 @@ test("a long name leaves the picture whole, in the tables and on a deal's page",
   await search(page, "AF"); // initials aren't searched
   await expect(row(page, name)).toHaveCount(0);
 });
+
+test("on the dashboard, a picture doesn't make its row taller, and initials fit in their circle", async ({
+  page,
+  backend,
+}) => {
+  const { id } = await backend.api<Contact>("POST", "/contacts", { name: "Wendy Wmmm" }); // the widest initials
+  const call = { type: "call", contact_id: id, occurred_at: new Date().toISOString(), follow_up_date: day(-300) };
+  await backend.api("POST", "/activities", { ...call, description: "Say hello" });
+  await page.goto("/");
+  for (const name of ["Recent activity", "Follow-ups"]) {
+    const rows = page.getByRole("region", { name, exact: true }).getByRole("listitem");
+    await expect(rows.filter({ hasText: "Say hello" })).toBeVisible();
+    // The small line, with the circle or without
+    const lines = await rows
+      .locator("small")
+      .evaluateAll((all) =>
+        all.map((line) => [line.getBoundingClientRect().height, line.querySelector("[aria-hidden]") ? 1 : 0]),
+      );
+    const plain = await rows
+      .locator("small")
+      .first()
+      .evaluate((line) => {
+        line.querySelectorAll("[aria-hidden]").forEach((circle) => circle.remove());
+        return line.getBoundingClientRect().height;
+      });
+    expect(
+      lines.some(([, hasCircle]) => hasCircle),
+      name,
+    ).toBe(true);
+    for (const [height] of lines) expect(height, name).toBeCloseTo(plain, 0);
+  }
+  await page.reload();
+  const initials = region(page, "Follow-ups").getByText("WW", { exact: true });
+  const { text, cutOff } = await initials.evaluate((circle) => {
+    const range = document.createRange();
+    range.selectNodeContents(circle);
+    const [own, line] = [circle, circle.parentElement!].map((element) => element.getBoundingClientRect());
+    return {
+      text: range.getBoundingClientRect().width,
+      cutOff: own!.top < line!.top || own!.bottom > line!.bottom,
+    };
+  });
+  expect(cutOff).toBe(false);
+  expect(text).toBeLessThanOrEqual(20); // as wide as the circle
+});

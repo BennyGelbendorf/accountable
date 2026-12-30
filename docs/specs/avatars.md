@@ -13,7 +13,7 @@ A contact's picture comes in two sizes: the avatar, and a smaller thumbnail for 
   - It counts as editing the contact, so it changes who last changed it (R47).
 - **R51.** A picture is checked before it is saved. One that is refused leaves the contact's current picture alone, and a message beside the field says what is wrong and what is allowed.
   - It must be a JPEG, PNG or WebP image of at most 2 MB. The type is worked out from what is in the file, not from its name, and a file that can't be read as an image is refused.
-  - Its shorter side must be at least 128 pixels, and its longer side at most 6,000.
+  - Its shorter side must be at least 128 pixels, and its longer side at most 6,000, or 4,000 for WebP, which takes more memory to read.
   - It is turned the right way up, cropped to a square from the center, and saved again as an avatar of 512 × 512 pixels and a thumbnail of 96 × 96. Anything see-through becomes white, so the picture looks the same in both modes. Only the first frame of a moving image is kept.
   - The original file is never kept, so nothing hidden in it, such as code or the place a photo was taken, is saved.
   - The form checks the type and the size of the file as soon as it is chosen. The backend makes every check, whatever the form did.

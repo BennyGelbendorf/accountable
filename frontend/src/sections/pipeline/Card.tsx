@@ -37,8 +37,11 @@ export function Card({ deal, index }: { deal: Deal; index: number }) {
             </Link>
           </h3>
           <p className="truncate text-[13px] text-soft">{deal.organization_name ?? "No organization"}</p>
-          <div className="mt-2 flex items-center justify-between text-[12.5px]">
-            <span className="num">{deal.close_date ? shortDate(deal.close_date) : "No date"}</span>
+          <div
+            data-testid="Card details"
+            className="mt-2 flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1 text-[12.5px]"
+          >
+            <span className="num whitespace-nowrap">{deal.close_date ? shortDate(deal.close_date) : "No date"}</span>
             {deal.is_late && <LateMark />}
             <span className="num">{deal.probability}%</span>
           </div>

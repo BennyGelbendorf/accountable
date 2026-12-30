@@ -7,7 +7,7 @@ import zlib
 from io import BytesIO
 
 import pytest
-from PIL import Image, ImageFile, PngImagePlugin
+from PIL import Image, ImageFile, PngImagePlugin, WebPImagePlugin
 from sqlalchemy import select
 
 from backend import database
@@ -109,8 +109,10 @@ def padded(length: int) -> bytes:
         file_of(Image.new("RGB", (128, 128))),
         file_of(Image.new("RGB", (6000, 128))),
         file_of(Image.new("RGB", (128, 6000))),
+        file_of(Image.new("RGB", (4000, 128)), "WEBP"),
+        file_of(Image.new("RGB", (128, 4000)), "WEBP"),
     ],
-    ids=["2 MB", "128 pixels", "6,000 wide", "6,000 high"],
+    ids=["2 MB", "128 pixels", "6,000 wide", "6,000 high", "WebP 4,000 wide", "WebP 4,000 high"],
 )
 def test_the_limits_themselves_are_allowed(api, file):
     assert api.contact(avatar=encode(file))["avatar_version"]
@@ -147,6 +149,7 @@ REFUSED = {
     "far over 2 MB": ("A" * 4_000_000, "over 2 MB"),
     "127 pixels": (make_picture(size=(127, 400)), "at least 128 pixels"),
     "6,001 pixels": (make_picture(size=(6001, 200)), "up to 6,000 pixels"),
+    "WebP of 4,001 pixels": (make_picture(size=(4001, 200), kind="WEBP"), "4,000 for WebP"),
     "GIF": (make_picture(kind="GIF"), "can't be read"),
     "BMP": (make_picture(kind="BMP"), "can't be read"),
     "SVG": (encode(b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'), "can't be read"),
@@ -182,6 +185,17 @@ def test_an_enormous_image_is_refused_without_unpacking_it(api, monkeypatch, siz
     file = claiming(*size)
     assert len(file) < 100
     assert "up to 6,000 pixels" in api.error_for("POST", "/contacts", {"name": "Ann", "avatar": encode(file)})["avatar"]
+
+
+@pytest.mark.filterwarnings("ignore::PIL.Image.DecompressionBombWarning")  # as the app does
+def test_a_large_webp_is_refused_without_unpacking_it(api, monkeypatch):
+    file = make_picture(size=(6000, 6000), kind="WEBP")
+
+    def unpack(_image):
+        raise AssertionError("it was unpacked")
+
+    monkeypatch.setattr(WebPImagePlugin.WebPImageFile, "load", unpack)
+    assert "4,000 for WebP" in api.error_for("POST", "/contacts", {"name": "Ann", "avatar": file})["avatar"]
 
 
 # Made safe

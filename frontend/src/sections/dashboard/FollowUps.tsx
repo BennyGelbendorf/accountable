@@ -41,7 +41,7 @@ export function FollowUps({ followUps, className }: { followUps: Activity[]; cla
                   {activity.description}
                 </b>
                 <small className="flex text-[13.5px] text-soft">
-                  <span className="truncate">
+                  <span className="-my-1 truncate py-1">
                     <ActivityLink activity={activity} />
                     {activity.deal_id && activity.contact_name && (
                       <>

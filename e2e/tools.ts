@@ -14,6 +14,12 @@ export const row = (page: Page, name: string) =>
 /** The name in every row of a table, from the top. It is the link: a contact's initials are beside it. */
 export const rowNames = (page: Page) => page.getByRole("row").locator("td:first-child a").allInnerTexts();
 
+/** The texts among these that don't fit where they are. */
+export const cutOff = (places: Locator) =>
+  places.evaluateAll((all) =>
+    all.filter((place) => place.scrollWidth > place.clientWidth).map((place) => place.textContent),
+  );
+
 type Look = { color?: string; width?: number; height?: number; type?: "image/png" | "image/jpeg" | "image/webp" };
 
 /** Draws a picture in the browser, as a file to choose in a form. */

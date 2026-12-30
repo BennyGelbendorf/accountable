@@ -1,8 +1,19 @@
-import type { Contact } from "../frontend/src/api/types";
+import type { Contact, Organization } from "../frontend/src/api/types";
 import { expect, test } from "./app";
-import { message, row, rowNames, search } from "./tools";
+import { cutOff, message, row, rowNames, search } from "./tools";
 
 test.use({ allowedErrors: [/422/] }); // from the field that is wrong at first
+
+test("a large open value fits in the table at the smallest window", async ({ page, backend }) => {
+  await page.setViewportSize({ width: 1265, height: 720 }); // 1280 less the scrollbar, which the tests' Chrome hides
+  const { id } = await backend.api<Organization>("POST", "/organizations", { name: "Aaa Largest" });
+  const amounts = [9_999_999_999, 9_999_999_999]; // adds up to $199,999,999.98
+  for (const value_cents of amounts)
+    await backend.api("POST", "/deals", { name: "Large", organization_id: id, value_cents });
+  await page.goto("/organizations");
+  await expect(row(page, "Aaa Largest").getByTitle("$199,999,999.98")).toBeVisible();
+  expect(await cutOff(page.locator("td:nth-child(6)"))).toEqual([]);
+});
 
 test("add, find, sort, edit and delete organizations", async ({ page, backend }) => {
   await page.goto("/organizations");

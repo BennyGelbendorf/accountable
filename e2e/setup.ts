@@ -6,7 +6,8 @@ import { PYTHON, SAMPLE_DB, WORK, root, settingsFor } from "./settings";
 // Fills one database with the sample data. Every test starts from a copy of it.
 export default function setup() {
   mkdirSync(WORK, { recursive: true });
-  for (const file of readdirSync(WORK)) if (file.endsWith(".db")) rmSync(join(WORK, file)); // from the last run
+  // From the last run. A journal is left when a backend is stopped while saving, and SQLite would put its old rows in the new copy.
+  for (const file of readdirSync(WORK)) if (/\.db(-journal)?$/.test(file)) rmSync(join(WORK, file));
   execFileSync("uv", ["sync", "--quiet"], { cwd: root, stdio: "inherit" });
   execFileSync(PYTHON, ["-m", "backend.seed"], {
     cwd: root,

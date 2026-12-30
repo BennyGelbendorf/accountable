@@ -1,5 +1,5 @@
 import { expect, test } from "./app";
-import { message, row, rowNames, search } from "./tools";
+import { cutOff, message, row, rowNames, search } from "./tools";
 
 test("stages, values and late dates fit in the table at the smallest window", async ({ page }) => {
   await page.setViewportSize({ width: 1265, height: 720 }); // 1280 less the scrollbar, which the tests' Chrome hides
@@ -12,12 +12,7 @@ test("stages, values and late dates fit in the table at the smallest window", as
   await expect(page.getByRole("cell", { name: "Negotiation" }).first()).toBeVisible();
   await expect(page.getByRole("cell", { name: /^Late/ }).first()).toBeVisible();
 
-  const cutOff = await page
-    .locator("td:nth-child(4), td:nth-child(5), td:nth-child(7)")
-    .evaluateAll((cells) =>
-      cells.filter((cell) => cell.scrollWidth > cell.clientWidth).map((cell) => cell.textContent),
-    );
-  expect(cutOff).toEqual([]);
+  expect(await cutOff(page.locator("td:nth-child(4), td:nth-child(5), td:nth-child(7)"))).toEqual([]);
 });
 
 test("add, find, sort, edit and delete deals", async ({ page, backend }) => {

@@ -4,7 +4,7 @@ import type { Organization } from "../../api/types";
 import { Button } from "../../shared/Button";
 import { column, DataTable } from "../../shared/DataTable";
 import { DeleteConfirmation } from "../../shared/DeleteConfirmation";
-import { usd } from "../../shared/format";
+import { isLong, usd } from "../../shared/format";
 import { Dash, OutsideLink, PageHeading, RecordLink } from "../../shared/page";
 import { EmptyState } from "../../shared/states";
 import { OrganizationForm } from "./OrganizationForm";
@@ -31,7 +31,14 @@ const columns = [
   make("Open value", (row) => row.open_value_cents, {
     width: "14%",
     right: true,
-    show: (row) => number(usd(row.open_value_cents)),
+    show: ({ open_value_cents }) => {
+      const value = usd(open_value_cents);
+      return (
+        <span title={value} className={`num ${isLong(value) ? "text-[11.5px]" : "text-sm"}`}>
+          {value}
+        </span>
+      );
+    },
   }),
 ];
 

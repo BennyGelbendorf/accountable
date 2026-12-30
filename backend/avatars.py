@@ -25,6 +25,7 @@ _MOST_BASE64 = (_MOST_BYTES + 2) // 3 * 4  # base64 turns every 3 bytes into 4 l
 _FORMATS = ("JPEG", "PNG", "WEBP")
 _SHORTEST_SIDE = 128
 _LONGEST_SIDE = 6000
+_LONGEST_WEBP_SIDE = 4000  # Pillow takes about three times as much memory to unpack a WebP, and Render has 512 MB
 _AVATAR_SIZE = 512
 _THUMBNAIL_SIZE = 96
 _QUALITY = 85
@@ -32,7 +33,10 @@ _ORIENTATION = 0x0112  # where a photo's details say which way up it is
 
 _TOO_BIG = "This file is over 2 MB. Choose a JPEG, PNG or WebP picture of up to 2 MB"
 _UNREADABLE = "This file can't be read as a picture. Choose a JPEG, PNG or WebP picture of up to 2 MB"
-_TOO_LARGE = f"This picture is too large. Its longer side can be up to {_LONGEST_SIDE:,} pixels"
+_TOO_LARGE = (
+    f"This picture is too large. Its longer side can be up to {_LONGEST_SIDE:,} pixels, "
+    f"or {_LONGEST_WEBP_SIDE:,} for WebP"
+)
 _TOO_SMALL = f"This picture is too small. Its shorter side must be at least {_SHORTEST_SIDE} pixels"
 
 # Pillow refuses an image with more than twice this many pixels before setting aside memory for it.
@@ -98,7 +102,7 @@ def _square(file: bytes) -> Image.Image:
 
 def _check_size(image: Image.Image) -> None:
     """Needs only the start of the file, so it comes before unpacking the rest."""
-    if max(image.size) > _LONGEST_SIDE:
+    if max(image.size) > (_LONGEST_WEBP_SIDE if image.format == "WEBP" else _LONGEST_SIDE):
         raise FieldError("avatar", _TOO_LARGE)
     if min(image.size) < _SHORTEST_SIDE:
         raise FieldError("avatar", _TOO_SMALL)

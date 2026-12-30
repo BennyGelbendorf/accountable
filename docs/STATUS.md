@@ -137,14 +137,14 @@ Run on 2026-12-30, on the same computer.
 
 | Success criterion in `docs/changes/avatar/intent.md` | Checked by |
 |---|---|
-| 1. `npm run check` passes and never touches Supabase | Every part of it passes, run one after another: formatting, linting, types and secrets, then 294 frontend, 236 backend and 65 end-to-end tests, and the speed check with a picture for all 500 contacts. The tests set their own database and refuse any other |
+| 1. `npm run check` passes and never touches Supabase | Every part of it passes, run one after another: formatting, linting, types and secrets, then 294 frontend, 240 backend and 68 end-to-end tests, and the speed check with a picture for all 500 contacts. The tests set their own database and refuse any other |
 | 2. Pictures wherever a contact appears | `avatars`, `Avatar.test.tsx`, and the tests of each screen |
 | 3. Initials for a contact without one | The same tests, and `test_sample_data.py` |
 | 4. The built app runs here as on Render | **Not yet.** It upgrades the team's database, so it is the last step before the merge |
 
 - **By eye:** screenshots of every screen that names a contact, at 1280 × 720 less the scrollbar, in both modes, with a long name.
 - **Damaged files:** about 3,400 JPEG, PNG and WebP files damaged at random were each accepted or refused with a message. None caused an error.
-- **Memory:** the largest picture allowed, 6,000 × 6,000, takes the backend to about 280 MB as a JPEG or PNG. As a WebP it takes about 630 MB: see below.
+- **Memory:** the largest picture allowed, 6,000 × 6,000, takes the backend to about 280 MB as a JPEG or PNG. The largest WebP, 4,000 × 4,000, takes it to about 320 MB.
 
 ## Issues found in review
 
@@ -230,9 +230,14 @@ Found on 2026-12-30 while building the `avatar` branch.
 
 | Issue | Status |
 |---|---|
-| Important: a WebP picture close to 6,000 × 6,000 pixels takes about 630 MB to unpack, and Render's free plan has 512 MB, so it could stop the app there. The file itself can be under 100 KB. The plan expected 150 MB, which is right only for the picture itself: Pillow's WebP reader keeps several copies | Open. It needs a lower limit for WebP, such as 4,000 pixels, which changes R51 |
+| Important: a WebP picture close to 6,000 × 6,000 pixels takes about 630 MB to unpack, and Render's free plan has 512 MB, so it could stop the app there. The file itself can be under 100 KB. The plan expected 150 MB, which is right only for the picture itself: Pillow's WebP reader keeps several copies | Fixed, with tests. A WebP can be up to 4,000 pixels, which takes about 320 MB, and R51 says so |
 | A picture changed in another window while the contact's form was open showed as initials in the form | Fixed, with a test |
 | 16-bit grey PNGs turned white, because Pillow cuts off the lighter shades when it converts them | Fixed, with a test |
+| An end-to-end test sometimes found records from the run before. A backend stopped while saving leaves a SQLite journal, which `e2e/setup.ts` didn't delete, and SQLite put its old rows in the next run's copy | Fixed. It deletes the journals too |
+| Nit, found by `ui-check`: on the dashboard, a contact's circle made its row in Recent activity 2 pixels taller, and the initials in it were hard to read | Fixed, with a test. The initials are 9.5 pixels, the most that fits two wide letters |
+| Nit, found by `ui-check` and older than this branch: an open value over $9,999,999 was cut off in the Organizations table | Fixed, with a test. It is smaller, and shows in full on hover |
+| Nit, the same: on a pipeline card, a late date in another year broke over two lines, and "Late" touched the probability | Fixed, with a test |
+| Nit, the same: a very large total in the Negotiation column was small white text on Cerulean, which is hard to read | Fixed, with a test. It is on the darker shade |
 
 ## Documents
 
@@ -245,7 +250,6 @@ The spec was split by area on 2026-12-28, without changing what it says. `docs/s
 - Run `npm run check` once on mains power, now that it runs the end-to-end tests in three parts.
 - Try the `multi-user` branch on Supabase, then on Render, with the by-hand list under "Proof" in `docs/changes/multi-user/plan.md`.
 - Try the `avatar` branch by hand, with the two lists under "By hand" in `docs/changes/avatar/plan.md`. The second is on Supabase and upgrades the team's database, so merge straight after it: until then the app on Render can't start again.
-- Decide the size limit for WebP pictures, under "Issues found in review".
 - Someone uses every section and action by hand in Chrome, with the console open (criterion 8).
 - Someone uses dark mode by hand in Chrome, including the date picker and the lists in forms, which screenshots don't show open.
 - Mac and Linux haven't been tested.

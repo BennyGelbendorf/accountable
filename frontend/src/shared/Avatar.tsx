@@ -16,7 +16,7 @@ const SIZES = {
   page: { image: "avatar", look: "size-24 text-[34px]" },
   form: { image: "avatar", look: "size-[72px] text-[26px]" },
   list: { image: "thumbnail", look: "size-7 text-[11px]" },
-  small: { image: "thumbnail", look: "mr-1 size-5 text-[8.5px] align-middle" }, // in a line of text
+  small: { image: "thumbnail", look: "-my-1 mr-1 size-5 text-[9.5px] tracking-[-0.06em]! align-middle" }, // in a line of text, no taller for it
 } satisfies Record<string, { image: PictureSize; look: string }>;
 
 /** The first letters of the first and last words, leaving out signs such as brackets. */

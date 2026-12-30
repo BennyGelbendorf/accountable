@@ -30,11 +30,15 @@ export function Column({
         style={{ background: stage.fill }}
       >
         <h2 className="mb-1 font-bold">{stage.name}</h2>
-        <span
-          className={`num flex h-7 items-center tracking-[-0.05em] ${isLong(usd(value)) ? "text-[16px]" : "text-[21px]"}`}
-        >
-          {usd(value)}
-        </span>
+        <div className="num flex h-7 items-center text-[21px] tracking-[-0.05em]">
+          {isLong(usd(value)) ? (
+            <span className="-mx-1.5 rounded-[6px] px-1.5 text-[16px]" style={{ background: stage.label }}>
+              {usd(value)}
+            </span>
+          ) : (
+            usd(value)
+          )}
+        </div>
         <button
           type="button"
           onClick={onAdd}
