@@ -7,7 +7,7 @@ For a laptop or desktop screen, in light mode or dark mode. Both have the same l
 - **Navigation:** a rounded Sea Green panel on the left, with the current section in Midnight. There is no logo: the name is set in Instrument Sans. "Clear sample data" is at the bottom while it is shown. The panel looks the same in both modes.
 - **Top bar:** on the page background, with no panel and no line under it. The search box is a rounded panel color field at the left. The user menu's button is a circle at the right with the person's initials, in the main button colors.
 - **Search results and user menu:** a rounded panel that opens under its control, with a soft shadow and no outline. It is white in light mode and `#0B3442` in dark mode, so its edge shows over the black panels. The highlighted row has the page color behind it. The chosen theme has a tick as well as a color.
-- **Contact pictures:** a circle, with no outline, to the left of the name. It is 96 pixels across at the top of the contact page, 72 in the contact form and 28 everywhere else. The rows of a table stay the same height. Initials are in Instrument Sans, in the colors below.
+- **Contact pictures:** a circle, with no outline, to the left of the name. It is 96 pixels across at the top of the contact page, 72 in the contact form, 20 on the dashboard, where the names are in small text, and 28 everywhere else. The rows of a table stay the same height. Initials are in Instrument Sans, in the colors below.
 - **Sign-in screen:** the Sea Green panel on the left with only the name in it, and the form in a panel in the middle of the rest. It has two fields and one main button, "Sign in".
 
 **Type:** Instrument Sans for headings and body. JetBrains Mono for money, percentages, dates and counts. Instrument Serif for one accent line on the dashboard and in empty states.
@@ -32,7 +32,7 @@ For a laptop or desktop screen, in light mode or dark mode. Both have the same l
 - Body text is Midnight, and secondary text is `#4A6B78`. Every shade in the last column has a contrast of at least 5:1 on both white and the page background.
 - Within a mode, a stage has the same color everywhere: board, tables, band and funnel. Only Won differs between the modes.
 - Contact statuses: Lead is Marigold, Qualified is Cerulean, Customer is Sea Green.
-- Initials of contacts without a picture: Sea Green, Marigold or Coral with Midnight letters, or the darker Cerulean `#0D6F90` with white letters. Raspberry is left out because it means late or overdue, and Midnight because it nearly disappears in dark mode. The color only helps to tell people apart, and says nothing about their status.
+- Initials of contacts without a picture: Sea Green, Marigold or Coral with Midnight letters, or the darker Cerulean `#0D6F90` with white letters. A contact still being added has Grey `#4A6B78` with white letters. Raspberry is left out because it means late or overdue, and Midnight because it nearly disappears in dark mode. The color only helps to tell people apart, and says nothing about their status.
 - The revenue line is Cerulean, and the deals-won bars are Sea Green.
 - The focus outline is Cerulean, or Midnight on the green navigation, where Cerulean is hard to see.
 

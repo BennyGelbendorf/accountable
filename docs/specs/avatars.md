@@ -23,6 +23,7 @@ A contact's picture comes in two sizes: the avatar, and a smaller thumbnail for 
 - **R52.** A contact without a picture shows its initials on a colored circle. This includes every contact from before there were pictures, and the sample contacts.
   - The initials are the first letters of the first and last words of the name, as capitals, or one letter for a single word. They follow the name when it changes.
   - Each contact keeps the same color, even if its name changes. The colors are in [look-and-feel.md](look-and-feel.md).
+  - While a contact is being added, the form shows the initials of the name as it is typed, on a grey circle, which is empty until there is a name. The contact gets its color when it is saved.
   - Nothing is stored for them.
   - The initials also show while a picture is loading, or if it can't be loaded.
 
