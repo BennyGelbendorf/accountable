@@ -17,7 +17,7 @@ const startValues = (contact: Contact | undefined) => ({
   status: contact?.status ?? "Lead",
   email: contact?.email ?? "",
   phone: contact?.phone ?? "",
-  avatar: contact?.avatar_version ?? null, // see PictureField
+  avatar: "" as string | null, // see PictureField
 });
 export type ContactValues = ReturnType<typeof startValues>;
 

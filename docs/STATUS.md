@@ -4,7 +4,7 @@ The MVP is built, and `docs/spec.md` describes it. All seven phases of `docs/cha
 
 Dark mode (R42) is built and merged, following `docs/changes/dark-mode/plan.md`. One nit is open under "Issues found in review".
 
-Signing in, the shared database, search and the user menu (R42 to R49) are built on the `multi-user` branch, following `docs/changes/multi-user/plan.md`. They haven't been tried on Supabase or Render yet: see "Still to do".
+Signing in, the shared database, search and the user menu (R42 to R49) are built and merged, following `docs/changes/multi-user/plan.md`. They haven't been tried on Supabase or Render yet: see "Still to do".
 
 Pictures of contacts (R50 to R53) are built on the `avatar` branch, following `docs/changes/avatar/plan.md`. Nobody has used them by hand yet, and they haven't been tried on Supabase: see "Still to do".
 
@@ -80,11 +80,11 @@ The commands are in `AGENTS.md`. The backend doesn't reload by itself: restart `
 
 Run on 2026-12-27, on Windows 11 with Node.js 26.15 and Chrome 159.
 
-The first two rows are from 2026-12-28, on the `multi-user` branch.
+The first two rows are from 2026-12-30, on the `avatar` branch.
 
 | Check | Result |
 |---|---|
-| `npm run check` | Passed on mains power after the review fixes: formatting, linting, types and secrets, then 248 frontend, 187 backend and 56 end-to-end tests, and the speed check. Since it was changed to run the end-to-end tests in three parts, it has only run on battery power, where everything passed but the speed check. Unit tests cover about 90% of the frontend or more by every measure, and 99% of the backend |
+| `npm run check` | Passed: formatting, linting, types and secrets, then 296 frontend, 249 backend and 68 end-to-end tests, and the speed check. After the review fixes every part passed again, but not in one go: it ran on battery power, where one of the 68 end-to-end tests failed for being too slow, and passed when run again. Unit tests cover about 90% of the frontend or more by every measure, and 99% of the backend |
 | `npm run test:speed` | Passes on mains power. On battery power it has failed twice: the dashboard took 1.4 to 1.5 seconds of the 1 allowed |
 | A fresh copy of the project | Starts with the one command in 25 seconds, including downloads. Later starts take 2 to 4 seconds |
 | Ctrl+C | Leaves no process or port in use |
@@ -137,14 +137,14 @@ Run on 2026-12-30, on the same computer.
 
 | Success criterion in `docs/changes/avatar/intent.md` | Checked by |
 |---|---|
-| 1. `npm run check` passes and never touches Supabase | Every part of it passes, run one after another: formatting, linting, types and secrets, then 294 frontend, 240 backend and 68 end-to-end tests, and the speed check with a picture for all 500 contacts. The tests set their own database and refuse any other |
+| 1. `npm run check` passes and never touches Supabase | Every part of it passes, run one after another: formatting, linting, types and secrets, then 296 frontend, 249 backend and 68 end-to-end tests, and the speed check with a picture for all 500 contacts. The tests set their own database and refuse any other |
 | 2. Pictures wherever a contact appears | `avatars`, `Avatar.test.tsx`, and the tests of each screen |
 | 3. Initials for a contact without one | The same tests, and `test_sample_data.py` |
 | 4. The built app runs here as on Render | **Not yet.** It upgrades the team's database, so it is the last step before the merge |
 
 - **By eye:** screenshots of every screen that names a contact, at 1280 × 720 less the scrollbar, in both modes, with a long name.
 - **Damaged files:** about 3,400 JPEG, PNG and WebP files damaged at random were each accepted or refused with a message. None caused an error.
-- **Memory:** the largest picture allowed, 6,000 × 6,000, takes the backend to about 280 MB as a JPEG or PNG. The largest WebP, 4,000 × 4,000, takes it to about 320 MB.
+- **Memory:** the largest pictures allowed take the backend to at most 365 MB on this computer, and Render has 512 MB. The most is a progressive CMYK JPEG of 6,000 × 6,000. Measured one at a time, for ordinary, progressive and CMYK JPEGs, PNGs with each kind of color and transparency, and WebP.
 
 ## Issues found in review
 
@@ -220,7 +220,7 @@ Found on 2026-12-28 by the `reviewer` subagent, on the `multi-user` branch.
 | Important: the top bar scrolled out of view on long pages | Fixed, with a test. What gets the keyboard focus stays clear of it too |
 | Important: on Windows, an address such as `//host/share` made the file server look for a file on another computer, without signing in | Fixed, with a test |
 | `npm run check` was slow, because it ran the end-to-end tests one after another. `AGENTS.md` had a faster way, but it took several commands and was missed | Fixed. `npm run check` now runs them in three parts at the same time |
-| Claude Code's hook at the end of a turn failed, because `npm run check` was still running in the background and both write the frontend's coverage report | Nothing to fix in the app. Let `npm run check` finish before ending a turn |
+| Claude Code's hook at the end of a turn failed, because `npm run check` was still running in the background and both write the frontend's coverage report | Fixed on 2026-12-30, after it happened again. The hook now writes its coverage to `.cache/`, so the two can overlap |
 | Nit: `npm run seed` upgrades the tables before it asks for "yes", so answering "no" can still change them | Open |
 | Nit: `.vscode/settings.json` can put `.env` into VS Code's terminals, and isn't in the plan or the spec | Open |
 | Nit: if the Supabase project signs tokens with the older shared secret (HS256), people are signed out as soon as they sign in, with no message | Open. Check which signing keys the project uses |
@@ -239,6 +239,17 @@ Found on 2026-12-30 while building the `avatar` branch.
 | Nit, the same: on a pipeline card, a late date in another year broke over two lines, and "Late" touched the probability | Fixed, with a test |
 | Nit, the same: a very large total in the Negotiation column was small white text on Cerulean, which is hard to read | Fixed, with a test. It is on the darker shade |
 
+Found on 2026-12-30 by the `reviewer` subagent, on the `avatar` branch. It ranked them all as nits.
+
+| Issue | Status |
+|---|---|
+| A progressive CMYK JPEG of 6,000 × 6,000 pixels, only 0.5 MB as a file, takes the backend to 490 MB, so it could stop the app on Render, which has 512 MB. The measurements during the build left out progressive and CMYK JPEGs, and PNGs with other kinds of transparency | Fixed, with tests. Worse than a nit, once measured. A JPEG is shrunk while it is read, and two kinds of PNG can be up to 4,000 pixels, as R51 says. The most is now 365 MB |
+| Nit: a 16-bit grey PNG with a see-through shade keeps that shade instead of turning white (R51) | Fixed, with a test. A large one can be up to 4,000 pixels, as R51 says |
+| Nit: if someone else removes the picture while a contact's form is open, the form shows the initials but still offers "Change picture" and "Remove picture" (R50) | Fixed, with a test. The same happened the other way round, when someone else added a picture |
+| Nit: after a picture changes, a screen with an older list may fetch it again, and show the initials for a moment | Fixed, with tests. The new picture takes the place of the old one in memory, whichever version is asked for |
+| Nit: the smaller text for a long open value in the Organizations table isn't in the spec, and the plan says the pipeline doesn't change, though its cards and columns did | Fixed. `docs/specs/organizations.md` and the plan say so. `docs/specs/pipeline.md` already did |
+| Nit, found by running the checks: on a slow computer, "two quick drags both stay" in `e2e/pipeline-failure.spec.ts` can fail, because it holds the first save for only 1.5 seconds while it does the second drag | Open. The app is right |
+
 ## Documents
 
 Reorganized on 2026-12-28, ready for future changes. `docs/spec.md` describes the whole product, checked against the code, and each change has its own folder in `docs/changes/`. No code changed. The coding standards are in `docs/STANDARDS.md`, and `AGENTS.md` and `docs/REVIEW.md` point to them.
@@ -247,8 +258,8 @@ The spec was split by area on 2026-12-28, without changing what it says. `docs/s
 
 ## Still to do
 
-- Run `npm run check` once on mains power, now that it runs the end-to-end tests in three parts.
-- Try the `multi-user` branch on Supabase, then on Render, with the by-hand list under "Proof" in `docs/changes/multi-user/plan.md`.
+- Run `npm run check` on mains power before merging the `avatar` branch, because its last full run was before the review fixes.
+- Try signing in, the shared database and search on Supabase, then on Render, with the by-hand list under "Proof" in `docs/changes/multi-user/plan.md`.
 - Try the `avatar` branch by hand, with the two lists under "By hand" in `docs/changes/avatar/plan.md`. The second is on Supabase and upgrades the team's database, so merge straight after it: until then the app on Render can't start again.
 - Someone uses every section and action by hand in Chrome, with the console open (criterion 8).
 - Someone uses dark mode by hand in Chrome, including the date picker and the lists in forms, which screenshots don't show open.

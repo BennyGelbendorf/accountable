@@ -39,8 +39,8 @@ export const pictureToSend = (value: string) => value.slice(value.indexOf(",") +
 type Props = { contact?: Contact; form: UseFormReturn<ContactValues> };
 
 /**
- * Its value is the version of the picture the contact has, the address of one that was just chosen,
- * or null for none. So removing a picture counts as a change, like choosing one.
+ * Its value is the address of a picture that was just chosen, null to remove the one the contact has,
+ * or empty to leave it alone. Then the field follows the contact, which can change in another window.
  */
 export function PictureField({ contact, form }: Props) {
   const id = useId();
@@ -49,7 +49,8 @@ export function PictureField({ contact, form }: Props) {
   const name = useWatch({ control: form.control, name: "name" });
   const { field, fieldState } = useController({ control: form.control, name: "avatar" });
   const { value } = field;
-  const chosen = value?.startsWith("data:") ? value : undefined;
+  const saved = contact?.avatar_version ?? null;
+  const hasPicture = value === "" ? saved !== null : value !== null;
   const error = fieldState.error?.message;
 
   const change = (next: string | null) => {
@@ -71,8 +72,8 @@ export function PictureField({ contact, form }: Props) {
       <Avatar
         id={contact?.id}
         name={name}
-        version={value === null ? null : (contact?.avatar_version ?? null)}
-        preview={chosen}
+        version={value === null ? null : saved}
+        preview={value || undefined}
         size="form"
       />
       <div className="grid gap-1.5">
@@ -90,13 +91,13 @@ export function PictureField({ contact, form }: Props) {
             aria-describedby={`${id}-note`}
             onClick={() => input.current?.click()}
           >
-            {value === null ? "Add picture" : "Change picture"}
+            {hasPicture ? "Change picture" : "Add picture"}
           </Button>
-          {value !== null && (
+          {hasPicture && (
             <Button
               look="link-danger"
               onClick={() => {
-                change(null);
+                change(saved === null ? "" : null);
                 button.current?.focus(); // this button goes away
               }}
             >

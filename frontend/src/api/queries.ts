@@ -87,15 +87,21 @@ export type PictureSize = "avatar" | "thumbnail";
 
 /**
  * A contact's picture, kept until its version changes or the person signs out. It never goes out of date:
- * a changed picture has a new version, so it is asked for as another one.
+ * a changed picture has a new version, so it is asked for as another one. That one also takes the place of
+ * the older ones, because a list from before the change can still ask for them.
  */
 export function usePicture(id: number, version: string, size: PictureSize, enabled: boolean) {
   const client = useQueryClient();
   return useQuery({
     queryKey: [PICTURE, id, size, version],
     queryFn: async () => {
+      const askedAt = Date.now();
       const picture = await requestPicture(`/contacts/${id}/${size}`);
-      client.removeQueries({ queryKey: [PICTURE, id, size], predicate: ({ queryKey }) => queryKey[3] !== version });
+      client.setQueriesData<string>(
+        // One that arrived while this was on its way may be newer
+        { queryKey: [PICTURE, id, size], predicate: ({ state }) => state.dataUpdatedAt < askedAt },
+        (older) => older && picture,
+      );
       return picture;
     },
     enabled,

@@ -100,7 +100,9 @@ The version is random text, new on each save. A counter would start again after 
 | `organizations/OrganizationPage.tsx`, `organizations.test.tsx` | `ContactLink` in the list of contacts |
 | `dashboard/ActivityLink.tsx`, `FollowUps.tsx`, `dashboard.test.tsx` | The small thumbnail before a contact's name, including the contact named after a deal. `RecentActivity.tsx` uses `ActivityLink`, so it doesn't change |
 
-`DealForm.tsx` and the pipeline don't change.
+`DealForm.tsx` doesn't change.
+
+Added while building, for faults that `ui-check` found and that have nothing to do with pictures: very long values in the Organizations table and in the pipeline's column headings, and late dates on the pipeline's cards.
 
 ### Part E: End-to-end tests
 

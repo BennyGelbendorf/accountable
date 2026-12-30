@@ -133,6 +133,33 @@ test("a picture changed in another window while the form is open shows as it is 
   await waitFor(() => expect(picture()).toHaveAttribute("src", addressOf("the new picture")));
 });
 
+test("the buttons follow a picture removed or added in another window while the form is open", async () => {
+  const sent = fakeBackend({
+    "GET /organizations": [],
+    "GET /contacts/6/avatar": "the saved picture",
+    "PATCH /contacts/6": ann,
+  });
+  function Page() {
+    const [version, setVersion] = useState<string | null>("v1");
+    return (
+      <>
+        <ContactForm contact={{ ...ann, avatar_version: version }} onClose={() => {}} />
+        <button onClick={() => setVersion(version ? null : "v2")}>Other window</button>
+      </>
+    );
+  }
+  show(<Page />);
+  expect(buttons()).toEqual(["Change picture", "Remove picture"]);
+  fireEvent.click(screen.getByText("Other window"));
+  expect(buttons()).toEqual(["Add picture"]);
+  fireEvent.click(screen.getByText("Other window"));
+  expect(buttons()).toEqual(["Change picture", "Remove picture"]);
+  fireEvent.click(screen.getByRole("button", { name: "Remove picture" }));
+  expect(buttons()).toEqual(["Add picture"]);
+  fireEvent.click(save());
+  await waitFor(() => expect(sent).toEqual([{ method: "PATCH", path: "/contacts/6", body: { avatar: null } }]));
+});
+
 test("a file of exactly 2 MB is accepted", async () => {
   const { user } = open(ann);
   await user.upload(input(), file(PNG.padEnd(2 * 1024 * 1024)));

@@ -9,6 +9,11 @@ import { stripVTControlCharacters } from "node:util";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const LOG = ".cache/check-on-stop.log";
+// Its own coverage files, so that it can run beside an `npm run check` that is still going in the background.
+const OWN_COVERAGE = {
+  ACCOUNTABLE_COVERAGE: join(root, ".cache/check-on-stop-coverage"), // for Vitest, in frontend/vite.config.ts
+  COVERAGE_FILE: join(root, ".cache/check-on-stop.coverage"), // for pytest
+};
 const LONGEST_REPORT = 8000; // characters. Claude Code shortens hook output that is much longer
 const BLOCK = 2; // the exit code that sends stderr to Claude instead of stopping
 
@@ -21,6 +26,7 @@ const { status, stdout, stderr, error } = spawnSync("npm run check:quick", {
   shell: true,
   encoding: "utf8",
   maxBuffer: Infinity,
+  env: { ...process.env, ...OWN_COVERAGE },
 });
 if (status !== 0) {
   const output = stripVTControlCharacters(`${stdout ?? ""}${stderr ?? ""}${error ?? ""}`);

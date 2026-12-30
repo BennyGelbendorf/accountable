@@ -31,6 +31,7 @@ export default defineConfig({
     setupFiles: "./src/test-setup.ts",
     include: ["src/**/*.test.{ts,tsx}"],
     coverage: {
+      reportsDirectory: process.env.ACCOUNTABLE_COVERAGE ?? "coverage", // two runs can't share one
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.test.{ts,tsx}", "src/test-*"],
       reporter: ["text"],

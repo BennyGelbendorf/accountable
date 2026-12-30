@@ -109,19 +109,20 @@ test.each([
   await waitFor(() => expect(asked).toEqual([`/contacts/6/${image}`]));
 });
 
-test("a picture is asked for again only when its version changes, and the old one is dropped", async () => {
+test("a picture is asked for again only when its version changes, and takes the place of the old one", async () => {
   let asked = 0;
   fakeBackend({ "GET /contacts/6/thumbnail": () => ({ body: ++asked }), "PATCH /deals/1": {} });
   function Page() {
     const [version, setVersion] = useState("v1");
     const { mutate, isSuccess } = useSave();
     const client = useQueryClient();
-    const kept = client.getQueriesData({ queryKey: ["picture"] }).map(([key]) => key[3]);
+    const kept = client.getQueriesData({ queryKey: ["picture"] }).map(([, picture]) => picture);
     return (
       <>
         <Avatar id={6} name="Ann" version={version} size="list" />
         <button onClick={() => mutate({ method: "PATCH", path: "/deals/1", body: {} })}>Save a deal</button>
         <button onClick={() => setVersion("v2")}>Change the picture</button>
+        <button onClick={() => setVersion("v1")}>Open an older list</button>
         <output>{isSuccess && `Saved. Kept: ${kept.join()}`}</output>
       </>
     );
@@ -129,15 +130,37 @@ test("a picture is asked for again only when its version changes, and the old on
   show(<Page />);
   await waitFor(() => expect(picture()).toHaveAttribute("src", addressOf(1)));
   fireEvent.click(screen.getByText("Save a deal"));
-  expect(await screen.findByText("Saved. Kept: v1")).toBeInTheDocument();
+  expect(await screen.findByText(`Saved. Kept: ${addressOf(1)}`)).toBeInTheDocument();
   await act(async () => void window.dispatchEvent(new Event("focus")));
   expect(asked).toBe(1);
 
   fireEvent.click(screen.getByText("Change the picture"));
   await waitFor(() => expect(picture()).toHaveAttribute("src", addressOf(2)));
   fireEvent.click(screen.getByText("Save a deal"));
-  expect(await screen.findByText("Saved. Kept: v2")).toBeInTheDocument();
+  expect(await screen.findByText(`Saved. Kept: ${addressOf(2)},${addressOf(2)}`)).toBeInTheDocument();
+  for (const button of ["Open an older list", "Change the picture"]) {
+    fireEvent.click(screen.getByText(button));
+    expect(picture()).toHaveAttribute("src", addressOf(2)); // at once, without the initials in between
+  }
   expect(asked).toBe(2);
+});
+
+test("an old picture that arrives late doesn't take the place of the new one", async () => {
+  const answers: ((answer: { body: unknown }) => void)[] = [];
+  fakeBackend({ "GET /contacts/6/thumbnail": () => new Promise((resolve) => answers.push(resolve)) });
+  const both = (
+    <>
+      <Avatar id={6} name="Ann" version="v1" size="list" />
+      <Avatar id={6} name="Ann" version="v2" size="list" />
+    </>
+  );
+  show(both);
+  await waitFor(() => expect(answers).toHaveLength(2));
+  await act(async () => answers[1]!({ body: "new" }));
+  await waitFor(() => expect(picture()).toHaveAttribute("src", addressOf("new")));
+  await act(async () => answers[0]!({ body: "old" }));
+  await waitFor(() => expect(document.querySelectorAll("img")).toHaveLength(2));
+  expect(document.querySelectorAll("img")[1]).toHaveAttribute("src", addressOf("new"));
 });
 
 test("a screen reader finds the name and skips the picture", () => {

@@ -10,7 +10,7 @@ from io import BytesIO
 from typing import NamedTuple
 
 from fastapi import APIRouter, HTTPException, Response
-from PIL import Image, ImageChops, ImageOps
+from PIL import Image, ImageChops, ImageMath, ImageOps
 from sqlalchemy import Column, Connection, delete, insert, select
 
 from backend import database
@@ -25,7 +25,7 @@ _MOST_BASE64 = (_MOST_BYTES + 2) // 3 * 4  # base64 turns every 3 bytes into 4 l
 _FORMATS = ("JPEG", "PNG", "WEBP")
 _SHORTEST_SIDE = 128
 _LONGEST_SIDE = 6000
-_LONGEST_WEBP_SIDE = 4000  # Pillow takes about three times as much memory to unpack a WebP, and Render has 512 MB
+_LONGEST_HEAVY_SIDE = 4000  # for the kinds that take Pillow far more memory (_is_heavy). Render has 512 MB
 _AVATAR_SIZE = 512
 _THUMBNAIL_SIZE = 96
 _QUALITY = 85
@@ -35,7 +35,7 @@ _TOO_BIG = "This file is over 2 MB. Choose a JPEG, PNG or WebP picture of up to 
 _UNREADABLE = "This file can't be read as a picture. Choose a JPEG, PNG or WebP picture of up to 2 MB"
 _TOO_LARGE = (
     f"This picture is too large. Its longer side can be up to {_LONGEST_SIDE:,} pixels, "
-    f"or {_LONGEST_WEBP_SIDE:,} for WebP"
+    f"or {_LONGEST_HEAVY_SIDE:,} for WebP and some PNGs with transparency"
 )
 _TOO_SMALL = f"This picture is too small. Its shorter side must be at least {_SHORTEST_SIDE} pixels"
 
@@ -90,7 +90,10 @@ def _square(file: bytes) -> Image.Image:
     try:
         with Image.open(BytesIO(file), formats=_FORMATS) as image:
             _check_size(image)
+            # Shrinks a JPEG while reading it, to no less than twice the avatar. Does nothing to the other formats.
+            image.draft(None, (_AVATAR_SIZE * 2, _AVATAR_SIZE * 2))
             image.load()
+            _check_size(image)  # again, because a PNG can wait until after its pixels to say it has transparency
             return _upright(_shrink(image), image)
     except FieldError:
         raise
@@ -100,9 +103,15 @@ def _square(file: bytes) -> Image.Image:
         raise FieldError("avatar", _UNREADABLE) from None
 
 
+def _is_heavy(image: Image.Image) -> bool:
+    """Whether reading it, or making it solid, needs several full copies in memory."""
+    has_one_clear_color = image.has_transparency_data and (image.mode == "RGB" or image.mode.startswith("I"))
+    return image.format == "WEBP" or image.mode == "LA" or has_one_clear_color
+
+
 def _check_size(image: Image.Image) -> None:
     """Needs only the start of the file, so it comes before unpacking the rest."""
-    if max(image.size) > (_LONGEST_WEBP_SIDE if image.format == "WEBP" else _LONGEST_SIDE):
+    if max(image.size) > (_LONGEST_HEAVY_SIDE if _is_heavy(image) else _LONGEST_SIDE):
         raise FieldError("avatar", _TOO_LARGE)
     if min(image.size) < _SHORTEST_SIDE:
         raise FieldError("avatar", _TOO_SMALL)
@@ -122,7 +131,14 @@ def _shrink(image: Image.Image) -> Image.Image:
 
 def _on_white(image: Image.Image) -> Image.Image:
     if image.mode.startswith("I"):  # 16-bit grey, which converting would turn white
-        return image.point(lambda value: value / 257).convert("L").convert("RGB")
+        grey = image.point(lambda value: value / 257).convert("L")
+        if image.has_transparency_data:
+            clear = image.info["transparency"]  # one of the 65,536 shades, so it is looked for before they become 256
+            is_clear = ImageMath.lambda_eval(
+                lambda its: its["convert"](its["shade"] == clear, "L"), shade=image.convert("I")
+            )
+            grey.paste(255, (0, 0), is_clear.point(lambda value: value * 255))  # from 0 and 1 to a full mask
+        return grey.convert("RGB")
     if not image.has_transparency_data:
         return image if image.mode == "RGB" else image.convert("RGB")
     solid = image if image.mode == "RGBA" else image.convert("RGBA")

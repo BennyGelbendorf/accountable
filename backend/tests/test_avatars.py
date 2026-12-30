@@ -10,7 +10,7 @@ import pytest
 from PIL import Image, ImageFile, PngImagePlugin, WebPImagePlugin
 from sqlalchemy import select
 
-from backend import database
+from backend import avatars, database
 from backend.database import contact_avatars
 from backend.tests.conftest import OMAR, count_pictures, encode, make_picture
 
@@ -111,8 +111,21 @@ def padded(length: int) -> bytes:
         file_of(Image.new("RGB", (128, 6000))),
         file_of(Image.new("RGB", (4000, 128)), "WEBP"),
         file_of(Image.new("RGB", (128, 4000)), "WEBP"),
+        file_of(Image.new("LA", (4000, 128))),
+        file_of(Image.new("RGB", (4000, 128)), transparency=RED),
+        file_of(Image.new("RGBA", (6000, 128))),
     ],
-    ids=["2 MB", "128 pixels", "6,000 wide", "6,000 high", "WebP 4,000 wide", "WebP 4,000 high"],
+    ids=[
+        "2 MB",
+        "128 pixels",
+        "6,000 wide",
+        "6,000 high",
+        "WebP 4,000 wide",
+        "WebP 4,000 high",
+        "grey 4,000",
+        "one clear color 4,000",
+        "RGBA 6,000",
+    ],
 )
 def test_the_limits_themselves_are_allowed(api, file):
     assert api.contact(avatar=encode(file))["avatar_version"]
@@ -144,12 +157,25 @@ def damaged() -> bytes:
     return file[: len(file) // 2]
 
 
+def transparency_last(file: bytes) -> bytes:
+    """The same PNG, but saying which color is see-through only after the pixels."""
+    start = file.index(b"tRNS") - 4
+    end = start + 12 + struct.unpack(">I", file[start : start + 4])[0]
+    last = file.index(b"IEND") - 4
+    return file[:start] + file[end:last] + file[start:end] + file[last:]
+
+
+ONE_CLEAR_COLOR = file_of(Image.new("RGB", (4001, 200)), transparency=RED)
+
 REFUSED = {
     "one byte over 2 MB": (encode(padded(TWO_MB + 1)), "over 2 MB"),
     "far over 2 MB": ("A" * 4_000_000, "over 2 MB"),
     "127 pixels": (make_picture(size=(127, 400)), "at least 128 pixels"),
     "6,001 pixels": (make_picture(size=(6001, 200)), "up to 6,000 pixels"),
     "WebP of 4,001 pixels": (make_picture(size=(4001, 200), kind="WEBP"), "4,000 for WebP"),
+    "see-through grey of 4,001 pixels": (encode(file_of(Image.new("LA", (4001, 200)))), "some PNGs"),
+    "one clear color, 4,001 pixels": (encode(ONE_CLEAR_COLOR), "some PNGs"),
+    "one clear color, said last": (encode(transparency_last(ONE_CLEAR_COLOR)), "some PNGs"),
     "GIF": (make_picture(kind="GIF"), "can't be read"),
     "BMP": (make_picture(kind="BMP"), "can't be read"),
     "SVG": (encode(b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'), "can't be read"),
@@ -198,6 +224,23 @@ def test_a_large_webp_is_refused_without_unpacking_it(api, monkeypatch):
     assert "4,000 for WebP" in api.error_for("POST", "/contacts", {"name": "Ann", "avatar": file})["avatar"]
 
 
+@pytest.mark.parametrize("mode", ["L", "RGB", "CMYK"])
+def test_a_large_jpeg_is_shrunk_while_it_is_read(api, monkeypatch, mode):
+    """Progressive ones already take hundreds of megabytes to read, without a full copy of the picture as well."""
+    sizes = []
+    on_white = avatars._on_white
+
+    def noting_the_size(image):
+        sizes.append(image.size)
+        return on_white(image)
+
+    monkeypatch.setattr(avatars, "_on_white", noting_the_size)
+    assert api.contact(avatar=encode(file_of(Image.new(mode, (2400, 2100)), "JPEG", progressive=True)))[
+        "avatar_version"
+    ]
+    assert sizes == [(1200, 1050)]
+
+
 # Made safe
 
 
@@ -229,6 +272,11 @@ def test_see_through_becomes_white(api):
     one_clear_color = Image.new("P", (200, 200), 0)
     one_clear_color.putpalette([0, 0, 0])
     assert is_near(saved_image(api, file_of(one_clear_color, transparency=0)), (256, 256), WHITE)
+    fine_greys = Image.new("I;16", (200, 200), 20_001)
+    fine_greys.paste(Image.new("I;16", (200, 100), 20_000), (0, 0))
+    image = saved_image(api, file_of(fine_greys, transparency=20_000))
+    assert is_near(image, (256, 40), WHITE)
+    assert is_near(image, (256, 470), (78, 78, 78))
 
 
 @pytest.mark.parametrize("kind", ["PNG", "WEBP", "MPO"])
